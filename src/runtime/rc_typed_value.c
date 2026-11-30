@@ -363,28 +363,6 @@ void rc_typed_value_combine(rc_typed_value_t* value, rc_typed_value_t* amount, u
       rc_typed_value_negate(amount);
       rc_typed_value_add(value, amount);
       break;
-
-    case RC_OPERATOR_SUB_ACCUMULATOR:
-      /* sub accumulator is "value - amount" */
-      rc_typed_value_negate(amount);
-      /* fallthrough */ /* to case RC_OPERATOR_ADD_ACCUMULATOR */
-
-    case RC_OPERATOR_ADD_ACCUMULATOR:
-      /* when modifying the accumulator, force the amount to match the accumulator
-       * type instead of promoting them both to the less restrictive type.
-       *
-       *   18 - 17.5  will result in an integer. should it be 0 or 1?
-       *
-       * default: float is less restrictive, convert both to float for combine,
-       *          then convert to the memref type.
-       *   (int)((float)18 - 17.5) -> (int)(0.5) -> 0
-       *
-       * accumulator is integer: force amount to be integer before combining
-       *   (int)(18 - (int)17.5) -> (int)(18 - 17) -> 1
-       */
-      rc_typed_value_convert(amount, value->type);
-      rc_typed_value_add(value, amount);
-      break;
   }
 }
 
