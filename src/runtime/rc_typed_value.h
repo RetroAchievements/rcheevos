@@ -80,11 +80,15 @@ void rc_typed_value_negate(struct rc_typed_value_t* value);
 
 /**
  * Combines two `rc_typed_value_t`s using the specified operator (RC_OPERATOR_*).
+ *
+ * NOTE: only combining operators are supported (ADD|SUB|MULT|DIV|MOD|AND|XOR).
  */
 void rc_typed_value_combine(struct rc_typed_value_t* value, struct rc_typed_value_t* amount, uint8_t oper);
 
 /**
  * Compares two `rc_typed_value_t`s using the specified operator (RC_OPERATOR_*).
+ *
+ * NOTE: only comparison operators are supported (EQ|NE|LT|LE|GT|GE).
  *
  * If either value is a float, a float comparison will be performed.
  * Otherwise, the signed-ness of `value1` will be used.

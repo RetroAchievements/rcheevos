@@ -4,9 +4,9 @@
 #include "rc_condset.h"
 #include "rc_lboard.h"
 #include "rc_modified_memref.h"
+#include "rc_operand.h"
 #include "rc_richpresence.h"
 #include "rc_trigger.h"
-#include "rc_typed_value.h"
 #include "rc_value.h"
 
 #include "rc_util.h"
