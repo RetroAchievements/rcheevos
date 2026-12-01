@@ -650,7 +650,22 @@ static void rc_client_copy_leaderboards(rc_client_load_state_t* load_state,
   if (num_leaderboards == 0)
     return;
 
-  /* preallocate space for achievements */
+  stop = leaderboard_definitions + num_leaderboards;
+
+  /* if not testing unpromoted, filter them out */
+  if (!load_state->client->state.unpromoted_enabled) {
+    for (read = leaderboard_definitions; read < stop; ++read) {
+      if (read->state == RC_LEADERBOARD_STATE_UNPROMOTED)
+        --num_leaderboards;
+    }
+
+    subset->public_.num_leaderboards = num_leaderboards;
+
+    if (num_leaderboards == 0)
+      return;
+  }
+
+  /* preallocate space for leaderboards */
   size = 24 /* assume average title length of 24 */
     + 48 /* assume average description length of 48 */
     + sizeof(rc_lboard_t) /* lboard container */
@@ -660,16 +675,17 @@ static void rc_client_copy_leaderboards(rc_client_load_state_t* load_state,
     + sizeof(rc_client_leaderboard_info_t);
   rc_buffer_reserve(&load_state->game->buffer, size * num_leaderboards);
 
-  /* allocate the achievement array */
+  /* allocate the leaderboards array */
   size = sizeof(rc_client_leaderboard_info_t) * num_leaderboards;
   buffer = &load_state->game->buffer;
   leaderboard = leaderboards = (rc_client_leaderboard_info_t*)rc_buffer_alloc(buffer, size);
   memset(leaderboards, 0, size);
 
-  /* copy the achievement data */
-  read = leaderboard_definitions;
-  stop = read + num_leaderboards;
-  do {
+  /* copy the leaderboard data */
+  for (read = leaderboard_definitions; read < stop; ++read) {
+    if (read->state == RC_LEADERBOARD_STATE_UNPROMOTED && !load_state->client->state.unpromoted_enabled)
+      continue;
+
     leaderboard->public_.title = rc_buffer_strcpy(buffer, read->title);
     leaderboard->public_.description = rc_buffer_strcpy(buffer, read->description);
     leaderboard->public_.id = read->id;
@@ -722,8 +738,7 @@ static void rc_client_copy_leaderboards(rc_client_load_state_t* load_state,
     }
 
     ++leaderboard;
-    ++read;
-  } while (read < stop);
+  }
 
   subset->leaderboards = leaderboards;
 }
