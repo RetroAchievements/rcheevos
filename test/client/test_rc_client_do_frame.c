@@ -1985,6 +1985,67 @@ static void test_do_frame_leaderboard_submit_hidden(void)
   rc_client_destroy(g_client);
 }
 
+static void test_do_frame_leaderboard_submit_unpromoted(void)
+{
+  rc_client_event_t* event;
+  const char* api_call = "r=submitlbentry&u=Username&t=ApiToken&i=48&s=17&m=0123456789ABCDEF&v=468a1f9e9475d8c4d862f48cc8806018";
+  uint8_t memory[64];
+  memset(memory, 0, sizeof(memory));
+
+  g_client = mock_client_logged_in();
+  rc_client_set_unpromoted_enabled(g_client, 1);
+  mock_client_load_game(patchdata_leaderboards_unpromoted, no_unlocks);
+
+  ASSERT_PTR_NOT_NULL(g_client->game);
+  mock_memory(memory, sizeof(memory));
+
+  mock_api_response(api_call,
+    "{\"Success\":true,\"Response\":{\"Score\":17,\"BestScore\":23,"
+    "\"TopEntries\":[{\"User\":\"Player1\",\"Score\":44,\"Rank\":1},{\"User\":\"Username\",\"Score\":23,\"Rank\":2}],"
+    "\"RankInfo\":{\"Rank\":2,\"NumEntries\":\"2\"}}}");
+
+  reset_mock_events();
+  rc_client_do_frame(g_client);
+  ASSERT_NUM_EQUALS(get_pending_event_count(), 0);
+
+  /* start the leaderboard */
+  memory[0x0A] = 2;
+  memory[0x0E] = 17;
+  rc_client_do_frame(g_client);
+  ASSERT_NUM_EQUALS(get_pending_event_count(), 2);
+  ASSERT_PTR_NOT_NULL(find_event(RC_CLIENT_EVENT_LEADERBOARD_STARTED, 48));
+  ASSERT_PTR_NOT_NULL(find_event(RC_CLIENT_EVENT_LEADERBOARD_TRACKER_SHOW, 1));
+
+  reset_mock_events();
+  rc_client_do_frame(g_client);
+  ASSERT_NUM_EQUALS(get_pending_event_count(), 0);
+
+  /* submit the leaderboard */
+  memory[0x0D] = 1;
+  rc_client_do_frame(g_client);
+  ASSERT_NUM_EQUALS(get_pending_event_count(), 2);
+
+  event = find_event(RC_CLIENT_EVENT_LEADERBOARD_SUBMITTED, 48);
+  ASSERT_PTR_NOT_NULL(event);
+  ASSERT_NUM_EQUALS(event->leaderboard->state, RC_CLIENT_LEADERBOARD_STATE_ACTIVE);
+  ASSERT_STR_EQUALS(event->leaderboard->tracker_value, "000017");
+  ASSERT_PTR_EQUALS(event->leaderboard, rc_client_get_leaderboard_info(g_client, 48));
+
+  event = find_event(RC_CLIENT_EVENT_LEADERBOARD_TRACKER_HIDE, 1);
+  ASSERT_PTR_NOT_NULL(event);
+  ASSERT_NUM_EQUALS(event->leaderboard_tracker->id, 1);
+  ASSERT_STR_EQUALS(event->leaderboard_tracker->display, "000017");
+
+  /* but make sure the server wasn't called */
+  assert_api_not_called(api_call);
+
+  reset_mock_events();
+  rc_client_do_frame(g_client);
+  ASSERT_NUM_EQUALS(get_pending_event_count(), 0);
+
+  rc_client_destroy(g_client);
+}
+
 static int rc_client_callback_deny_leaderboard(uint32_t leaderboard_id, rc_client_t* client)
 {
   (void)leaderboard_id;
@@ -3733,6 +3794,7 @@ void test_client_do_frame(void) {
   TEST(test_do_frame_leaderboard_submit_while_spectating);
   TEST(test_do_frame_leaderboard_submit_immediate);
   TEST(test_do_frame_leaderboard_submit_hidden);
+  TEST(test_do_frame_leaderboard_submit_unpromoted);
   TEST(test_do_frame_leaderboard_submit_blocked);
   TEST(test_do_frame_leaderboard_submit_casual);
   TEST(test_do_frame_leaderboard_tracker_sharing);
