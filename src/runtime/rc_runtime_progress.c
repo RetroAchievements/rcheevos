@@ -231,10 +231,8 @@ static int rc_runtime_progress_write_memrefs(rc_runtime_progress_t* progress)
 
 static void rc_runtime_progress_update_modified_memrefs(rc_runtime_progress_t* progress)
 {
-  rc_typed_value_t value, prior_value, modifier, prior_modifier;
   rc_modified_memref_list_t* modified_memref_list;
-  rc_modified_memref_t* modified_memref;
-  rc_operand_t prior_parent_operand, prior_modifier_operand;
+  rc_modified_memref_t* modified_memref, prior_modified_memref;
   rc_memref_t prior_parent_memref, prior_modifier_memref;
 
   modified_memref_list = &progress->runtime->memrefs->modified_memrefs;
@@ -250,44 +248,23 @@ static void rc_runtime_progress_update_modified_memrefs(rc_runtime_progress_t* p
         continue;
 
       /* non-indirect memref values can be reconstructed from the parents */
-      memcpy(&prior_parent_operand, &modified_memref->parent, sizeof(prior_parent_operand));
-      if (rc_operand_is_memref(&prior_parent_operand)) {
+      memcpy(&prior_modified_memref, modified_memref, sizeof(prior_modified_memref));
+      if (rc_operand_is_memref(&prior_modified_memref.parent)) {
         memcpy(&prior_parent_memref, modified_memref->parent.value.memref, sizeof(prior_parent_memref));
         prior_parent_memref.value.value = prior_parent_memref.value.prior;
         modified_memref->memref.value.changed |= prior_parent_memref.value.changed;
-        prior_parent_operand.value.memref = &prior_parent_memref;
+        prior_modified_memref.parent.value.memref = &prior_parent_memref;
       }
 
-      memcpy(&prior_modifier_operand, &modified_memref->modifier, sizeof(prior_modifier_operand));
-      if (rc_operand_is_memref(&prior_modifier_operand)) {
+      if (rc_operand_is_memref(&prior_modified_memref.modifier)) {
         memcpy(&prior_modifier_memref, modified_memref->modifier.value.memref, sizeof(prior_modifier_memref));
         prior_modifier_memref.value.value = prior_modifier_memref.value.prior;
         modified_memref->memref.value.changed |= prior_modifier_memref.value.changed;
-        prior_modifier_operand.value.memref = &prior_modifier_memref;
+        prior_modified_memref.modifier.value.memref = &prior_modifier_memref;
       }
 
-      rc_evaluate_operand(&value, &modified_memref->parent, NULL);
-      rc_evaluate_operand(&modifier, &modified_memref->modifier, NULL);
-      rc_evaluate_operand(&prior_value, &prior_parent_operand, NULL);
-      rc_evaluate_operand(&prior_modifier, &prior_modifier_operand, NULL);
-
-      if (modified_memref->modifier_type == RC_OPERATOR_SUB_PARENT) {
-        rc_typed_value_negate(&value);
-        rc_typed_value_add(&value, &modifier);
-
-        rc_typed_value_negate(&prior_value);
-        rc_typed_value_add(&prior_value, &prior_modifier);
-      }
-      else {
-        rc_typed_value_combine(&value, &modifier, modified_memref->modifier_type);
-        rc_typed_value_combine(&prior_value, &prior_modifier, modified_memref->modifier_type);
-      }
-
-      rc_typed_value_convert(&value, modified_memref->memref.value.type);
-      modified_memref->memref.value.value = value.value.u32;
-
-      rc_typed_value_convert(&prior_value, modified_memref->memref.value.type);
-      modified_memref->memref.value.prior = prior_value.value.u32;
+      modified_memref->memref.value.value = rc_get_modified_memref_value(modified_memref, NULL);
+      modified_memref->memref.value.prior = rc_get_modified_memref_value(&prior_modified_memref, NULL);
     }
   }
 }

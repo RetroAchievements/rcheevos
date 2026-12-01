@@ -868,6 +868,80 @@ static void test_memref_addsource() {
   rc_runtime_destroy(&runtime);
 }
 
+static void test_memref_addsource_chain_delta() {
+  uint8_t ram[] = { 0, 1, 1, 1 };
+  uint8_t buffer[512];
+  memory_t memory;
+  rc_runtime_t runtime;
+
+  memory.ram = ram;
+  memory.size = sizeof(ram);
+
+  rc_runtime_init(&runtime);
+
+  /* delta(byte(1)) + delta(byte(2)) + delta(byte(3)) < 3 - should not trigger while all three bytes are 1 */
+  assert_activate_achievement(&runtime, 1, "A:d0xH0001_A:d0xH0002_d0xH0003<3");
+  assert_do_frame(&runtime, &memory); /* 0 + 0 + 0 = 0 */
+  assert_do_frame(&runtime, &memory); /* 1 + 1 + 1 = 3, delta = 0 */
+  assert_do_frame(&runtime, &memory); /* 1 + 1 + 1 = 3, delta = 3 */
+  assert_achievement_state(&runtime, 1, RC_TRIGGER_STATE_ACTIVE);
+  assert_cond_memref(&runtime, 1, 0, 2, 3, 0, 0);
+
+  assert_serialize(&runtime, buffer, sizeof(buffer));
+
+  assert_do_frame(&runtime, &memory); /* 1 + 1 + 1 = 3, delta = 3 */
+  assert_achievement_state(&runtime, 1, RC_TRIGGER_STATE_ACTIVE);
+  assert_cond_memref(&runtime, 1, 0, 2, 3, 0, 0);
+
+  reset_runtime(&runtime);
+  assert_deserialize(&runtime, buffer);
+  assert_cond_memref(&runtime, 1, 0, 2, 3, 0, 0);
+
+  /* restored value should include all three terms ... the achievement should not trigger */
+  assert_do_frame(&runtime, &memory); /* 1 + 1 + 1 = 3, delta = 3 */
+  assert_achievement_state(&runtime, 1, RC_TRIGGER_STATE_ACTIVE);
+  assert_cond_memref(&runtime, 1, 0, 2, 3, 0, 0);
+
+  rc_runtime_destroy(&runtime);
+}
+
+static void test_memref_subsource_chain_delta() {
+  uint8_t ram[] = { 0, 1, 1, 1 };
+  uint8_t buffer[512];
+  memory_t memory;
+  rc_runtime_t runtime;
+
+  memory.ram = ram;
+  memory.size = sizeof(ram);
+
+  rc_runtime_init(&runtime);
+
+  /* delta(byte(1)) - delta(byte(2)) + delta(byte(3)) == 2 - should not trigger while all three bytes are 1 */
+  assert_activate_achievement(&runtime, 1, "A:d0xH0001_B:d0xH0002_d0xH0003=2");
+  assert_do_frame(&runtime, &memory); /* 0 - 0 + 0 = 0 */
+  assert_do_frame(&runtime, &memory); /* 1 - 1 + 1 = 1, delta = 0 */
+  assert_do_frame(&runtime, &memory); /* 1 - 1 + 1 = 1, delta = 1 */
+  assert_achievement_state(&runtime, 1, RC_TRIGGER_STATE_ACTIVE);
+  assert_cond_memref(&runtime, 1, 0, 2, 1, 0, 0);
+
+  assert_serialize(&runtime, buffer, sizeof(buffer));
+
+  assert_do_frame(&runtime, &memory); /* 1 - 1 + 1 = 1, delta = 1 */
+  assert_achievement_state(&runtime, 1, RC_TRIGGER_STATE_ACTIVE);
+  assert_cond_memref(&runtime, 1, 0, 2, 1, 0, 0);
+
+  reset_runtime(&runtime);
+  assert_deserialize(&runtime, buffer);
+  assert_cond_memref(&runtime, 1, 0, 2, 1, 0, 0);
+
+  /* restored value should include all three terms ... the achievement should not trigger */
+  assert_do_frame(&runtime, &memory); /* 1 - 1 + 1 = 1, delta = 1 */
+  assert_achievement_state(&runtime, 1, RC_TRIGGER_STATE_ACTIVE);
+  assert_cond_memref(&runtime, 1, 0, 2, 1, 0, 0);
+
+  rc_runtime_destroy(&runtime);
+}
+
 static void test_memref_indirect()
 {
   uint8_t ram[] = { 1, 2, 3, 4, 5 };
@@ -1822,6 +1896,8 @@ void test_runtime_progress(void) {
   TEST(test_no_core_group);
   TEST(test_memref_shared_address);
   TEST(test_memref_addsource);
+  TEST(test_memref_addsource_chain_delta);
+  TEST(test_memref_subsource_chain_delta);
   TEST(test_memref_indirect);
   TEST(test_memref_indirect_delta);
   TEST(test_memref_double_indirect);
