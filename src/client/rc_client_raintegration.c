@@ -255,8 +255,6 @@ static void rc_client_version_validation_callback(const rc_api_server_response_t
     const char* minimum_version = "";
 
     rc_json_field_t fields[] = {
-      RC_JSON_NEW_FIELD("Success"),
-      RC_JSON_NEW_FIELD("Error"),
       RC_JSON_NEW_FIELD("MinimumVersion"),
     };
 
@@ -265,7 +263,7 @@ static void rc_client_version_validation_callback(const rc_api_server_response_t
 
     result = rc_json_parse_server_response(&response, server_response, fields, sizeof(fields) / sizeof(fields[0]));
     if (result == RC_OK) {
-      if (!rc_json_get_required_string(&minimum_version, &response, &fields[2], "MinimumVersion"))
+      if (!rc_json_get_required_string(&minimum_version, &response, &fields[0], "MinimumVersion"))
         result = RC_MISSING_VALUE;
     }
 

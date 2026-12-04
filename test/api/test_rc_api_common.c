@@ -12,8 +12,6 @@ static void _assert_json_parse_response(rc_api_response_t* response, rc_json_fie
   int result;
   rc_api_server_response_t server_response;
   rc_json_field_t fields[] = {
-    RC_JSON_NEW_FIELD("Success"),
-    RC_JSON_NEW_FIELD("Error"),
     RC_JSON_NEW_FIELD("Test")
   };
   rc_buffer_init(&response->buffer);
@@ -25,10 +23,10 @@ static void _assert_json_parse_response(rc_api_response_t* response, rc_json_fie
   result = rc_json_parse_server_response(response, &server_response, fields, sizeof(fields)/sizeof(fields[0]));
   ASSERT_NUM_EQUALS(result, expected_result);
 
-  ASSERT_NUM_EQUALS(response->succeeded, 1);
+  ASSERT_NUM_EQUALS(response->succeeded, (expected_result == RC_OK));
   ASSERT_PTR_NULL(response->error_message);
 
-  memcpy(field, &fields[2], sizeof(fields[2]));
+  memcpy(field, &fields[0], sizeof(fields[0]));
 }
 #define assert_json_parse_response(response, field, json, expected_result) ASSERT_HELPER(_assert_json_parse_response(response, field, json, expected_result), "assert_json_parse_operand")
 
@@ -72,8 +70,6 @@ static void test_json_parse_response_non_json() {
   rc_api_response_t response;
   const char* error_message = "This is an error.";
   rc_json_field_t fields[] = {
-    RC_JSON_NEW_FIELD("Success"),
-    RC_JSON_NEW_FIELD("Error"),
     RC_JSON_NEW_FIELD("Test")
   };
   rc_buffer_init(&response.buffer);
@@ -96,8 +92,6 @@ static void test_json_parse_response_non_json_bounded() {
   rc_api_response_t response;
   const char* error_message = "This is an error.\r\n<title>Should not be seen</title>";
   rc_json_field_t fields[] = {
-    RC_JSON_NEW_FIELD("Success"),
-    RC_JSON_NEW_FIELD("Error"),
     RC_JSON_NEW_FIELD("Test")
   };
   rc_buffer_init(&response.buffer);
@@ -129,8 +123,6 @@ static void test_json_parse_response_451() {
     "</body>"
     "</html>";
   rc_json_field_t fields[] = {
-    RC_JSON_NEW_FIELD("Success"),
-    RC_JSON_NEW_FIELD("Error"),
     RC_JSON_NEW_FIELD("Test")
   };
   rc_buffer_init(&response.buffer);
@@ -153,11 +145,6 @@ static void test_json_parse_response_error_from_server() {
   rc_api_server_response_t server_response;
   rc_api_response_t response;
   const char* json;
-  rc_json_field_t fields[] = {
-    RC_JSON_NEW_FIELD("Success"),
-    RC_JSON_NEW_FIELD("Error"),
-    RC_JSON_NEW_FIELD("Test")
-  };
   rc_buffer_init(&response.buffer);
 
   json = "{\"Success\":false,\"Error\":\"Oops\"}";
@@ -165,8 +152,8 @@ static void test_json_parse_response_error_from_server() {
   server_response.body = json;
   server_response.body_length = strlen(json);
 
-  result = rc_json_parse_server_response(&response, &server_response, fields, sizeof(fields)/sizeof(fields[0]));
-  ASSERT_NUM_EQUALS(result, RC_OK);
+  result = rc_json_parse_server_response(&response, &server_response, NULL, 0);
+  ASSERT_NUM_EQUALS(result, RC_API_FAILURE);
 
   ASSERT_PTR_NOT_NULL(response.error_message);
   ASSERT_STR_EQUALS(response.error_message, "Oops");
@@ -179,8 +166,6 @@ static void test_json_parse_response_incorrect_size() {
   rc_api_response_t response;
   const char* json;
   rc_json_field_t fields[] = {
-    RC_JSON_NEW_FIELD("Success"),
-    RC_JSON_NEW_FIELD("Error"),
     RC_JSON_NEW_FIELD("Test")
   };
   rc_buffer_init(&response.buffer);
@@ -192,10 +177,7 @@ static void test_json_parse_response_incorrect_size() {
 
   result = rc_json_parse_server_response(&response, &server_response, fields, sizeof(fields) / sizeof(fields[0]));
   ASSERT_NUM_EQUALS(result, RC_INVALID_JSON);
-
-  /* the error message was found before the parser failed */
-  ASSERT_PTR_NOT_NULL(response.error_message);
-  ASSERT_STR_EQUALS(response.error_message, "Oops");
+  ASSERT_PTR_NULL(response.error_message);
   ASSERT_NUM_EQUALS(response.succeeded, 0);
 }
 
@@ -205,8 +187,6 @@ static void test_json_parse_response_max_depth() {
   rc_api_response_t response;
   const char* json;
   rc_json_field_t fields[] = {
-    RC_JSON_NEW_FIELD("Success"),
-    RC_JSON_NEW_FIELD("Error"),
     RC_JSON_NEW_FIELD("Test")
   };
   rc_buffer_init(&response.buffer);
@@ -221,7 +201,27 @@ static void test_json_parse_response_max_depth() {
 
   /* the response did not contain an error message */
   ASSERT_PTR_NULL(response.error_message);
-  ASSERT_NUM_EQUALS(response.succeeded, 1);
+  ASSERT_NUM_EQUALS(response.succeeded, 0);
+}
+
+static void test_json_parse_response_error_code_mapping(const char* code, int expected_result) {
+  char json[128];
+  int result;
+  rc_api_server_response_t server_response;
+  rc_api_response_t response;
+  rc_buffer_init(&response.buffer);
+
+  snprintf(json, sizeof(json), "{\"Success\":false,\"Code\":\"%s\"}", code);
+
+  memset(&server_response, 0, sizeof(server_response));
+  server_response.body = json;
+  server_response.body_length = strlen(json);
+
+  result = rc_json_parse_server_response(&response, &server_response, NULL, 0);
+  ASSERT_NUM_EQUALS(result, expected_result);
+
+  ASSERT_PTR_NULL(response.error_message);
+  ASSERT_NUM_EQUALS(response.succeeded, 0);
 }
 
 static void test_json_get_string(const char* escaped, const char* expected) {
@@ -1022,6 +1022,18 @@ void test_rapi_common(void) {
   TEST(test_json_parse_response_error_from_server);
   TEST(test_json_parse_response_incorrect_size);
   TEST(test_json_parse_response_max_depth);
+
+  TEST_PARAMS2(test_json_parse_response_error_code_mapping, "access_denied", RC_ACCESS_DENIED);
+  TEST_PARAMS2(test_json_parse_response_error_code_mapping, "expired_token", RC_EXPIRED_TOKEN);
+  TEST_PARAMS2(test_json_parse_response_error_code_mapping, "invalid_credentials", RC_INVALID_CREDENTIALS);
+  TEST_PARAMS2(test_json_parse_response_error_code_mapping, "invalid_parameter", RC_INVALID_STATE);
+  TEST_PARAMS2(test_json_parse_response_error_code_mapping, "internal_error", RC_API_FAILURE);
+  TEST_PARAMS2(test_json_parse_response_error_code_mapping, "missing_parameter", RC_INVALID_STATE);
+  TEST_PARAMS2(test_json_parse_response_error_code_mapping, "not_found", RC_NOT_FOUND);
+  TEST_PARAMS2(test_json_parse_response_error_code_mapping, "too_many_requests", RC_INVALID_STATE);
+  TEST_PARAMS2(test_json_parse_response_error_code_mapping, "unsupported_client", RC_ACCESS_DENIED);
+  TEST_PARAMS2(test_json_parse_response_error_code_mapping, "unsupported_system", RC_INVALID_STATE);
+  TEST_PARAMS2(test_json_parse_response_error_code_mapping, "zzz_unhandled", RC_API_FAILURE);
 
   /* rc_json_get_string */
   TEST_PARAMS2(test_json_get_string, "", "");

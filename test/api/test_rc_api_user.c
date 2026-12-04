@@ -132,11 +132,11 @@ static void test_process_start_session_response()
 static void test_process_start_session_response_invalid_credentials()
 {
   rc_api_start_session_response_t start_session_response;
-  const char* server_response = "{\"Success\":false,\"Error\":\"Credentials invalid (0)\"}";
+  const char* server_response = "{\"Success\":false,\"Error\":\"Credentials invalid (0)\",\"Code\":\"access_denied\"}";
 
   memset(&start_session_response, 0, sizeof(start_session_response));
 
-  ASSERT_NUM_EQUALS(rc_api_process_start_session_response(&start_session_response, server_response), RC_OK);
+  ASSERT_NUM_EQUALS(rc_api_process_start_session_response(&start_session_response, server_response), RC_ACCESS_DENIED);
   ASSERT_NUM_EQUALS(start_session_response.response.succeeded, 0);
   ASSERT_STR_EQUALS(start_session_response.response.error_message, "Credentials invalid (0)");
 
@@ -698,10 +698,10 @@ static void test_process_fetch_user_unlocks_response_empty_array()
 static void test_process_fetch_user_unlocks_response_invalid_credentials()
 {
   rc_api_fetch_user_unlocks_response_t fetch_user_unlocks_response;
-  const char* server_response = "{\"Success\":false,\"Error\":\"Credentials invalid (0)\"}";
+  const char* server_response = "{\"Success\":false,\"Error\":\"Credentials invalid (0)\",\"Code\":\"access_denied\"}";
   memset(&fetch_user_unlocks_response, 0, sizeof(fetch_user_unlocks_response));
 
-  ASSERT_NUM_EQUALS(rc_api_process_fetch_user_unlocks_response(&fetch_user_unlocks_response, server_response), RC_OK);
+  ASSERT_NUM_EQUALS(rc_api_process_fetch_user_unlocks_response(&fetch_user_unlocks_response, server_response), RC_ACCESS_DENIED);
   ASSERT_NUM_EQUALS(fetch_user_unlocks_response.response.succeeded, 0);
   ASSERT_STR_EQUALS(fetch_user_unlocks_response.response.error_message, "Credentials invalid (0)");
   ASSERT_PTR_NULL(fetch_user_unlocks_response.achievement_ids);
@@ -788,10 +788,11 @@ static void test_process_fetch_followed_users_response_invalid_credentials()
   memset(&fetch_followed_users_response, 0, sizeof(fetch_followed_users_response));
 
   memset(&server_response, 0, sizeof(server_response));
-  server_response.body = "{\"Success\":false,\"Error\":\"Credentials invalid (0)\"}";
+  server_response.body = "{\"Success\":false,\"Error\":\"Credentials invalid (0)\",\"Code\":\"access_denied\"}";
   server_response.body_length = strlen(server_response.body);
+  server_response.http_status_code = 403;
 
-  ASSERT_NUM_EQUALS(rc_api_process_fetch_followed_users_server_response(&fetch_followed_users_response, &server_response), RC_OK);
+  ASSERT_NUM_EQUALS(rc_api_process_fetch_followed_users_server_response(&fetch_followed_users_response, &server_response), RC_ACCESS_DENIED);
   ASSERT_NUM_EQUALS(fetch_followed_users_response.response.succeeded, 0);
   ASSERT_STR_EQUALS(fetch_followed_users_response.response.error_message, "Credentials invalid (0)");
   ASSERT_PTR_NULL(fetch_followed_users_response.users);
@@ -944,17 +945,17 @@ static void test_process_fetch_all_user_progress_response_invalid_credentials()
 {
   rc_api_fetch_all_user_progress_response_t fetch_all_user_progress_response;
   rc_api_server_response_t response_obj;
-  const char* server_response = "{\"Success\":false,\"Error\":\"Credentials invalid (0)\"}";
+  const char* server_response = "{\"Success\":false,\"Error\":\"Credentials invalid (0)\",\"Code\":\"access_denied\"}";
   memset(&fetch_all_user_progress_response, 0, sizeof(fetch_all_user_progress_response));
 
   memset(&response_obj, 0, sizeof(response_obj));
   response_obj.body = server_response;
   response_obj.body_length = rc_json_get_object_string_length(server_response);
-  response_obj.http_status_code = 200;
+  response_obj.http_status_code = 403;
 
   memset(&fetch_all_user_progress_response, 0, sizeof(fetch_all_user_progress_response));
 
-  ASSERT_NUM_EQUALS(rc_api_process_fetch_all_user_progress_server_response(&fetch_all_user_progress_response, &response_obj), RC_OK);
+  ASSERT_NUM_EQUALS(rc_api_process_fetch_all_user_progress_server_response(&fetch_all_user_progress_response, &response_obj), RC_ACCESS_DENIED);
 
   ASSERT_NUM_EQUALS(fetch_all_user_progress_response.response.succeeded, 0);
   ASSERT_STR_EQUALS(fetch_all_user_progress_response.response.error_message, "Credentials invalid (0)");
