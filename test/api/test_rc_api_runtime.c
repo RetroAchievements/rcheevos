@@ -193,11 +193,11 @@ static void test_process_fetch_game_data_response_empty() {
 
 static void test_process_fetch_game_data_response_invalid_credentials() {
   rc_api_fetch_game_data_response_t fetch_game_data_response;
-  const char* server_response = "{\"Success\":false,\"Error\":\"Credentials invalid (0)\"}";
+  const char* server_response = "{\"Success\":false,\"Error\":\"Credentials invalid (0)\",\"Code\":\"access_denied\"}";
 
   memset(&fetch_game_data_response, 0, sizeof(fetch_game_data_response));
 
-  ASSERT_NUM_EQUALS(rc_api_process_fetch_game_data_response(&fetch_game_data_response, server_response), RC_OK);
+  ASSERT_NUM_EQUALS(rc_api_process_fetch_game_data_response(&fetch_game_data_response, server_response), RC_ACCESS_DENIED);
   ASSERT_NUM_EQUALS(fetch_game_data_response.response.succeeded, 0);
   ASSERT_STR_EQUALS(fetch_game_data_response.response.error_message, "Credentials invalid (0)");
   ASSERT_NUM_EQUALS(fetch_game_data_response.id, 0);
@@ -806,13 +806,13 @@ static void test_process_fetch_game_sets_response_empty() {
 
 static void test_process_fetch_game_sets_response_invalid_credentials() {
   rc_api_fetch_game_sets_response_t fetch_game_sets_response;
-  const char server_response[] = "{\"Success\":false,\"Error\":\"Credentials invalid (0)\"}";
+  const char server_response[] = "{\"Success\":false,\"Error\":\"Credentials invalid (0)\",\"Code\":\"access_denied\"}";
   rc_api_server_response_t fetch_game_sets_server_response;
   init_server_response(&fetch_game_sets_server_response, 403, server_response, sizeof(server_response) - 1);
 
   memset(&fetch_game_sets_response, 0, sizeof(fetch_game_sets_response));
 
-  ASSERT_NUM_EQUALS(rc_api_process_fetch_game_sets_server_response(&fetch_game_sets_response, &fetch_game_sets_server_response), RC_OK);
+  ASSERT_NUM_EQUALS(rc_api_process_fetch_game_sets_server_response(&fetch_game_sets_response, &fetch_game_sets_server_response), RC_ACCESS_DENIED);
   ASSERT_NUM_EQUALS(fetch_game_sets_response.response.succeeded, 0);
   ASSERT_STR_EQUALS(fetch_game_sets_response.response.error_message, "Credentials invalid (0)");
   ASSERT_NUM_EQUALS(fetch_game_sets_response.id, 0);
@@ -1923,7 +1923,7 @@ static void test_process_award_achievement_response_generic_failure() {
   ASSERT_UNUM_EQUALS(award_achievement_response.new_player_score, 0);
   ASSERT_UNUM_EQUALS(award_achievement_response.new_player_score_casual, 0);
   ASSERT_UNUM_EQUALS(award_achievement_response.awarded_achievement_id, 0);
-  ASSERT_UNUM_EQUALS(award_achievement_response.achievements_remaining, 0);
+  ASSERT_UNUM_EQUALS(award_achievement_response.achievements_remaining, 0xFFFFFFFF);
 
   rc_api_destroy_award_achievement_response(&award_achievement_response);
 }
@@ -1947,11 +1947,11 @@ static void test_process_award_achievement_response_empty() {
 
 static void test_process_award_achievement_response_invalid_credentials() {
   rc_api_award_achievement_response_t award_achievement_response;
-  const char* server_response = "{\"Success\":false,\"Error\":\"Credentials invalid (0)\"}";
+  const char* server_response = "{\"Success\":false,\"Error\":\"Credentials invalid (0)\",\"Code\":\"access_denied\"}";
 
   memset(&award_achievement_response, 0, sizeof(award_achievement_response));
 
-  ASSERT_NUM_EQUALS(rc_api_process_award_achievement_response(&award_achievement_response, server_response), RC_OK);
+  ASSERT_NUM_EQUALS(rc_api_process_award_achievement_response(&award_achievement_response, server_response), RC_ACCESS_DENIED);
   ASSERT_NUM_EQUALS(award_achievement_response.response.succeeded, 0);
   ASSERT_STR_EQUALS(award_achievement_response.response.error_message, "Credentials invalid (0)");
   ASSERT_UNUM_EQUALS(award_achievement_response.new_player_score, 0);
@@ -2023,11 +2023,11 @@ static void test_process_award_achievement_response_429() {
 static void test_process_award_achievement_response_429_json() {
   rc_api_award_achievement_response_t award_achievement_response;
   const char* server_response =
-      "{\"Success\": false,\"Error\":\"Too Many Attempts\"}";
+      "{\"Success\": false,\"Error\":\"Too Many Attempts\",\"Code\":\"too_many_requests\"}";
 
   memset(&award_achievement_response, 0, sizeof(award_achievement_response));
 
-  ASSERT_NUM_EQUALS(rc_api_process_award_achievement_response(&award_achievement_response, server_response), RC_OK);
+  ASSERT_NUM_EQUALS(rc_api_process_award_achievement_response(&award_achievement_response, server_response), RC_INVALID_STATE);
   ASSERT_NUM_EQUALS(award_achievement_response.response.succeeded, 0);
   ASSERT_STR_EQUALS(award_achievement_response.response.error_message, "Too Many Attempts");
   ASSERT_UNUM_EQUALS(award_achievement_response.new_player_score, 0);
@@ -2260,11 +2260,11 @@ static void test_process_submit_lb_entry_response_no_entries() {
 
 static void test_process_submit_lb_entry_response_invalid_credentials() {
   rc_api_submit_lboard_entry_response_t submit_lb_entry_response;
-  const char* server_response = "{\"Success\":false,\"Error\":\"Credentials invalid (0)\"}";
+  const char* server_response = "{\"Success\":false,\"Error\":\"Credentials invalid (0)\",\"Code\":\"access_denied\"}";
 
   memset(&submit_lb_entry_response, 0, sizeof(submit_lb_entry_response));
 
-  ASSERT_NUM_EQUALS(rc_api_process_submit_lboard_entry_response(&submit_lb_entry_response, server_response), RC_OK);
+  ASSERT_NUM_EQUALS(rc_api_process_submit_lboard_entry_response(&submit_lb_entry_response, server_response), RC_ACCESS_DENIED);
   ASSERT_NUM_EQUALS(submit_lb_entry_response.response.succeeded, 0);
   ASSERT_STR_EQUALS(submit_lb_entry_response.response.error_message, "Credentials invalid (0)");
   ASSERT_NUM_EQUALS(submit_lb_entry_response.submitted_score, 0);
