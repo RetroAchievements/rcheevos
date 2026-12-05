@@ -201,6 +201,40 @@ static void test_hash_m3u_absolute_path(const char* absolute_path)
   assert_valid_m3u(absolute_path, "relative/test.m3u", m3u_contents);
 }
 
+static void test_hash_m3u_multi_console_hash_algorithms()
+{
+  const size_t size = 131072;
+  uint8_t* image = generate_generic_file(size);
+  char hash_file[33], hash_iterator[33];
+  const char* expected_md5 = "a0f425b23200568132ba76b2405e3933";
+  const char* m3u_contents = "game.hdm";
+
+  /* FM Towns prefers the CD hash algorithm unless it sees an hdm file. Make sure it can find the hdm file inside the m3u. */
+  mock_file(0, "game.hdm", image, size);
+  mock_file(1, "game.m3u", (uint8_t*)m3u_contents, strlen(m3u_contents));
+
+  /* test file hash */
+  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_FM_TOWNS, "game.m3u");
+
+  /* test file identification from iterator */
+  int result_iterator;
+  struct rc_hash_iterator iterator;
+
+  rc_hash_initialize_iterator(&iterator, "game.m3u", NULL, 0);
+  result_iterator = rc_hash_iterate(hash_iterator, &iterator);
+  rc_hash_destroy_iterator(&iterator);
+
+  /* cleanup */
+  free(image);
+
+  /* validation */
+  ASSERT_NUM_EQUALS(result_file, 1);
+  ASSERT_STR_EQUALS(hash_file, expected_md5);
+
+  ASSERT_NUM_EQUALS(result_iterator, 1);
+  ASSERT_STR_EQUALS(hash_iterator, expected_md5);
+}
+
 #ifndef RC_HASH_NO_ROM
 uint8_t* generate_nes_file(size_t kb, int with_header, size_t* image_size);
 
@@ -298,6 +332,7 @@ void test_hash(void) {
   TEST_PARAMS1(test_hash_m3u_absolute_path, "C:\\absolute\\test.d88");
   TEST_PARAMS1(test_hash_m3u_absolute_path, "\\\\server\\absolute\\test.d88");
   TEST_PARAMS1(test_hash_m3u_absolute_path, "samba:/absolute/test.d88");
+  TEST(test_hash_m3u_multi_console_hash_algorithms);
 
   /* other */
 #ifndef RC_HASH_NO_ROM

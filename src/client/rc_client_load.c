@@ -990,7 +990,7 @@ static void rc_client_process_resolved_hash(rc_client_load_state_t* load_state)
 
     if (rc_hash_iterate(hash, &load_state->hash_iterator)) {
       /* found another hash to try */
-      load_state->hash_console_id = load_state->hash_iterator.consoles[load_state->hash_iterator.index - 1];
+      load_state->hash_algorithm_id = load_state->hash_iterator.algorithms[load_state->hash_iterator.index - 1];
       rc_client_load_game(load_state, hash, NULL);
       return;
     }
@@ -1452,17 +1452,18 @@ rc_client_async_handle_t* rc_client_begin_identify_and_load_game(rc_client_t* cl
     load_state->hash_iterator.callbacks.error_message = rc_client_log_hash_message_error;
 
   /* calculate the hash */
+  load_state->hash_console_id = (uint8_t)console_id;
   if (console_id == RC_CONSOLE_UNKNOWN) {
     if (!rc_hash_iterate(hash, &load_state->hash_iterator)) {
       rc_client_load_error(load_state, RC_INVALID_STATE, "hash generation failed");
       return NULL;
     }
 
-    load_state->hash_console_id = load_state->hash_iterator.consoles[load_state->hash_iterator.index - 1];
+    load_state->hash_algorithm_id = load_state->hash_iterator.algorithms[load_state->hash_iterator.index - 1];
   }
   else {
-    /* ASSERT: hash_iterator->index and hash_iterator->consoles[0] will be 0 from calloc */
-    load_state->hash_console_id = (uint8_t)console_id;
+    /* capture the algorithm that will be used (redundant with call in rc_hash_generate) */
+    load_state->hash_algorithm_id = (uint8_t)rc_hash_get_algorithm(&load_state->hash_iterator, console_id);
 
     /* prevent initializing the iterator so it won't try other consoles in rc_client_process_resolved_hash */
     load_state->hash_iterator.index = 0;

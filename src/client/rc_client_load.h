@@ -72,6 +72,9 @@ typedef struct rc_client_load_state_t
 #ifdef RC_CLIENT_SUPPORTS_HASH
   /* The console associated to the hash that identifies the game being loaded. */
   uint8_t hash_console_id;
+
+  /* The algorithm used to generate the hash that identifies the game being loaded. */
+  uint8_t hash_algorithm_id;
 #endif
 } rc_client_load_state_t;
 
