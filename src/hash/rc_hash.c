@@ -787,28 +787,6 @@ static const char* rc_hash_get_first_item_from_playlist(const rc_hash_iterator_t
   return disc_path;
 }
 
-static int rc_hash_generate_from_playlist(char hash[33], int algorithm_id, const rc_hash_iterator_t* iterator) {
-  rc_hash_iterator_t first_file_iterator;
-  const char* disc_path;
-  int result;
-
-  rc_hash_iterator_verbose_formatted(iterator, "Processing playlist: %s", rc_path_get_filename(iterator->path));
-
-  disc_path = rc_hash_get_first_item_from_playlist(iterator);
-  if (!disc_path)
-    return rc_hash_iterator_error(iterator, "Failed to get first item from playlist");
-
-  memset(&first_file_iterator, 0, sizeof(first_file_iterator));
-  memcpy(&first_file_iterator.callbacks, &iterator->callbacks, sizeof(iterator->callbacks));
-  first_file_iterator.userdata = iterator->userdata;
-  first_file_iterator.path = disc_path; /* rc_hash_destory_iterator will free */
-
-  result = rc_hash_from_file(hash, algorithm_id, &first_file_iterator);
-
-  rc_hash_destroy_iterator(&first_file_iterator);
-  return result;
-}
-
 static int rc_hash_from_file(char hash[33], int algorithm_id, const rc_hash_iterator_t* iterator)
 {
   switch (algorithm_id) {
@@ -1378,9 +1356,13 @@ int rc_hash_get_algorithm(const rc_hash_iterator_t* iterator, uint32_t console_i
 }
 
 int rc_hash_generate(char hash[33], uint32_t console_id, const rc_hash_iterator_t* iterator) {
+  int algorithm_id;
+
   if (iterator->path && rc_path_compare_extension(iterator->path, "m3u")) {
     rc_hash_iterator_t local_iterator;
     int result = 0;
+
+    rc_hash_iterator_verbose_formatted(iterator, "Processing playlist: %s", rc_path_get_filename(iterator->path));
 
     memcpy(&local_iterator, iterator, sizeof(local_iterator));
     local_iterator.buffer = NULL; /* ignore buffer; assume it's the m3u contents */
@@ -1393,7 +1375,7 @@ int rc_hash_generate(char hash[33], uint32_t console_id, const rc_hash_iterator_
     return result;
   }
 
-  const int algorithm_id = rc_hash_get_algorithm(iterator, console_id);
+  algorithm_id = rc_hash_get_algorithm(iterator, console_id);
 
   if (iterator->buffer)
     return rc_hash_from_buffer(hash, algorithm_id, iterator);
@@ -1426,6 +1408,8 @@ int rc_hash_generate_from_file(char hash[33], uint32_t console_id, const char* p
   rc_hash_reset_iterator(&iterator);
 
   if (rc_path_compare_extension(path, "m3u")) {
+    rc_hash_iterator_verbose_formatted(&iterator, "Processing playlist: %s", rc_path_get_filename(path));
+
     iterator.path = path; /* Needed for next function call. We'll replace with the function call result. */
     iterator.path = rc_hash_get_first_item_from_playlist(&iterator);
 
