@@ -900,18 +900,6 @@ static int rc_hash_from_file(char hash[33], uint32_t algorithm_id, const rc_hash
 
 static void rc_hash_initialize_iterator_from_path(rc_hash_iterator_t* iterator, const char* path);
 
-static void rc_hash_iterator_append_console(struct rc_hash_iterator* iterator, uint8_t console_id) {
-  int i = 0;
-  while (iterator->consoles[i] != 0) {
-    if (iterator->consoles[i] == console_id)
-      return;
-
-    ++i;
-  }
-
-  iterator->consoles[i] = console_id;
-}
-
 void rc_hash_merge_callbacks(rc_hash_iterator_t* iterator, const rc_hash_callbacks_t* callbacks)
 {
   if (callbacks->verbose_message)
@@ -964,7 +952,7 @@ static void rc_hash_reset_iterator(rc_hash_iterator_t* iterator) {
 }
 
 static void rc_hash_initialize_iterator_single(rc_hash_iterator_t* iterator, int data) {
-  iterator->consoles[0] = (uint8_t)data;
+  iterator->algorithms[0] = (uint8_t)data;
 }
 
 static void rc_hash_initialize_iterator_bin(rc_hash_iterator_t* iterator, int data) {
@@ -974,114 +962,65 @@ static void rc_hash_initialize_iterator_bin(rc_hash_iterator_t* iterator, int da
     /* raw bin file may be a CD track. if it's more than 32MB, try a CD hash. */
     const int64_t size = rc_file_size(iterator, iterator->path);
     if (size > 32 * 1024 * 1024) {
-      iterator->consoles[0] = RC_CONSOLE_3DO; /* 4DO supports directly opening the bin file */
-      iterator->consoles[1] = RC_CONSOLE_PLAYSTATION; /* PCSX ReARMed supports directly opening the bin file*/
-      iterator->consoles[2] = RC_CONSOLE_PLAYSTATION_2; /* PCSX2 supports directly opening the bin file*/
-      iterator->consoles[3] = RC_CONSOLE_SEGA_CD; /* Genesis Plus GX supports directly opening the bin file*/
+      iterator->algorithms[0] = RC_HASH_ALG_DISC_3DO; /* 4DO supports directly opening the bin file */
+      iterator->algorithms[1] = RC_HASH_ALG_DISC_PSX; /* PCSX ReARMed supports directly opening the bin file */
+      iterator->algorithms[2] = RC_HASH_ALG_DISC_PS2; /* PCSX2 supports directly opening the bin file */
+      iterator->algorithms[3] = RC_HASH_ALG_DISC_SEGACD_SATURN; /* Genesis Plus GX supports directly opening the bin file */
 
-      /* fallback to megadrive which just does a full hash. */
-      iterator->consoles[4] = RC_CONSOLE_MEGA_DRIVE;
+      /* fallback to full file hash. */
+      iterator->algorithms[4] = RC_HASH_ALG_FULL_FILE;
       return;
     }
   }
 
   /* bin is associated with MegaDrive, Sega32X, Atari 2600, Watara Supervision, MegaDuck,
    * Fairchild Channel F, Arcadia 2001, Interton VC 4000, FM Towns, and Super Cassette Vision.
-   * Since they all use the same hashing algorithm, only specify one of them */
-  iterator->consoles[0] = RC_CONSOLE_MEGA_DRIVE;
+   * They all use full file hashes. */
+  iterator->algorithms[0] = RC_HASH_ALG_FULL_FILE;
 }
 
 static void rc_hash_initialize_iterator_chd(rc_hash_iterator_t* iterator, int data) {
   (void)data;
 
-  iterator->consoles[0] = RC_CONSOLE_PLAYSTATION;
-  iterator->consoles[1] = RC_CONSOLE_PLAYSTATION_2;
-  iterator->consoles[2] = RC_CONSOLE_DREAMCAST;
-  iterator->consoles[3] = RC_CONSOLE_SEGA_CD; /* ASSERT: handles both Sega CD and Saturn */
-  iterator->consoles[4] = RC_CONSOLE_PSP;
-  iterator->consoles[5] = RC_CONSOLE_PLAYSTATION_3;
-  iterator->consoles[6] = RC_CONSOLE_PC_ENGINE_CD;
-  iterator->consoles[7] = RC_CONSOLE_3DO;
-  iterator->consoles[8] = RC_CONSOLE_NEO_GEO_CD;
-  iterator->consoles[9] = RC_CONSOLE_PCFX;
-  iterator->consoles[9] = RC_CONSOLE_FM_TOWNS;
+  iterator->algorithms[0] = RC_HASH_ALG_DISC_PSX;
+  iterator->algorithms[1] = RC_HASH_ALG_DISC_PS2;
+  iterator->algorithms[2] = RC_HASH_ALG_DISC_DREAMCAST;
+  iterator->algorithms[3] = RC_HASH_ALG_DISC_SEGACD_SATURN; /* ASSERT: handles both Sega CD and Saturn */
+  iterator->algorithms[4] = RC_HASH_ALG_DISC_PSP;
+  iterator->algorithms[5] = RC_HASH_ALG_DISC_PS3;
+  iterator->algorithms[6] = RC_HASH_ALG_DISC_PCENGINECD;
+  iterator->algorithms[7] = RC_HASH_ALG_DISC_3DO;
+  iterator->algorithms[8] = RC_HASH_ALG_DISC_NEOGEOCD;
+  iterator->algorithms[9] = RC_HASH_ALG_DISC_PCFX;
+  iterator->algorithms[10] = RC_HASH_ALG_DISC_FMTOWNS;
 }
 
 static void rc_hash_initialize_iterator_cue(rc_hash_iterator_t* iterator, int data) {
   (void)data;
 
-  iterator->consoles[0] = RC_CONSOLE_PLAYSTATION;
-  iterator->consoles[1] = RC_CONSOLE_PLAYSTATION_2;
-  iterator->consoles[2] = RC_CONSOLE_DREAMCAST;
-  iterator->consoles[3] = RC_CONSOLE_SEGA_CD; /* ASSERT: handles both Sega CD and Saturn */
-  iterator->consoles[4] = RC_CONSOLE_PC_ENGINE_CD;
-  iterator->consoles[5] = RC_CONSOLE_3DO;
-  iterator->consoles[6] = RC_CONSOLE_PCFX;
-  iterator->consoles[7] = RC_CONSOLE_NEO_GEO_CD;
-  iterator->consoles[8] = RC_CONSOLE_ATARI_JAGUAR_CD;
-  iterator->consoles[9] = RC_CONSOLE_FM_TOWNS;
-}
-
-static void rc_hash_initialize_iterator_d88(rc_hash_iterator_t* iterator, int data) {
-  (void)data;
-
-  iterator->consoles[0] = RC_CONSOLE_PC8800;
-  iterator->consoles[1] = RC_CONSOLE_SHARPX1;
-  iterator->consoles[2] = RC_CONSOLE_FM_TOWNS;
-}
-
-static void rc_hash_initialize_iterator_dsk(rc_hash_iterator_t* iterator, int data) {
-  size_t size = iterator->buffer_size;
-  if (size == 0)
-    size = (size_t)rc_file_size(iterator, iterator->path);
-
-  (void)data;
-
-  if (size == 512 * 9 * 80) { /* 360KB */
-    /* FAT-12 3.5" DD (512 byte sectors, 9 sectors per track, 80 tracks per side */
-    /* FAT-12 5.25" DD double-sided (512 byte sectors, 9 sectors per track, 80 tracks per side */
-    iterator->consoles[0] = RC_CONSOLE_MSX;
-  }
-  else if (size == 512 * 9 * 80 * 2) { /* 720KB */
-    /* FAT-12 3.5" DD double-sided (512 byte sectors, 9 sectors per track, 80 tracks per side */
-    iterator->consoles[0] = RC_CONSOLE_MSX;
-  }
-  else if (size == 512 * 9 * 40) { /* 180KB */
-    /* FAT-12 5.25" DD (512 byte sectors, 9 sectors per track, 40 tracks per side */
-    iterator->consoles[0] = RC_CONSOLE_MSX;
-
-    /* AMSDOS 3" - 40 tracks */
-    iterator->consoles[1] = RC_CONSOLE_AMSTRAD_PC;
-  }
-  else if (size == 256 * 16 * 35) { /* 140KB */
-    /* Apple II new format - 256 byte sectors, 16 sectors per track, 35 tracks per side */
-    iterator->consoles[0] = RC_CONSOLE_APPLE_II;
-  }
-  else if (size == 256 * 13 * 35) { /* 113.75KB */
-    /* Apple II old format - 256 byte sectors, 13 sectors per track, 35 tracks per side */
-    iterator->consoles[0] = RC_CONSOLE_APPLE_II;
-  }
-
-  /* once a best guess has been identified, make sure the others are added as fallbacks */
-
-  /* check MSX first, as Apple II isn't supported by RetroArch, and RAppleWin won't use the iterator */
-  rc_hash_iterator_append_console(iterator, RC_CONSOLE_MSX);
-  rc_hash_iterator_append_console(iterator, RC_CONSOLE_AMSTRAD_PC);
-  rc_hash_iterator_append_console(iterator, RC_CONSOLE_ZX_SPECTRUM);
-  rc_hash_iterator_append_console(iterator, RC_CONSOLE_APPLE_II);
+  iterator->algorithms[0] = RC_HASH_ALG_DISC_PSX;
+  iterator->algorithms[1] = RC_HASH_ALG_DISC_PS2;
+  iterator->algorithms[2] = RC_HASH_ALG_DISC_DREAMCAST;
+  iterator->algorithms[3] = RC_HASH_ALG_DISC_SEGACD_SATURN; /* ASSERT: handles both Sega CD and Saturn */
+  iterator->algorithms[4] = RC_HASH_ALG_DISC_PCENGINECD;
+  iterator->algorithms[5] = RC_HASH_ALG_DISC_3DO;
+  iterator->algorithms[6] = RC_HASH_ALG_DISC_PCFX;
+  iterator->algorithms[7] = RC_HASH_ALG_DISC_NEOGEOCD;
+  iterator->algorithms[8] = RC_HASH_ALG_DISC_JAGUARCD;
+  iterator->algorithms[9] = RC_HASH_ALG_DISC_FMTOWNS;
 }
 
 static void rc_hash_initialize_iterator_iso(rc_hash_iterator_t* iterator, int data) {
   (void)data;
 
-  iterator->consoles[0] = RC_CONSOLE_PLAYSTATION_2;
-  iterator->consoles[1] = RC_CONSOLE_PSP;
-  iterator->consoles[2] = RC_CONSOLE_PLAYSTATION_3;
-  iterator->consoles[3] = RC_CONSOLE_3DO;
-  iterator->consoles[4] = RC_CONSOLE_SEGA_CD; /* ASSERT: handles both Sega CD and Saturn */
-  iterator->consoles[5] = RC_CONSOLE_GAMECUBE;
-  iterator->consoles[6] = RC_CONSOLE_WII;
-  iterator->consoles[7] = RC_CONSOLE_FM_TOWNS;
+  iterator->algorithms[0] = RC_HASH_ALG_DISC_PS2;
+  iterator->algorithms[1] = RC_HASH_ALG_DISC_PSP;
+  iterator->algorithms[2] = RC_HASH_ALG_DISC_PS3;
+  iterator->algorithms[3] = RC_HASH_ALG_DISC_3DO;
+  iterator->algorithms[4] = RC_HASH_ALG_DISC_SEGACD_SATURN; /* ASSERT: handles both Sega CD and Saturn */
+  iterator->algorithms[5] = RC_HASH_ALG_DISC_GAMECUBE;
+  iterator->algorithms[6] = RC_HASH_ALG_DISC_WII;
+  iterator->algorithms[7] = RC_HASH_ALG_DISC_FMTOWNS;
 }
 
 static void rc_hash_initialize_iterator_m3u(rc_hash_iterator_t* iterator, int data) {
@@ -1107,124 +1046,102 @@ static void rc_hash_initialize_iterator_m3u(rc_hash_iterator_t* iterator, int da
   rc_hash_initialize_iterator_from_path(iterator, iterator->path);
 }
 
-static void rc_hash_initialize_iterator_nib(rc_hash_iterator_t* iterator, int data) {
-  (void)data;
-
-  iterator->consoles[0] = RC_CONSOLE_APPLE_II;
-  iterator->consoles[1] = RC_CONSOLE_COMMODORE_64;
-}
-
-static void rc_hash_initialize_iterator_rom(rc_hash_iterator_t* iterator, int data) {
-  (void)data;
-
-  /* rom is associated with MSX, Thomson TO-8, and Fairchild Channel F.
-   * Since they all use the same hashing algorithm, only specify one of them */
-  iterator->consoles[0] = RC_CONSOLE_MSX;
-}
-
-static void rc_hash_initialize_iterator_tap(rc_hash_iterator_t* iterator, int data) {
-  (void)data;
-
-  /* also Oric and ZX Spectrum, but all are full file hashes */
-  iterator->consoles[0] = RC_CONSOLE_COMMODORE_64;
-}
-
 static void rc_hash_initialize_iterator_zip(rc_hash_iterator_t* iterator, int data) {
   (void)data;
 
-  iterator->consoles[0] = RC_CONSOLE_ARCADE;
+  iterator->algorithms[0] = RC_HASH_ALG_ROM_ARCADE;
 #ifndef RC_HASH_NO_ZIP
-  iterator->consoles[1] = RC_CONSOLE_ZEEBO;
+  iterator->algorithms[1] = RC_HASH_ALG_ZIP_ZEEBO;
 #endif
 }
 
 static const rc_hash_iterator_ext_handler_entry_t rc_hash_iterator_ext_handlers[] = {
-  { "2d", rc_hash_initialize_iterator_single, RC_CONSOLE_SHARPX1 },
-  { "3ds", rc_hash_initialize_iterator_single, RC_CONSOLE_NINTENDO_3DS },
-  { "3dsx", rc_hash_initialize_iterator_single, RC_CONSOLE_NINTENDO_3DS },
-  { "7z", rc_hash_initialize_iterator_single, RC_CONSOLE_ARCADE },
-  { "83g", rc_hash_initialize_iterator_single, RC_CONSOLE_TI83 }, /* http://tibasicdev.wikidot.com/file-extensions */
-  { "83p", rc_hash_initialize_iterator_single, RC_CONSOLE_TI83 },
-  { "a26", rc_hash_initialize_iterator_single, RC_CONSOLE_ATARI_2600 },
-  { "a52", rc_hash_initialize_iterator_single, RC_CONSOLE_ATARI_5200 },
-  { "a78", rc_hash_initialize_iterator_single, RC_CONSOLE_ATARI_7800 },
-  { "app", rc_hash_initialize_iterator_single, RC_CONSOLE_NINTENDO_3DS },
-  { "arduboy", rc_hash_initialize_iterator_single, RC_CONSOLE_ARDUBOY },
-  { "axf", rc_hash_initialize_iterator_single, RC_CONSOLE_NINTENDO_3DS },
+  { "2d", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* Shark X1 floppy */
+  { "3ds", rc_hash_initialize_iterator_single, RC_HASH_ALG_ENC_3DS }, /* 3DS decrypted ROM */
+  { "3dsx", rc_hash_initialize_iterator_single, RC_HASH_ALG_ENC_3DS }, /* 3DS Homebrew */
+  { "7z", rc_hash_initialize_iterator_single, RC_HASH_ALG_ROM_ARCADE }, /* Arcade ROM set */
+  { "83g", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* TI-83 package http://tibasicdev.wikidot.com/file-extensions */
+  { "83p", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* TI-83 program */
+  { "a26", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* Atari 2600 ROM */
+  { "a52", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* Atari 5200 ROM */
+  { "a78", rc_hash_initialize_iterator_single, RC_HASH_ALG_ROM_ATARI7800 }, /* Atari 7800 ROM */
+  { "app", rc_hash_initialize_iterator_single, RC_HASH_ALG_ENC_3DS }, /* 3DS standalone app */
+  { "arduboy", rc_hash_initialize_iterator_single, RC_HASH_ALG_ZIP_ARDUBOYFX }, /* Arduboy FX package */
+  { "axf", rc_hash_initialize_iterator_single, RC_HASH_ALG_ENC_3DS }, /* 3DS standalone app */
   { "bin", rc_hash_initialize_iterator_bin, 0 },
-  { "bs", rc_hash_initialize_iterator_single, RC_CONSOLE_SUPER_NINTENDO },
-  { "cart", rc_hash_initialize_iterator_single, RC_CONSOLE_SUPER_CASSETTEVISION },
-  { "cas", rc_hash_initialize_iterator_single, RC_CONSOLE_MSX },
-  { "cci", rc_hash_initialize_iterator_single, RC_CONSOLE_NINTENDO_3DS },
+  { "bs", rc_hash_initialize_iterator_single, RC_HASH_ALG_ROM_SNES }, /* SNES Satellaview ROM */
+  { "cart", rc_hash_initialize_iterator_single, RC_HASH_ALG_ROM_SCV }, /* Super Cassette Vision package */
+  { "cas", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* MSX casette image */
+  { "cci", rc_hash_initialize_iterator_single, RC_HASH_ALG_ENC_3DS }, /* 3DS ROM */
   { "chd", rc_hash_initialize_iterator_chd, 0 },
-  { "chf", rc_hash_initialize_iterator_single, RC_CONSOLE_FAIRCHILD_CHANNEL_F },
-  { "cia", rc_hash_initialize_iterator_single, RC_CONSOLE_NINTENDO_3DS },
-  { "col", rc_hash_initialize_iterator_single, RC_CONSOLE_COLECOVISION },
-  { "csw", rc_hash_initialize_iterator_single, RC_CONSOLE_ZX_SPECTRUM },
+  { "chf", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* Fairchild Channel F ROM */
+  { "cia", rc_hash_initialize_iterator_single, RC_HASH_ALG_ENC_3DS }, /* 3DS installable package */
+  { "col", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* Colecovision ROM */
+  { "csw", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* ZX Spectrum tape image */
   { "cue", rc_hash_initialize_iterator_cue, 0 },
-  { "cxi", rc_hash_initialize_iterator_single, RC_CONSOLE_NINTENDO_3DS },
-  { "d64", rc_hash_initialize_iterator_single, RC_CONSOLE_COMMODORE_64 },
-  { "d88", rc_hash_initialize_iterator_d88, 0 },
-  { "dosz", rc_hash_initialize_iterator_single, RC_CONSOLE_MS_DOS },
-  { "dsk", rc_hash_initialize_iterator_dsk, 0 },
-  { "elf", rc_hash_initialize_iterator_single, RC_CONSOLE_NINTENDO_3DS },
-  { "fd", rc_hash_initialize_iterator_single, RC_CONSOLE_THOMSONTO8 },
-  { "fds", rc_hash_initialize_iterator_single, RC_CONSOLE_NINTENDO },
-  { "fig", rc_hash_initialize_iterator_single, RC_CONSOLE_SUPER_NINTENDO },
-  { "gb", rc_hash_initialize_iterator_single, RC_CONSOLE_GAMEBOY },
-  { "gba", rc_hash_initialize_iterator_single, RC_CONSOLE_GAMEBOY_ADVANCE },
-  { "gbc", rc_hash_initialize_iterator_single, RC_CONSOLE_GAMEBOY_COLOR },
-  { "gdi", rc_hash_initialize_iterator_single, RC_CONSOLE_DREAMCAST },
-  { "gg", rc_hash_initialize_iterator_single, RC_CONSOLE_GAME_GEAR },
-  { "hdm", rc_hash_initialize_iterator_single, RC_CONSOLE_FM_TOWNS },
-  { "hex", rc_hash_initialize_iterator_single, RC_CONSOLE_ARDUBOY },
+  { "cxi", rc_hash_initialize_iterator_single, RC_HASH_ALG_ENC_3DS }, /* 3DS executable image */
+  { "d64", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* Commodore 64 disk */
+  { "d88", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* PC-8800 / Sharp X1 / FM Towns disk */
+  { "dosz", rc_hash_initialize_iterator_single, RC_HASH_ALG_ZIP_MSDOS }, /* MS-DOS package */
+  { "dsk", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* Apple II / Amstrad / MSX / ZX Spectrum disk */
+  { "elf", rc_hash_initialize_iterator_single, RC_HASH_ALG_ENC_3DS }, /* 3DS program */
+  { "fd", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* Thompson TO-8 disk */
+  { "fds", rc_hash_initialize_iterator_single, RC_HASH_ALG_ROM_NES }, /* Famicon Disk System disk */
+  { "fig", rc_hash_initialize_iterator_single, RC_HASH_ALG_ROM_SNES }, /* SNES headered ROM */
+  { "gb", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* GameBoy ROM */
+  { "gba", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* GameBoy Advance ROM */
+  { "gbc", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* GameBoy Color ROM */
+  { "gdi", rc_hash_initialize_iterator_single, RC_HASH_ALG_DISC_DREAMCAST }, /* Dreamcast index file */
+  { "gg", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* GameGear ROM */
+  { "hdm", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* FM Towns disk */
+  { "hex", rc_hash_initialize_iterator_single, RC_HASH_ALG_ROM_ARDUBOY }, /* Arduboy ROM */
   { "iso", rc_hash_initialize_iterator_iso, 0 },
-  { "jag", rc_hash_initialize_iterator_single, RC_CONSOLE_ATARI_JAGUAR },
-  { "k7", rc_hash_initialize_iterator_single, RC_CONSOLE_THOMSONTO8 }, /* tape */
-  { "lnx", rc_hash_initialize_iterator_single, RC_CONSOLE_ATARI_LYNX },
+  { "jag", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* Jaguar ROM */
+  { "k7", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* Thompson TO-8 cassette */
+  { "lnx", rc_hash_initialize_iterator_single, RC_HASH_ALG_ROM_LYNX }, /* Lynx ROM */
   { "m3u", rc_hash_initialize_iterator_m3u, 0 },
-  { "m5", rc_hash_initialize_iterator_single, RC_CONSOLE_THOMSONTO8 }, /* cartridge */
-  { "m7", rc_hash_initialize_iterator_single, RC_CONSOLE_THOMSONTO8 }, /* cartridge */
-  { "md", rc_hash_initialize_iterator_single, RC_CONSOLE_MEGA_DRIVE },
-  { "min", rc_hash_initialize_iterator_single, RC_CONSOLE_POKEMON_MINI },
-  { "mod", rc_hash_initialize_iterator_single, RC_CONSOLE_ZEEBO },
-  { "mx1", rc_hash_initialize_iterator_single, RC_CONSOLE_MSX },
-  { "mx2", rc_hash_initialize_iterator_single, RC_CONSOLE_MSX },
-  { "n64", rc_hash_initialize_iterator_single, RC_CONSOLE_NINTENDO_64 },
-  { "ndd", rc_hash_initialize_iterator_single, RC_CONSOLE_NINTENDO_64 },
-  { "nds", rc_hash_initialize_iterator_single, RC_CONSOLE_NINTENDO_DS }, /* handles both DS and DSi */
-  { "neo", rc_hash_initialize_iterator_single, RC_CONSOLE_ARCADE }, /* Geolith Neo Geo cart format */
-  { "nes", rc_hash_initialize_iterator_single, RC_CONSOLE_NINTENDO },
-  { "ngc", rc_hash_initialize_iterator_single, RC_CONSOLE_NEOGEO_POCKET },
-  { "nib", rc_hash_initialize_iterator_nib, 0 },
-  { "pbp", rc_hash_initialize_iterator_single, RC_CONSOLE_PSP },
-  { "pce", rc_hash_initialize_iterator_single, RC_CONSOLE_PC_ENGINE },
-  { "pgm", rc_hash_initialize_iterator_single, RC_CONSOLE_ELEKTOR_TV_GAMES_COMPUTER },
-  { "pzx", rc_hash_initialize_iterator_single, RC_CONSOLE_ZX_SPECTRUM },
-  { "ri", rc_hash_initialize_iterator_single, RC_CONSOLE_MSX },
-  { "rom", rc_hash_initialize_iterator_rom, 0 },
-  { "sap", rc_hash_initialize_iterator_single, RC_CONSOLE_THOMSONTO8 }, /* disk */
-  { "scl", rc_hash_initialize_iterator_single, RC_CONSOLE_ZX_SPECTRUM },
-  { "sfc", rc_hash_initialize_iterator_single, RC_CONSOLE_SUPER_NINTENDO },
-  { "sg", rc_hash_initialize_iterator_single, RC_CONSOLE_SG1000 },
-  { "sgx", rc_hash_initialize_iterator_single, RC_CONSOLE_PC_ENGINE },
-  { "smc", rc_hash_initialize_iterator_single, RC_CONSOLE_SUPER_NINTENDO },
-  { "sms", rc_hash_initialize_iterator_single, RC_CONSOLE_MASTER_SYSTEM },
-  { "sv", rc_hash_initialize_iterator_single, RC_CONSOLE_SUPERVISION },
-  { "swc", rc_hash_initialize_iterator_single, RC_CONSOLE_SUPER_NINTENDO },
-  { "tap", rc_hash_initialize_iterator_tap, 0 },
-  { "tic", rc_hash_initialize_iterator_single, RC_CONSOLE_TIC80 },
-  { "trd", rc_hash_initialize_iterator_single, RC_CONSOLE_ZX_SPECTRUM },
-  { "tvc", rc_hash_initialize_iterator_single, RC_CONSOLE_ELEKTOR_TV_GAMES_COMPUTER },
-  { "tzx", rc_hash_initialize_iterator_single, RC_CONSOLE_ZX_SPECTRUM },
-  { "uze", rc_hash_initialize_iterator_single, RC_CONSOLE_UZEBOX },
-  { "v64", rc_hash_initialize_iterator_single, RC_CONSOLE_NINTENDO_64 },
-  { "vb", rc_hash_initialize_iterator_single, RC_CONSOLE_VIRTUAL_BOY },
-  { "wad", rc_hash_initialize_iterator_single, RC_CONSOLE_WII },
-  { "wasm", rc_hash_initialize_iterator_single, RC_CONSOLE_WASM4 },
-  { "woz", rc_hash_initialize_iterator_single, RC_CONSOLE_APPLE_II },
-  { "wsc", rc_hash_initialize_iterator_single, RC_CONSOLE_WONDERSWAN },
-  { "z64", rc_hash_initialize_iterator_single, RC_CONSOLE_NINTENDO_64 },
+  { "m5", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* Thompson MO-5 ROM */
+  { "m7", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* Thompson TO-8 ROM */
+  { "md", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* MegaDrive ROM */
+  { "min", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* Pokemon Mini ROM */
+  { "mod", rc_hash_initialize_iterator_single, RC_HASH_ALG_ZIP_ZEEBO }, /* Extracted Zeebo package */
+  { "mx1", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* MSX1 ROM */
+  { "mx2", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* MSX2 ROM */
+  { "n64", rc_hash_initialize_iterator_single, RC_HASH_ALG_ROM_N64 }, /* N64 little endian ROM */
+  { "ndd", rc_hash_initialize_iterator_single, RC_HASH_ALG_ROM_N64 }, /* N64 DD disk */
+  { "nds", rc_hash_initialize_iterator_single, RC_HASH_ALG_ROM_DS }, /* DS / DSi ROM */
+  { "neo", rc_hash_initialize_iterator_single, RC_HASH_ALG_ROM_NEOGEO }, /* Neo Geo cart Geolith package */
+  { "nes", rc_hash_initialize_iterator_single, RC_HASH_ALG_ROM_NES }, /* NES ROM */
+  { "ngc", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* NeoGeo Pocket ROM */
+  { "nib", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* Apple II / Commodore 64 disk */
+  { "pbp", rc_hash_initialize_iterator_single, RC_HASH_ALG_DISC_PSP }, /* PSP homebrew */
+  { "pce", rc_hash_initialize_iterator_single, RC_HASH_ALG_ROM_PCE }, /* PC Engine ROM */
+  { "pgm", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* Elektor TV Games cassette */
+  { "pzx", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* ZX Spectrum casette */
+  { "ri", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* MSX ROM extension */
+  { "rom", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* MSX / Thompsons TO-8 / Fairchild Channel F ROM */
+  { "sap", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* Thompson TO-8 disk */
+  { "scl", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* ZX Spectrum disk */
+  { "sfc", rc_hash_initialize_iterator_single, RC_HASH_ALG_ROM_SNES }, /* SNES unheadered ROM */
+  { "sg", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* SG-1000 ROM */
+  { "sgx", rc_hash_initialize_iterator_single, RC_HASH_ALG_ROM_PCE }, /* PCEngine ROM */
+  { "smc", rc_hash_initialize_iterator_single, RC_HASH_ALG_ROM_SNES }, /* SNES headered ROM */
+  { "sms", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* MasterSystem ROM */
+  { "sv", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* Watara Supervision ROM */
+  { "swc", rc_hash_initialize_iterator_single, RC_HASH_ALG_ROM_SNES }, /* SNES headered ROM */
+  { "tap", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* Oric / ZX Spectrum tape file */
+  { "tic", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* TIC-80 ROM */
+  { "trd", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* ZX Spectrum disk */
+  { "tvc", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* Elektor TV Games ROM */
+  { "tzx", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* ZX Spectrum tape */
+  { "uze", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* Uzebox ROM */
+  { "v64", rc_hash_initialize_iterator_single, RC_HASH_ALG_ROM_N64 }, /* N64 byte-swapped ROM */
+  { "vb", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* VirtualBoy ROM */
+  { "wad", rc_hash_initialize_iterator_single, RC_HASH_ALG_DISC_WII }, /* Wii installable package */
+  { "wasm", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* WASM-4 ROM */
+  { "woz", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* Apple II disk */
+  { "wsc", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* WonderSwan ROM */
+  { "z64", rc_hash_initialize_iterator_single, RC_HASH_ALG_ROM_N64 }, /* N64 big endian ROM */
   { "zip", rc_hash_initialize_iterator_zip, 0 }
 };
 
@@ -1250,7 +1167,7 @@ static void rc_hash_initialize_iterator_from_path(rc_hash_iterator_t* iterator, 
   const char* ext = rc_path_get_extension(path);
   size_t index;
 
-  /* lowercase the extension as we copy it into the search object */
+  /* Lowercase the extension as we copy it into the search object. */
   memset(&search, 0, sizeof(search));
   for (index = 0; index < sizeof(search.ext) - 1; ++index) {
     const int c = (int)ext[index];
@@ -1260,7 +1177,7 @@ static void rc_hash_initialize_iterator_from_path(rc_hash_iterator_t* iterator, 
     search.ext[index] = (char)tolower(c);
   }
 
-  /* find the handler for the extension */
+  /* Find the handler for the extension. */
   handler = (const rc_hash_iterator_ext_handler_entry_t*)
     bsearch(&search, handlers, num_handlers, sizeof(*handler), rc_hash_iterator_find_handler);
   if (handler) {
@@ -1268,18 +1185,18 @@ static void rc_hash_initialize_iterator_from_path(rc_hash_iterator_t* iterator, 
 
     if (iterator->callbacks.verbose_message) {
       int count = 0;
-      while (iterator->consoles[count])
+      while (iterator->algorithms[count])
         ++count;
 
-      rc_hash_iterator_verbose_formatted(iterator, "Found %d potential consoles for %s file extension", count, ext);
+      rc_hash_iterator_verbose_formatted(iterator, "Found %d potential hash algorithms for %s file extension", count, ext);
     }
   }
   else {
-    rc_hash_iterator_error_formatted(iterator, "No console mapping specified for %s file extension - trying full file hash", ext);
+    rc_hash_iterator_error_formatted(iterator, "No hash algorithm specified for %s file extension - trying full file hash", ext);
 
-    /* if we didn't match the extension, default to something that does a whole file hash */
-    if (!iterator->consoles[0])
-      iterator->consoles[0] = RC_CONSOLE_GAMEBOY;
+    /* If we didn't match the extension, just do a whole file hash. */
+    if (!iterator->algorithms[0])
+      iterator->algorithms[0] = RC_HASH_ALG_FULL_FILE;
   }
 }
 
@@ -1312,7 +1229,7 @@ int rc_hash_iterate(char hash[33], rc_hash_iterator_t* iterator) {
   }
 
   do {
-    next_console = iterator->consoles[iterator->index];
+    next_console = iterator->algorithms[iterator->index];
     if (next_console == 0) {
       hash[0] = '\0';
       break;
@@ -1320,7 +1237,7 @@ int rc_hash_iterate(char hash[33], rc_hash_iterator_t* iterator) {
 
     ++iterator->index;
 
-    rc_hash_iterator_verbose_formatted(iterator, "Trying console %d", next_console);
+    rc_hash_iterator_verbose_formatted(iterator, "Trying %s hash", rc_hash_algorithm_name(next_console));
 
     result = rc_hash_generate(hash, next_console, iterator);
   } while (!result);
