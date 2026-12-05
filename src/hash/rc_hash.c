@@ -1417,7 +1417,7 @@ int rc_hash_generate_from_file(char hash[33], uint32_t console_id, const char* p
       rc_hash_iterator_error(&iterator, "Failed to get first item from playlist");
     } else {
       result = rc_hash_generate_from_file(hash, console_id, child);
-      free(child);
+      free((void*)child);
     }
   }
   else {
