@@ -151,6 +151,7 @@ typedef struct rc_hash_callbacks {
 typedef struct rc_hash_iterator {
   const uint8_t* buffer;
   size_t buffer_size;
+  uint8_t algorithms[12];
   uint8_t consoles[12];
   int index;
   const char* path;
