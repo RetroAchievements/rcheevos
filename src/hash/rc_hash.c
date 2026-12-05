@@ -14,7 +14,7 @@
 #include <stdarg.h>
 
 const char* rc_path_get_filename(const char* path);
-static int rc_hash_from_file(char hash[33], uint32_t console_id, const rc_hash_iterator_t* iterator);
+static int rc_hash_from_file(char hash[33], int algorithm_id, const rc_hash_iterator_t* iterator);
 
 /* ===================================================== */
 
@@ -334,9 +334,12 @@ const char* rc_path_get_extension(const char* path)
 
 int rc_path_compare_extension(const char* path, const char* ext)
 {
-  size_t path_len = strlen(path);
-  size_t ext_len = strlen(ext);
+  const size_t path_len = path ? strlen(path) : 0;
+  const size_t ext_len = ext ? strlen(ext) : 0;
   const char* ptr = path + path_len - ext_len;
+  if (path_len < ext_len + 2) /* path must be at least two chars longer then ext: 'a.ext' */
+    return 0;
+
   if (ptr[-1] != '.')
     return 0;
 
@@ -543,9 +546,9 @@ static int rc_hash_from_buffer(char hash[33], uint32_t algorithm_id, const rc_ha
       if (iterator->path) {
         const char* ext = rc_path_get_extension(iterator->path);
         if (strcasecmp(ext, "cue") == 0 ||
-          strcasecmp(ext, "m3u") == 0 ||
-          strcasecmp(ext, "iso") == 0 ||
-          strcasecmp(ext, "chd") == 0) {
+            strcasecmp(ext, "m3u") == 0 ||
+            strcasecmp(ext, "iso") == 0 ||
+            strcasecmp(ext, "chd") == 0) {
           /* These extensions are associated to CD media. If buffered data
            * was provided, ignore it and try to open the media directly. */
           if (rc_hash_from_file(hash, algorithm_id, iterator))
@@ -568,6 +571,7 @@ static int rc_hash_from_buffer(char hash[33], uint32_t algorithm_id, const rc_ha
     case RC_HASH_ALG_ROM_LYNX:
       return rc_hash_lynx(hash, iterator);
 
+    case RC_HASH_ALG_ZIP_ARDUBOYFX:
     case RC_HASH_ALG_ROM_DS:
     case RC_HASH_ALG_ROM_N64:
       return rc_hash_file_from_buffer(hash, algorithm_id, iterator);
@@ -783,7 +787,7 @@ static const char* rc_hash_get_first_item_from_playlist(const rc_hash_iterator_t
   return disc_path;
 }
 
-static int rc_hash_generate_from_playlist(char hash[33], uint32_t console_id, const rc_hash_iterator_t* iterator) {
+static int rc_hash_generate_from_playlist(char hash[33], int algorithm_id, const rc_hash_iterator_t* iterator) {
   rc_hash_iterator_t first_file_iterator;
   const char* disc_path;
   int result;
@@ -799,18 +803,14 @@ static int rc_hash_generate_from_playlist(char hash[33], uint32_t console_id, co
   first_file_iterator.userdata = iterator->userdata;
   first_file_iterator.path = disc_path; /* rc_hash_destory_iterator will free */
 
-  result = rc_hash_from_file(hash, console_id, &first_file_iterator);
+  result = rc_hash_from_file(hash, algorithm_id, &first_file_iterator);
 
   rc_hash_destroy_iterator(&first_file_iterator);
   return result;
 }
 
-static int rc_hash_from_file(char hash[33], uint32_t algorithm_id, const rc_hash_iterator_t* iterator)
+static int rc_hash_from_file(char hash[33], int algorithm_id, const rc_hash_iterator_t* iterator)
 {
-  const char* path = iterator->path;
-  if (rc_path_compare_extension(path, "m3u"))
-    return rc_hash_generate_from_playlist(hash, algorithm_id, iterator);
-
   switch (algorithm_id) {
     default:
       return rc_hash_iterator_error_formatted(iterator, "Unsupported algorithm for file hash: %s", rc_hash_algorithm_name(algorithm_id));
@@ -1035,11 +1035,7 @@ static void rc_hash_initialize_iterator_m3u(rc_hash_iterator_t* iterator, int da
 
   (void)data;
 
-  /* temporarily set the iterator path to the m3u file so we can extract the
-   * path of the first disc. rc_hash_get_first_item_from_playlist will return
-   * an allocated string or NULL, so rc_hash_destroy_iterator won't get tripped
-   * up by the non-allocted value we're about to assign.
-   */
+  /* rc_hash_get_first_item_from_playlist will return an allocated string or NULL. */
   first_file_path = rc_hash_get_first_item_from_playlist(iterator);
   if (!first_file_path) /* did not find a disc */
     return;
@@ -1186,7 +1182,8 @@ static void rc_hash_initialize_iterator_from_path(rc_hash_iterator_t* iterator, 
 
   /* Find the handler for the extension. */
   handler = (const rc_hash_iterator_ext_handler_entry_t*)
-    bsearch(&search, handlers, num_handlers, sizeof(*handler), rc_hash_iterator_find_handler);
+      bsearch(&search, handlers, num_handlers, sizeof(*handler), rc_hash_iterator_find_handler);
+
   if (handler) {
     handler->handler(iterator, handler->data);
 
@@ -1255,8 +1252,7 @@ int rc_hash_iterate(char hash[33], rc_hash_iterator_t* iterator) {
   return result;
 }
 
-int rc_hash_get_algorithm(const rc_hash_iterator_t* iterator, uint32_t console_id)
-{
+int rc_hash_get_algorithm(const rc_hash_iterator_t* iterator, uint32_t console_id) {
   switch (console_id) {
     case RC_CONSOLE_3DO:
       return RC_HASH_ALG_DISC_3DO;
@@ -1266,7 +1262,7 @@ int rc_hash_get_algorithm(const rc_hash_iterator_t* iterator, uint32_t console_i
        * so are content-hashed. Everything else (.zip/.7z) hashes by filename. */
       if (iterator->path && rc_path_compare_extension(iterator->path, "neo"))
         return RC_HASH_ALG_ROM_NEOGEO;
-      if (iterator->buffer && memcmp(iterator->buffer, "NEO\1", 4) == 0)
+      if (iterator->buffer && iterator->buffer_size > 4 && memcmp(iterator->buffer, "NEO\1", 4) == 0)
         return RC_HASH_ALG_ROM_NEOGEO;
 
       return RC_HASH_ALG_ROM_ARCADE;
@@ -1382,6 +1378,21 @@ int rc_hash_get_algorithm(const rc_hash_iterator_t* iterator, uint32_t console_i
 }
 
 int rc_hash_generate(char hash[33], uint32_t console_id, const rc_hash_iterator_t* iterator) {
+  if (iterator->path && rc_path_compare_extension(iterator->path, "m3u")) {
+    rc_hash_iterator_t local_iterator;
+    int result = 0;
+
+    memcpy(&local_iterator, iterator, sizeof(local_iterator));
+    local_iterator.buffer = NULL; /* ignore buffer; assume it's the m3u contents */
+
+    local_iterator.path = rc_hash_get_first_item_from_playlist(&local_iterator);
+    if (local_iterator.path)
+      result = rc_hash_generate(hash, console_id, &local_iterator);
+
+    rc_hash_destroy_iterator(&local_iterator);
+    return result;
+  }
+
   const int algorithm_id = rc_hash_get_algorithm(iterator, console_id);
 
   if (iterator->buffer)
@@ -1413,12 +1424,26 @@ int rc_hash_generate_from_file(char hash[33], uint32_t console_id, const char* p
   int result;
 
   rc_hash_reset_iterator(&iterator);
-  iterator.path = path;
+
+  if (rc_path_compare_extension(path, "m3u")) {
+    iterator.path = path; /* Needed for next function call. We'll replace with the function call result. */
+    iterator.path = rc_hash_get_first_item_from_playlist(&iterator);
+
+    if (!iterator.path) {
+      rc_hash_iterator_error(&iterator, "Failed to get first item from playlist");
+      rc_hash_destroy_iterator(&iterator);
+      return 0;
+    }
+  }
+  else {
+    iterator.path = path;
+  }
 
   algorithm_id = rc_hash_get_algorithm(&iterator, console_id);
   result = rc_hash_from_file(hash, algorithm_id, &iterator);
 
-  iterator.path = NULL; /* prevent free. we didn't strdup */
+  if (iterator.path == path)
+    iterator.path = NULL; /* Prevent free if we didn't strdup */
 
   rc_hash_destroy_iterator(&iterator);
 
