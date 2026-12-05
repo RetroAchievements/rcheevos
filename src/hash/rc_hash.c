@@ -415,6 +415,8 @@ int rc_hash_buffer(char hash[33], const uint8_t* buffer, size_t buffer_size, con
   return rc_hash_finalize(iterator, &md5, hash);
 }
 
+#if !defined(RC_HASH_NO_ROM) || !defined(RC_HASH_NO_ENCRYPTED)
+
 struct rc_buffered_file
 {
   const uint8_t* read_ptr;
@@ -498,6 +500,8 @@ static int rc_hash_file_from_buffer(char hash[33], uint32_t algorithm_id, const 
   rc_hash_destroy_iterator(&buffered_file_iterator);
   return result;
 }
+
+#endif /* !defined(RC_HASH_NO_ROM) || !defined(RC_HASH_NO_ENCRYPT) */
 
 static const char* rc_hash_algorithm_name(int algorithm_id)
 {
