@@ -1403,33 +1403,29 @@ int rc_hash_generate_from_buffer(char hash[33], uint32_t console_id, const uint8
 int rc_hash_generate_from_file(char hash[33], uint32_t console_id, const char* path){
   rc_hash_iterator_t iterator;
   int algorithm_id;
-  int result;
+  int result = 0;
 
   rc_hash_reset_iterator(&iterator);
+  iterator.path = path;
 
-  if (rc_path_compare_extension(path, "m3u")) {
+  if (path && rc_path_compare_extension(path, "m3u")) {
+    const char* child;
     rc_hash_iterator_verbose_formatted(&iterator, "Processing playlist: %s", rc_path_get_filename(path));
 
-    iterator.path = path; /* Needed for next function call. We'll replace with the function call result. */
-    iterator.path = rc_hash_get_first_item_from_playlist(&iterator);
-
-    if (!iterator.path) {
+    child = rc_hash_get_first_item_from_playlist(&iterator);
+    if (!child) {
       rc_hash_iterator_error(&iterator, "Failed to get first item from playlist");
-      rc_hash_destroy_iterator(&iterator);
-      return 0;
+    } else {
+      result = rc_hash_generate_from_file(hash, console_id, child);
+      free(child);
     }
   }
   else {
-    iterator.path = path;
+    algorithm_id = rc_hash_get_algorithm(&iterator, console_id);
+    result = rc_hash_from_file(hash, algorithm_id, &iterator);
   }
 
-  algorithm_id = rc_hash_get_algorithm(&iterator, console_id);
-  result = rc_hash_from_file(hash, algorithm_id, &iterator);
-
-  if (iterator.path == path)
-    iterator.path = NULL; /* Prevent free if we didn't strdup */
-
+  iterator.path = NULL; /* Prevent free since we didn't strdup */
   rc_hash_destroy_iterator(&iterator);
-
   return result;
 }
