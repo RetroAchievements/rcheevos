@@ -825,6 +825,9 @@ static int rc_hash_from_file(char hash[33], uint32_t algorithm_id, const rc_hash
     case RC_HASH_ALG_ROM_N64:
       return rc_hash_n64(hash, iterator);
 
+    case RC_HASH_ALG_ROM_NEOGEO:
+      return rc_hash_neogeo_cart(hash, iterator);
+
     case RC_HASH_ALG_ROM_ARDUBOY:
     case RC_HASH_ALG_ROM_ATARI7800:
     case RC_HASH_ALG_ROM_LYNX:
@@ -1056,7 +1059,7 @@ static void rc_hash_initialize_iterator_zip(rc_hash_iterator_t* iterator, int da
 }
 
 static const rc_hash_iterator_ext_handler_entry_t rc_hash_iterator_ext_handlers[] = {
-  { "2d", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* Shark X1 floppy */
+  { "2d", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* Sharp X1 floppy */
   { "3ds", rc_hash_initialize_iterator_single, RC_HASH_ALG_ENC_3DS }, /* 3DS decrypted ROM */
   { "3dsx", rc_hash_initialize_iterator_single, RC_HASH_ALG_ENC_3DS }, /* 3DS Homebrew */
   { "7z", rc_hash_initialize_iterator_single, RC_HASH_ALG_ROM_ARCADE }, /* Arcade ROM set */
@@ -1220,7 +1223,7 @@ void rc_hash_destroy_iterator(rc_hash_iterator_t* iterator) {
 }
 
 int rc_hash_iterate(char hash[33], rc_hash_iterator_t* iterator) {
-  int next_console;
+  int next_algorithm;
   int result = 0;
 
   if (iterator->index == -1) {
@@ -1229,23 +1232,26 @@ int rc_hash_iterate(char hash[33], rc_hash_iterator_t* iterator) {
   }
 
   do {
-    next_console = iterator->algorithms[iterator->index];
-    if (next_console == 0) {
+    next_algorithm = iterator->algorithms[iterator->index];
+    if (next_algorithm == 0) {
       hash[0] = '\0';
       break;
     }
 
     ++iterator->index;
 
-    rc_hash_iterator_verbose_formatted(iterator, "Trying %s hash", rc_hash_algorithm_name(next_console));
+    rc_hash_iterator_verbose_formatted(iterator, "Trying %s hash", rc_hash_algorithm_name(next_algorithm));
 
-    result = rc_hash_generate(hash, next_console, iterator);
+    if (iterator->buffer)
+      result = rc_hash_from_buffer(hash, next_algorithm, iterator);
+    else
+      result = rc_hash_from_file(hash, next_algorithm, iterator);
   } while (!result);
 
   return result;
 }
 
-static int rc_hash_get_algorithm(const rc_hash_iterator_t* iterator, uint32_t console_id)
+int rc_hash_get_algorithm(const rc_hash_iterator_t* iterator, uint32_t console_id)
 {
   switch (console_id) {
     case RC_CONSOLE_3DO:
@@ -1280,6 +1286,27 @@ static int rc_hash_get_algorithm(const rc_hash_iterator_t* iterator, uint32_t co
       return RC_HASH_ALG_DISC_DREAMCAST;
 
     case RC_CONSOLE_FM_TOWNS:
+      if (iterator->path) {
+        /* hdm and d88 are floppy images. just hash the whole file */
+        if (rc_path_compare_extension(iterator->path, "hdm") || rc_path_compare_extension(iterator->path, "d88"))
+          return RC_HASH_ALG_FULL_FILE;
+
+        /* A bin less than 2MB (normally 1.2MB) is a floppy image. Assume anything
+         * larger is a CD, though those should be loaded indirectly through a cue. */
+        if (rc_path_compare_extension(iterator->path, "bin")) {
+          size_t size = iterator->buffer_size;
+          if (size == 0)
+            size = (size_t)rc_file_size(iterator, iterator->path);
+
+          if (size < 2 * 1024 * 1024)
+            return RC_HASH_ALG_FULL_FILE;
+        }
+      }
+      else if (iterator->buffer && iterator->buffer_size < 2 * 1024 * 1024) {
+        /* A bin less than 2MB (normally 1.2MB) is a floppy image. */
+        return RC_HASH_ALG_FULL_FILE;
+      }
+
       return RC_HASH_ALG_DISC_FMTOWNS;
 
     case RC_CONSOLE_GAMECUBE:
@@ -1356,7 +1383,7 @@ int rc_hash_generate(char hash[33], uint32_t console_id, const rc_hash_iterator_
   if (iterator->buffer)
     return rc_hash_from_buffer(hash, algorithm_id, iterator);
 
-  return rc_hash_from_file(hash, console_id, iterator);
+  return rc_hash_from_file(hash, algorithm_id, iterator);
 }
 
 int rc_hash_generate_from_buffer(char hash[33], uint32_t console_id, const uint8_t* buffer, size_t buffer_size) {

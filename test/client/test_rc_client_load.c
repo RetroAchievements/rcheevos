@@ -8,6 +8,7 @@
 #include "../../src/client/rc_client_game.h"
 #include "../../src/client/rc_client_internal.h"
 #include "../../src/client/rc_client_load.h"
+#include "../../src/hash/rc_hash_internal.h"
 #include "../../src/runtime/rc_format.h"
 #include "../../src/util/rc_version.h"
 
@@ -1043,9 +1044,9 @@ static void test_identify_and_load_game_multiconsole_first(void)
   assert_api_pending("r=achievementsets&u=Username&t=ApiToken&m=6a2305a2b6675a97ff792709be1ca857&v=2");
   iterator = rc_client_get_load_state_hash_iterator(g_client);
   ASSERT_NUM_EQUALS(iterator->index, 1);
-  ASSERT_NUM_EQUALS(iterator->consoles[iterator->index], 0);
-  iterator->consoles[iterator->index] = RC_CONSOLE_MEGA_DRIVE; /* full buffer hash */
-  iterator->consoles[iterator->index + 1] = 0;
+  ASSERT_NUM_EQUALS(iterator->algorithms[iterator->index], 0);
+  iterator->algorithms[iterator->index] = RC_HASH_ALG_FULL_FILE;
+  iterator->algorithms[iterator->index + 1] = 0;
 
   async_api_response("r=achievementsets&u=Username&t=ApiToken&m=6a2305a2b6675a97ff792709be1ca857&v=2", patchdata_2ach_1lbd);
   async_api_response("r=startsession&u=Username&t=ApiToken&g=1234&h=1&m=6a2305a2b6675a97ff792709be1ca857&l=" RCHEEVOS_VERSION_STRING, "{\"Success\":true}");
@@ -1088,9 +1089,9 @@ static void test_identify_and_load_game_multiconsole_second(void)
   assert_api_pending("r=achievementsets&u=Username&t=ApiToken&m=6a2305a2b6675a97ff792709be1ca857&v=2");
   iterator = rc_client_get_load_state_hash_iterator(g_client);
   ASSERT_NUM_EQUALS(iterator->index, 1);
-  ASSERT_NUM_EQUALS(iterator->consoles[iterator->index], 0);
-  iterator->consoles[iterator->index] = RC_CONSOLE_MEGA_DRIVE; /* full buffer hash */
-  iterator->consoles[iterator->index + 1] = 0;
+  ASSERT_NUM_EQUALS(iterator->algorithms[iterator->index], 0);
+  iterator->algorithms[iterator->index] = RC_HASH_ALG_FULL_FILE;
+  iterator->algorithms[iterator->index + 1] = 0;
 
   async_api_response("r=achievementsets&u=Username&t=ApiToken&m=6a2305a2b6675a97ff792709be1ca857&v=2", patchdata_not_found);
 
@@ -1187,7 +1188,7 @@ static void test_identify_and_load_game_unknown_hash(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 0);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, RC_CONSOLE_GAMEBOY);
+    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, RC_CONSOLE_UNKNOWN);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Unknown Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "6a2305a2b6675a97ff792709be1ca857");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "");
@@ -1222,7 +1223,7 @@ static void test_identify_and_load_game_unknown_hash_repeated(void)
   ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
   ASSERT_NUM_EQUALS(g_client->game->public_.id, 0);
-  ASSERT_NUM_EQUALS(g_client->game->public_.console_id, RC_CONSOLE_GAMEBOY);
+  ASSERT_NUM_EQUALS(g_client->game->public_.console_id, RC_CONSOLE_UNKNOWN);
   ASSERT_STR_EQUALS(g_client->game->public_.title, "Unknown Game");
   ASSERT_STR_EQUALS(g_client->game->public_.hash, "6a2305a2b6675a97ff792709be1ca857");
   ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "");
@@ -1238,7 +1239,7 @@ static void test_identify_and_load_game_unknown_hash_repeated(void)
   ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
   ASSERT_NUM_EQUALS(g_client->game->public_.id, 0);
-  ASSERT_NUM_EQUALS(g_client->game->public_.console_id, RC_CONSOLE_GAMEBOY);
+  ASSERT_NUM_EQUALS(g_client->game->public_.console_id, RC_CONSOLE_UNKNOWN);
   ASSERT_STR_EQUALS(g_client->game->public_.title, "Unknown Game");
   ASSERT_STR_EQUALS(g_client->game->public_.hash, "6a2305a2b6675a97ff792709be1ca857");
   ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "");
@@ -1322,9 +1323,9 @@ static void test_identify_and_load_game_unknown_hash_multiconsole(void)
   assert_api_pending("r=achievementsets&u=Username&t=ApiToken&m=6a2305a2b6675a97ff792709be1ca857&v=2");
   iterator = rc_client_get_load_state_hash_iterator(g_client);
   ASSERT_NUM_EQUALS(iterator->index, 1);
-  ASSERT_NUM_EQUALS(iterator->consoles[iterator->index], 0);
-  iterator->consoles[iterator->index] = RC_CONSOLE_MEGA_DRIVE; /* full buffer hash */
-  iterator->consoles[iterator->index + 1] = 0;
+  ASSERT_NUM_EQUALS(iterator->algorithms[iterator->index], 0);
+  iterator->algorithms[iterator->index] = RC_HASH_ALG_FULL_FILE;
+  iterator->algorithms[iterator->index + 1] = 0;
 
   async_api_response("r=achievementsets&u=Username&t=ApiToken&m=6a2305a2b6675a97ff792709be1ca857&v=2", patchdata_not_found);
 
@@ -1369,7 +1370,7 @@ static void test_identify_and_load_game_unknown_hash_console_specified(void)
   assert_api_pending("r=achievementsets&u=Username&t=ApiToken&m=6a2305a2b6675a97ff792709be1ca857&v=2");
   iterator = rc_client_get_load_state_hash_iterator(g_client);
   ASSERT_NUM_EQUALS(iterator->index, 0);
-  ASSERT_NUM_EQUALS(iterator->consoles[iterator->index], 0);
+  ASSERT_NUM_EQUALS(iterator->algorithms[iterator->index], 0);
 
   async_api_response("r=achievementsets&u=Username&t=ApiToken&m=6a2305a2b6675a97ff792709be1ca857&v=2", patchdata_not_found);
 
@@ -1489,7 +1490,7 @@ static void test_identify_and_load_game_multihash_unknown_game(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 0);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, RC_CONSOLE_APPLE_II);
+    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, RC_CONSOLE_UNKNOWN);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Unknown Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "6a2305a2b6675a97ff792709be1ca857");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "");
@@ -1515,7 +1516,9 @@ static void test_identify_and_load_game_multihash_differ(void)
   rc_client_begin_identify_and_load_game(g_client, RC_CONSOLE_UNKNOWN, "abc.dsk",
       image, image_size, rc_client_callback_expect_success, g_callback_userdata);
 
-  /* modify the checksum so callback for first lookup will generate a new lookup */
+  /* modify the checksum and update the iterator so the callback for the first lookup will
+   * generate a new lookup */
+  g_client->state.load->hash_iterator.index--;
   memset(&image[256], 0, 32);
 
   /* first lookup fails */

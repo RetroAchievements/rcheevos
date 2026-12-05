@@ -66,6 +66,7 @@ int rc_hash_buffer(char hash[33], const uint8_t* buffer, size_t buffer_size, con
 void rc_hash_byteswap16(uint8_t* buffer, const uint8_t* stop);
 void rc_hash_byteswap32(uint8_t* buffer, const uint8_t* stop);
 
+int rc_hash_get_algorithm(const rc_hash_iterator_t* iterator, uint32_t console_id);
 
 const char* rc_path_get_filename(const char* path);
 const char* rc_path_get_extension(const char* path);
