@@ -621,21 +621,6 @@ int rc_hash_fmtowns(char hash[33], const rc_hash_iterator_t* iterator)
   rc_hash_filelist_t file_list;
   void* track_handle;
 
-  /* hdm and d88 are floppy images. just hash the whole file */
-  if (rc_path_compare_extension(iterator->path, "hdm") || rc_path_compare_extension(iterator->path, "d88"))
-    return rc_hash_whole_file(hash, iterator);
-
-  /* A bin less than 2MB (normally 1.2MB) is a floppy image. Assume anything
-   * larger is a CD, though those should be loaded indirectly through a cue. */
-  if (rc_path_compare_extension(iterator->path, "bin")) {
-    size_t size = iterator->buffer_size;
-    if (size == 0)
-      size = (size_t)rc_file_size(iterator, iterator->path);
-
-    if (size < 2*1024*1024)
-      return rc_hash_whole_file(hash, iterator);
-  }
-
   /* FM Towns uses a generic DOS boot sequence (executing the autoexec.bat, etc). As best as I can tell,
    * all games use RUN386.EXE to launch a .EXP file. As such, the hashing algorithm for FM Towns CDs is
    * to find all .EXP files, sort them alphabetically, then build a hash from their contents. */

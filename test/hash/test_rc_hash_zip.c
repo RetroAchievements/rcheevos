@@ -353,12 +353,12 @@ static size_t mock_zip_finalize(mock_zip_file_t* zip, const char* comment)
 
 static void test_hash_arduboy_fx()
 {
-  char hash_file[33], hash_iterator[33];
+  char hash_file[33], hash_buffer[33], hash_iterator[33];
   mock_zip_file_t zip;
   uint8_t zip_contents[768];
   size_t zip_size;
   const char* expected_md5 = "e696445c353e9d6b3d60bf5d194b82cf";
-  int result_file, result_iterator;
+  int result_file, result_buffer, result_iterator;
 
   memset(&zip, 0, sizeof(zip));
   zip.ptr = zip.buffer = zip_contents;
@@ -381,9 +381,17 @@ static void test_hash_arduboy_fx()
   result_iterator = rc_hash_iterate(hash_iterator, &iterator);
   rc_hash_destroy_iterator(&iterator);
 
+  /* test buffer hash (have to use iterator to pass path) */
+  rc_hash_initialize_iterator(&iterator, "game.arduboy", zip_contents, zip_size);
+  result_buffer = rc_hash_iterate(hash_buffer, &iterator);
+  rc_hash_destroy_iterator(&iterator);
+
   /* validation */
   ASSERT_NUM_EQUALS(result_file, 1);
   ASSERT_STR_EQUALS(hash_file, expected_md5);
+
+  ASSERT_NUM_EQUALS(result_buffer, 1);
+  ASSERT_STR_EQUALS(hash_buffer, expected_md5);
 
   ASSERT_NUM_EQUALS(result_iterator, 1);
   ASSERT_STR_EQUALS(hash_iterator, expected_md5);
