@@ -601,6 +601,13 @@ static void rc_client_submit_leaderboard_entry(rc_client_t* client, rc_client_le
     return;
   }
 
+  /* can't submit entries to the server for unpromoted achievements */
+  if (leaderboard->public_.category == RC_CLIENT_LEADERBOARD_CATEGORY_UNPROMOTED) {
+    RC_CLIENT_LOG_INFO_FORMATTED(client, "Entry %s (%d) not submitted for unpromoted leaderboard %u: %s",
+      leaderboard->public_.tracker_value, leaderboard->value, leaderboard->public_.id, leaderboard->public_.title);
+    return;
+  }
+
   /* don't actually submit leaderboard entries when spectating */
   if (client->state.spectator_mode != RC_CLIENT_SPECTATOR_MODE_OFF) {
     RC_CLIENT_LOG_INFO_FORMATTED(client, "Spectated %s (%d) for leaderboard %u: %s",
