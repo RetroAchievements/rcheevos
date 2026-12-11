@@ -146,7 +146,7 @@ int rc_parse_operand(rc_operand_t* self, const char** memaddr, rc_parse_state_t*
 
   switch (*aux) {
     case 'h': case 'H': /* hex constant */
-      if (aux[2] == 'x' || aux[2] == 'X') {
+      if (aux[1] != '\0' && (aux[2] == 'x' || aux[2] == 'X')) {
         /* H0x1234 is a typo - either H1234 or 0xH1234 was probably meant */
         return RC_INVALID_CONST_OPERAND;
       }

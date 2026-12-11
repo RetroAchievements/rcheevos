@@ -363,6 +363,13 @@ static void test_parse_hex_values() {
   TEST_PARAMS4(test_parse_operand, "habcd", RC_OPERAND_CONST, RC_MEMSIZE_8_BITS, 0xABCDU);
   TEST_PARAMS4(test_parse_operand, "HFFFFFFFF", RC_OPERAND_CONST, RC_MEMSIZE_8_BITS, 4294967295U);
 
+  /* prefix at end of string */
+  TEST_PARAMS3(test_parse_error_operand, "H", 0, RC_INVALID_CONST_OPERAND);
+  TEST_PARAMS3(test_parse_error_operand, "h", 0, RC_INVALID_CONST_OPERAND);
+
+  /* 'H0x1234' is a typo */
+  TEST_PARAMS3(test_parse_error_operand, "H0x1234", 0, RC_INVALID_CONST_OPERAND);
+
   /* hex without prefix */
   TEST_PARAMS3(test_parse_error_operand, "ABCD", 0, RC_INVALID_MEMORY_OPERAND);
 
