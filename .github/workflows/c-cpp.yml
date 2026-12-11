@@ -8,7 +8,6 @@ on:
 
 jobs:
   linux-x86:
-    if: false
     runs-on: ubuntu-latest
     steps:
     - name: Checkout
@@ -25,7 +24,6 @@ jobs:
       working-directory: test/client
 
   linux-x64:
-    if: false
     runs-on: ubuntu-latest
     steps:
     - name: Checkout
@@ -61,7 +59,6 @@ jobs:
       working-directory: test/client
 
   linux-x64-hash-lib:
-    if: false
     runs-on: ubuntu-latest
     steps:
     - name: Checkout
@@ -80,7 +77,6 @@ jobs:
   # RetroArch compiles with gcc-8, gnu99, and a different set of warnings.
   # Attempt to catch issues caused by those discrepencies.
   linux-x64-retroarch:
-    if: false
     runs-on: ubuntu-latest
     steps:
     - name: Checkout
@@ -103,7 +99,6 @@ jobs:
       working-directory: test/client
 
   linux-x64-nohash:
-    if: false
     runs-on: ubuntu-latest
     steps:
     - name: Checkout
@@ -144,7 +139,6 @@ jobs:
       working-directory: test/client
 
   windows-x64-msbuild:
-    if: false
     runs-on: windows-latest
     steps:
     - name: Checkout
@@ -159,7 +153,6 @@ jobs:
       working-directory: bin/x64/Release/rc_client-test
 
   windows-x64-mingw:
-    if: false
     runs-on: windows-latest
     steps:
     - name: Checkout
