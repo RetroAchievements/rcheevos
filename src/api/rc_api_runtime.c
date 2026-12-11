@@ -49,8 +49,6 @@ int rc_api_process_resolve_hash_response(rc_api_resolve_hash_response_t* respons
 int rc_api_process_resolve_hash_server_response(rc_api_resolve_hash_response_t* response, const rc_api_server_response_t* server_response) {
   int result;
   rc_json_field_t fields[] = {
-    RC_JSON_NEW_FIELD("Success"),
-    RC_JSON_NEW_FIELD("Error"),
     RC_JSON_NEW_FIELD("GameID")
   };
 
@@ -61,7 +59,7 @@ int rc_api_process_resolve_hash_server_response(rc_api_resolve_hash_response_t* 
   if (result != RC_OK)
     return result;
 
-  rc_json_get_required_unum(&response->game_id, &response->response, &fields[2], "GameID");
+  rc_json_get_required_unum(&response->game_id, &response->response, &fields[0], "GameID");
   return RC_OK;
 }
 
@@ -301,9 +299,6 @@ int rc_api_process_fetch_game_data_server_response(rc_api_fetch_game_data_respon
   int result;
 
   rc_json_field_t fields[] = {
-    RC_JSON_NEW_FIELD("Success"),
-    RC_JSON_NEW_FIELD("Error"),
-    RC_JSON_NEW_FIELD("Code"),
     RC_JSON_NEW_FIELD("PatchData") /* nested object */
   };
 
@@ -325,7 +320,7 @@ int rc_api_process_fetch_game_data_server_response(rc_api_fetch_game_data_respon
   if (result != RC_OK || !response->response.succeeded)
     return result;
 
-  if (!rc_json_get_required_object(patchdata_fields, sizeof(patchdata_fields) / sizeof(patchdata_fields[0]), &response->response, &fields[3], "PatchData"))
+  if (!rc_json_get_required_object(patchdata_fields, sizeof(patchdata_fields) / sizeof(patchdata_fields[0]), &response->response, &fields[0], "PatchData"))
     return RC_MISSING_VALUE;
 
   if (!rc_json_get_required_unum(&response->id, &response->response, &patchdata_fields[0], "ID"))
@@ -536,9 +531,6 @@ int rc_api_process_fetch_game_sets_server_response(rc_api_fetch_game_sets_respon
   int result;
 
   rc_json_field_t fields[] = {
-    RC_JSON_NEW_FIELD("Success"),
-    RC_JSON_NEW_FIELD("Error"),
-    RC_JSON_NEW_FIELD("Code"),
     RC_JSON_NEW_FIELD("GameId"),
     RC_JSON_NEW_FIELD("Title"),
     RC_JSON_NEW_FIELD("ConsoleId"),
@@ -555,24 +547,24 @@ int rc_api_process_fetch_game_sets_server_response(rc_api_fetch_game_sets_respon
   if (result != RC_OK || !response->response.succeeded)
     return result;
 
-  if (!rc_json_get_required_unum(&response->id, &response->response, &fields[3], "GameId"))
+  if (!rc_json_get_required_unum(&response->id, &response->response, &fields[0], "GameId"))
     return RC_MISSING_VALUE;
-  if (!rc_json_get_required_string(&response->title, &response->response, &fields[4], "Title"))
+  if (!rc_json_get_required_string(&response->title, &response->response, &fields[1], "Title"))
     return RC_MISSING_VALUE;
-  if (!rc_json_get_required_unum(&response->console_id, &response->response, &fields[5], "ConsoleId"))
+  if (!rc_json_get_required_unum(&response->console_id, &response->response, &fields[2], "ConsoleId"))
     return RC_MISSING_VALUE;
 
-  rc_json_get_required_string(&response->image_url, &response->response, &fields[6], "ImageIconUrl");
-  rc_json_extract_filename(&fields[6]);
-  rc_json_get_required_string(&response->image_name, &response->response, &fields[6], "ImageIconUrl");
+  rc_json_get_required_string(&response->image_url, &response->response, &fields[3], "ImageIconUrl");
+  rc_json_extract_filename(&fields[3]);
+  rc_json_get_required_string(&response->image_name, &response->response, &fields[3], "ImageIconUrl");
 
-  rc_json_get_optional_unum(&response->session_game_id, &fields[7], "RichPresenceGameId", response->id);
+  rc_json_get_optional_unum(&response->session_game_id, &fields[4], "RichPresenceGameId", response->id);
 
-  rc_json_get_optional_string(&response->rich_presence_script, &response->response, &fields[8], "RichPresencePatch", "");
+  rc_json_get_optional_string(&response->rich_presence_script, &response->response, &fields[5], "RichPresencePatch", "");
   if (!response->rich_presence_script)
     response->rich_presence_script = "";
 
-  rc_json_get_optional_array(&response->num_sets, &array_field, &fields[9], "Sets");
+  rc_json_get_optional_array(&response->num_sets, &array_field, &fields[6], "Sets");
   if (response->num_sets) {
     response->sets = (rc_api_achievement_set_definition_t*)rc_buffer_alloc(&response->response.buffer, response->num_sets * sizeof(rc_api_achievement_set_definition_t));
     if (!response->sets)
@@ -636,15 +628,10 @@ int rc_api_process_ping_response(rc_api_ping_response_t* response, const char* s
 }
 
 int rc_api_process_ping_server_response(rc_api_ping_response_t* response, const rc_api_server_response_t* server_response) {
-  rc_json_field_t fields[] = {
-    RC_JSON_NEW_FIELD("Success"),
-    RC_JSON_NEW_FIELD("Error")
-  };
-
   memset(response, 0, sizeof(*response));
   rc_buffer_init(&response->response.buffer);
 
-  return rc_json_parse_server_response(&response->response, server_response, fields, sizeof(fields) / sizeof(fields[0]));
+  return rc_json_parse_server_response(&response->response, server_response, NULL, 0);
 }
 
 void rc_api_destroy_ping_response(rc_api_ping_response_t* response) {
@@ -718,8 +705,6 @@ int rc_api_process_award_achievement_response(rc_api_award_achievement_response_
 int rc_api_process_award_achievement_server_response(rc_api_award_achievement_response_t* response, const rc_api_server_response_t* server_response) {
   int result;
   rc_json_field_t fields[] = {
-    RC_JSON_NEW_FIELD("Success"),
-    RC_JSON_NEW_FIELD("Error"),
     RC_JSON_NEW_FIELD("Score"),
     RC_JSON_NEW_FIELD("SoftcoreScore"),
     RC_JSON_NEW_FIELD("AchievementID"),
@@ -730,13 +715,11 @@ int rc_api_process_award_achievement_server_response(rc_api_award_achievement_re
   rc_buffer_init(&response->response.buffer);
 
   result = rc_json_parse_server_response(&response->response, server_response, fields, sizeof(fields) / sizeof(fields[0]));
-  if (result != RC_OK)
-    return result;
 
-  if (!response->response.succeeded) {
+  if (result != RC_OK) {
     if (response->response.error_message &&
-        memcmp(response->response.error_message, "User already has", 16) == 0) {
-      /* not really an error, the achievement is unlocked, just not by the current call.
+        strncmp(response->response.error_message, "User already has", 16) == 0) {
+      /* This is not really an error. The achievement is unlocked, just not by the current call.
        *  hardcore:     User already has hardcore and regular achievements awarded.
        *  non-hardcore: User already has this achievement awarded.
        */
@@ -746,10 +729,10 @@ int rc_api_process_award_achievement_server_response(rc_api_award_achievement_re
     }
   }
 
-  rc_json_get_optional_unum(&response->new_player_score, &fields[2], "Score", 0);
-  rc_json_get_optional_unum(&response->new_player_score_casual, &fields[3], "SoftcoreScore", 0);
-  rc_json_get_optional_unum(&response->awarded_achievement_id, &fields[4], "AchievementID", 0);
-  rc_json_get_optional_unum(&response->achievements_remaining, &fields[5], "AchievementsRemaining", (unsigned)-1);
+  rc_json_get_optional_unum(&response->new_player_score, &fields[0], "Score", 0);
+  rc_json_get_optional_unum(&response->new_player_score_casual, &fields[1], "SoftcoreScore", 0);
+  rc_json_get_optional_unum(&response->awarded_achievement_id, &fields[2], "AchievementID", 0);
+  rc_json_get_optional_unum(&response->achievements_remaining, &fields[3], "AchievementsRemaining", (unsigned)-1);
 
   return RC_OK;
 }
@@ -828,8 +811,6 @@ int rc_api_process_submit_lboard_entry_server_response(rc_api_submit_lboard_entr
   int result;
 
   rc_json_field_t fields[] = {
-    RC_JSON_NEW_FIELD("Success"),
-    RC_JSON_NEW_FIELD("Error"),
     RC_JSON_NEW_FIELD("Response") /* nested object */
   };
 
@@ -880,7 +861,7 @@ int rc_api_process_submit_lboard_entry_server_response(rc_api_submit_lboard_entr
   if (result != RC_OK || !response->response.succeeded)
     return result;
 
-  if (!rc_json_get_required_object(response_fields, sizeof(response_fields) / sizeof(response_fields[0]), &response->response, &fields[2], "Response"))
+  if (!rc_json_get_required_object(response_fields, sizeof(response_fields) / sizeof(response_fields[0]), &response->response, &fields[0], "Response"))
     return RC_MISSING_VALUE;
   if (!rc_json_get_required_num(&response->submitted_score, &response->response, &response_fields[0], "Score"))
     return RC_MISSING_VALUE;

@@ -55,8 +55,6 @@ int rc_api_process_fetch_code_notes_server_response(rc_api_fetch_code_notes_resp
   int result;
 
   rc_json_field_t fields[] = {
-    RC_JSON_NEW_FIELD("Success"),
-    RC_JSON_NEW_FIELD("Error"),
     RC_JSON_NEW_FIELD("CodeNotes")
   };
 
@@ -73,7 +71,7 @@ int rc_api_process_fetch_code_notes_server_response(rc_api_fetch_code_notes_resp
   if (result != RC_OK || !response->response.succeeded)
     return result;
 
-  if (!rc_json_get_required_array(&response->num_notes, &array_field, &response->response, &fields[2], "CodeNotes"))
+  if (!rc_json_get_required_array(&response->num_notes, &array_field, &response->response, &fields[0], "CodeNotes"))
     return RC_MISSING_VALUE;
 
   if (response->num_notes) {
@@ -180,21 +178,10 @@ int rc_api_process_update_code_note_response(rc_api_update_code_note_response_t*
 }
 
 int rc_api_process_update_code_note_server_response(rc_api_update_code_note_response_t* response, const rc_api_server_response_t* server_response) {
-  int result;
-
-  rc_json_field_t fields[] = {
-    RC_JSON_NEW_FIELD("Success"),
-    RC_JSON_NEW_FIELD("Error")
-  };
-
   memset(response, 0, sizeof(*response));
   rc_buffer_init(&response->response.buffer);
 
-  result = rc_json_parse_server_response(&response->response, server_response, fields, sizeof(fields) / sizeof(fields[0]));
-  if (result != RC_OK || !response->response.succeeded)
-    return result;
-
-  return RC_OK;
+  return rc_json_parse_server_response(&response->response, server_response, NULL, 0);
 }
 
 void rc_api_destroy_update_code_note_response(rc_api_update_code_note_response_t* response) {
@@ -280,9 +267,6 @@ int rc_api_process_update_code_notes_server_response(rc_api_update_code_notes_re
   int result;
 
   rc_json_field_t fields[] = {
-    RC_JSON_NEW_FIELD("Success"),
-    RC_JSON_NEW_FIELD("Error"),
-    RC_JSON_NEW_FIELD("Code"),
     RC_JSON_NEW_FIELD("SuccessfulAddresses"),
     RC_JSON_NEW_FIELD("AccessDeniedAddresses")
   };
@@ -292,11 +276,11 @@ int rc_api_process_update_code_notes_server_response(rc_api_update_code_notes_re
 
   result = rc_json_parse_server_response(&response->response, server_response, fields, sizeof(fields) / sizeof(fields[0]));
   if (result == RC_OK || result == RC_ACCESS_DENIED) {
-    int result2 = rc_json_get_required_unum_array(&response->updated_addresses, &response->num_updated_addresses, &response->response, &fields[3], "SuccessfulAddresses");
+    int result2 = rc_json_get_required_unum_array(&response->updated_addresses, &response->num_updated_addresses, &response->response, &fields[0], "SuccessfulAddresses");
     if (result2 != RC_OK)
       return RC_MISSING_VALUE;
 
-    rc_json_get_optional_unum_array(&response->access_denied_addresses, &response->num_access_denied_addresses, &response->response, &fields[4], "AccessDeniedAddresses");
+    rc_json_get_optional_unum_array(&response->access_denied_addresses, &response->num_access_denied_addresses, &response->response, &fields[1], "AccessDeniedAddresses");
   }
 
   return result;
@@ -393,9 +377,6 @@ int rc_api_process_update_achievement_server_response(rc_api_update_achievement_
   int result;
 
   rc_json_field_t fields[] = {
-    RC_JSON_NEW_FIELD("Success"),
-    RC_JSON_NEW_FIELD("Error"),
-    RC_JSON_NEW_FIELD("Code"),
     RC_JSON_NEW_FIELD("AchievementID")
   };
 
@@ -406,7 +387,7 @@ int rc_api_process_update_achievement_server_response(rc_api_update_achievement_
   if (result != RC_OK || !response->response.succeeded)
     return result;
 
-  if (!rc_json_get_required_unum(&response->achievement_id, &response->response, &fields[3], "AchievementID"))
+  if (!rc_json_get_required_unum(&response->achievement_id, &response->response, &fields[0], "AchievementID"))
     return RC_MISSING_VALUE;
 
   return RC_OK;
@@ -512,9 +493,6 @@ int rc_api_process_update_leaderboard_server_response(rc_api_update_leaderboard_
     int result;
 
     rc_json_field_t fields[] = {
-      RC_JSON_NEW_FIELD("Success"),
-      RC_JSON_NEW_FIELD("Error"),
-      RC_JSON_NEW_FIELD("Code"),
       RC_JSON_NEW_FIELD("LeaderboardID")
     };
 
@@ -523,10 +501,10 @@ int rc_api_process_update_leaderboard_server_response(rc_api_update_leaderboard_
 
     result = rc_json_parse_server_response(&response->response, server_response, fields, sizeof(fields) / sizeof(fields[0]));
     if (result != RC_OK || !response->response.succeeded)
-        return result;
+      return result;
 
-    if (!rc_json_get_required_unum(&response->leaderboard_id, &response->response, &fields[3], "LeaderboardID"))
-        return RC_MISSING_VALUE;
+    if (!rc_json_get_required_unum(&response->leaderboard_id, &response->response, &fields[0], "LeaderboardID"))
+      return RC_MISSING_VALUE;
 
     return RC_OK;
 }
@@ -567,22 +545,10 @@ int rc_api_init_update_rich_presence_request_hosted(rc_api_request_t* request,
 }
 
 int rc_api_process_update_rich_presence_server_response(rc_api_update_rich_presence_response_t* response, const rc_api_server_response_t* server_response) {
-  int result;
-
-  rc_json_field_t fields[] = {
-    RC_JSON_NEW_FIELD("Success"),
-    RC_JSON_NEW_FIELD("Error"),
-    RC_JSON_NEW_FIELD("Code")
-  };
-
   memset(response, 0, sizeof(*response));
   rc_buffer_init(&response->response.buffer);
 
-  result = rc_json_parse_server_response(&response->response, server_response, fields, sizeof(fields) / sizeof(fields[0]));
-  if (result != RC_OK || !response->response.succeeded)
-    return result;
-
-  return RC_OK;
+  return rc_json_parse_server_response(&response->response, server_response, NULL, 0);
 }
 
 void rc_api_destroy_update_rich_presence_response(rc_api_update_rich_presence_response_t* response) {
@@ -627,8 +593,6 @@ int rc_api_process_fetch_badge_range_server_response(rc_api_fetch_badge_range_re
   int result;
 
   rc_json_field_t fields[] = {
-    RC_JSON_NEW_FIELD("Success"),
-    RC_JSON_NEW_FIELD("Error"),
     RC_JSON_NEW_FIELD("FirstBadge"),
     RC_JSON_NEW_FIELD("NextBadge")
   };
@@ -640,9 +604,9 @@ int rc_api_process_fetch_badge_range_server_response(rc_api_fetch_badge_range_re
   if (result != RC_OK || !response->response.succeeded)
     return result;
 
-  if (!rc_json_get_required_unum(&response->first_badge_id, &response->response, &fields[2], "FirstBadge"))
+  if (!rc_json_get_required_unum(&response->first_badge_id, &response->response, &fields[0], "FirstBadge"))
     return RC_MISSING_VALUE;
-  if (!rc_json_get_required_unum(&response->next_badge_id, &response->response, &fields[3], "NextBadge"))
+  if (!rc_json_get_required_unum(&response->next_badge_id, &response->response, &fields[1], "NextBadge"))
     return RC_MISSING_VALUE;
 
   return RC_OK;
@@ -705,8 +669,6 @@ int rc_api_process_add_game_hash_server_response(rc_api_add_game_hash_response_t
   int result;
 
   rc_json_field_t fields[] = {
-    RC_JSON_NEW_FIELD("Success"),
-    RC_JSON_NEW_FIELD("Error"),
     RC_JSON_NEW_FIELD("Response")
   };
 
@@ -727,7 +689,7 @@ int rc_api_process_add_game_hash_server_response(rc_api_add_game_hash_response_t
   if (result != RC_OK || !response->response.succeeded)
     return result;
 
-  if (!rc_json_get_required_object(response_fields, sizeof(response_fields) / sizeof(response_fields[0]), &response->response, &fields[2], "Response"))
+  if (!rc_json_get_required_object(response_fields, sizeof(response_fields) / sizeof(response_fields[0]), &response->response, &fields[0], "Response"))
     return RC_MISSING_VALUE;
 
   if (!rc_json_get_required_unum(&response->game_id, &response->response, &response_fields[0], "GameID"))

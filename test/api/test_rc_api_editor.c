@@ -279,10 +279,10 @@ static void test_init_update_code_note_response()
 static void test_init_update_code_note_response_invalid_credentials()
 {
   rc_api_update_code_note_response_t update_code_note_response;
-  const char* server_response = "{\"Success\":false,\"Error\":\"Credentials invalid (0)\"}";
+  const char* server_response = "{\"Success\":false,\"Error\":\"Credentials invalid (0)\",\"Code\":\"access_denied\"}";
   memset(&update_code_note_response, 0, sizeof(update_code_note_response));
 
-  ASSERT_NUM_EQUALS(rc_api_process_update_code_note_response(&update_code_note_response, server_response), RC_OK);
+  ASSERT_NUM_EQUALS(rc_api_process_update_code_note_response(&update_code_note_response, server_response), RC_ACCESS_DENIED);
   ASSERT_NUM_EQUALS(update_code_note_response.response.succeeded, 0);
   ASSERT_STR_EQUALS(update_code_note_response.response.error_message, "Credentials invalid (0)");
 
@@ -1012,10 +1012,10 @@ static void test_init_add_game_hash_response()
 static void test_init_add_game_hash_response_error()
 {
   rc_api_add_game_hash_response_t add_game_hash_response;
-  const char* server_response = "{\"Success\":false,\"Error\":\"The ROM you are trying to load is not in the database.\"}";
+  const char* server_response = "{\"Success\":false,\"Error\":\"The ROM you are trying to load is not in the database.\",\"Code\":\"not_found\"}";
   memset(&add_game_hash_response, 0, sizeof(add_game_hash_response));
 
-  ASSERT_NUM_EQUALS(rc_api_process_add_game_hash_response(&add_game_hash_response, server_response), RC_OK);
+  ASSERT_NUM_EQUALS(rc_api_process_add_game_hash_response(&add_game_hash_response, server_response), RC_NOT_FOUND);
   ASSERT_NUM_EQUALS(add_game_hash_response.response.succeeded, 0);
   ASSERT_STR_EQUALS(add_game_hash_response.response.error_message, "The ROM you are trying to load is not in the database.");
   ASSERT_UNUM_EQUALS(add_game_hash_response.game_id, 0);
@@ -1026,10 +1026,10 @@ static void test_init_add_game_hash_response_error()
 static void test_init_add_game_hash_response_invalid_credentials()
 {
   rc_api_add_game_hash_response_t add_game_hash_response;
-  const char* server_response = "{\"Success\":false,\"Error\":\"Credentials invalid (0)\"}";
+  const char* server_response = "{\"Success\":false,\"Error\":\"Credentials invalid (0)\",\"Code\":\"access_denied\"}";
   memset(&add_game_hash_response, 0, sizeof(add_game_hash_response));
 
-  ASSERT_NUM_EQUALS(rc_api_process_add_game_hash_response(&add_game_hash_response, server_response), RC_OK);
+  ASSERT_NUM_EQUALS(rc_api_process_add_game_hash_response(&add_game_hash_response, server_response), RC_ACCESS_DENIED);
   ASSERT_NUM_EQUALS(add_game_hash_response.response.succeeded, 0);
   ASSERT_STR_EQUALS(add_game_hash_response.response.error_message, "Credentials invalid (0)");
   ASSERT_UNUM_EQUALS(add_game_hash_response.game_id, 0);

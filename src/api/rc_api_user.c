@@ -55,9 +55,6 @@ int rc_api_process_login_response(rc_api_login_response_t* response, const char*
 int rc_api_process_login_server_response(rc_api_login_response_t* response, const rc_api_server_response_t* server_response) {
   int result;
   rc_json_field_t fields[] = {
-    RC_JSON_NEW_FIELD("Success"),
-    RC_JSON_NEW_FIELD("Error"),
-    RC_JSON_NEW_FIELD("Code"),
     RC_JSON_NEW_FIELD("User"),
     RC_JSON_NEW_FIELD("Token"),
     RC_JSON_NEW_FIELD("Score"),
@@ -74,25 +71,25 @@ int rc_api_process_login_server_response(rc_api_login_response_t* response, cons
   if (result != RC_OK || !response->response.succeeded)
     return result;
 
-  if (!rc_json_get_required_string(&response->username, &response->response, &fields[3], "User"))
+  if (!rc_json_get_required_string(&response->username, &response->response, &fields[0], "User"))
     return RC_MISSING_VALUE;
-  if (!rc_json_get_required_string(&response->api_token, &response->response, &fields[4], "Token"))
+  if (!rc_json_get_required_string(&response->api_token, &response->response, &fields[1], "Token"))
     return RC_MISSING_VALUE;
 
-  rc_json_get_optional_unum(&response->score, &fields[5], "Score", 0);
-  rc_json_get_optional_unum(&response->score_casual, &fields[6], "SoftcoreScore", 0);
-  rc_json_get_optional_unum(&response->num_unread_messages, &fields[7], "Messages", 0);
+  rc_json_get_optional_unum(&response->score, &fields[2], "Score", 0);
+  rc_json_get_optional_unum(&response->score_casual, &fields[3], "SoftcoreScore", 0);
+  rc_json_get_optional_unum(&response->num_unread_messages, &fields[4], "Messages", 0);
 
   /* For the highest level of backwards compatibility, we have decided to just send the
    * display_name back to the client as the "case-corrected username", and allow it to
    * be used as the Username field for the other APIs. */
   response->display_name = response->username;
 
-  rc_json_get_optional_string(&response->avatar_url, &response->response, &fields[8], "AvatarUrl", NULL);
+  rc_json_get_optional_string(&response->avatar_url, &response->response, &fields[5], "AvatarUrl", NULL);
   if (!response->avatar_url)
     response->avatar_url = rc_api_build_avatar_url(&response->response.buffer, RC_IMAGE_TYPE_USER, response->username);
 
-  rc_json_get_optional_timet(&response->avatar_last_updated, &fields[9], "AvatarUpdatedAt", 0);
+  rc_json_get_optional_timet(&response->avatar_last_updated, &fields[6], "AvatarUpdatedAt", 0);
 
   return RC_OK;
 }
@@ -152,8 +149,6 @@ int rc_api_process_start_session_server_response(rc_api_start_session_response_t
   int result;
 
   rc_json_field_t fields[] = {
-    RC_JSON_NEW_FIELD("Success"),
-    RC_JSON_NEW_FIELD("Error"),
     RC_JSON_NEW_FIELD("Unlocks"),
     RC_JSON_NEW_FIELD("HardcoreUnlocks"),
     RC_JSON_NEW_FIELD("ServerNow")
@@ -171,7 +166,7 @@ int rc_api_process_start_session_server_response(rc_api_start_session_response_t
   if (result != RC_OK || !response->response.succeeded)
     return result;
 
-  if (rc_json_get_optional_array(&response->num_unlocks, &array_field, &fields[2], "Unlocks") && response->num_unlocks) {
+  if (rc_json_get_optional_array(&response->num_unlocks, &array_field, &fields[0], "Unlocks") && response->num_unlocks) {
     response->unlocks = (rc_api_unlock_entry_t*)rc_buffer_alloc(&response->response.buffer, response->num_unlocks * sizeof(rc_api_unlock_entry_t));
     if (!response->unlocks)
       return RC_OUT_OF_MEMORY;
@@ -196,7 +191,7 @@ int rc_api_process_start_session_server_response(rc_api_start_session_response_t
     }
   }
 
-  if (rc_json_get_optional_array(&response->num_hardcore_unlocks, &array_field, &fields[3], "HardcoreUnlocks") && response->num_hardcore_unlocks) {
+  if (rc_json_get_optional_array(&response->num_hardcore_unlocks, &array_field, &fields[1], "HardcoreUnlocks") && response->num_hardcore_unlocks) {
     response->hardcore_unlocks = (rc_api_unlock_entry_t*)rc_buffer_alloc(&response->response.buffer, response->num_hardcore_unlocks * sizeof(rc_api_unlock_entry_t));
     if (!response->hardcore_unlocks)
       return RC_OUT_OF_MEMORY;
@@ -221,7 +216,7 @@ int rc_api_process_start_session_server_response(rc_api_start_session_response_t
     }
   }
 
-  rc_json_get_optional_timet(&response->server_now, &fields[4], "ServerNow", 0);
+  rc_json_get_optional_timet(&response->server_now, &fields[2], "ServerNow", 0);
 
   return RC_OK;
 }
@@ -267,8 +262,6 @@ int rc_api_process_fetch_user_unlocks_response(rc_api_fetch_user_unlocks_respons
 int rc_api_process_fetch_user_unlocks_server_response(rc_api_fetch_user_unlocks_response_t* response, const rc_api_server_response_t* server_response) {
   int result;
   rc_json_field_t fields[] = {
-    RC_JSON_NEW_FIELD("Success"),
-    RC_JSON_NEW_FIELD("Error"),
     RC_JSON_NEW_FIELD("UserUnlocks")
     /* unused fields
     RC_JSON_NEW_FIELD("GameID"),
@@ -283,7 +276,7 @@ int rc_api_process_fetch_user_unlocks_server_response(rc_api_fetch_user_unlocks_
   if (result != RC_OK || !response->response.succeeded)
     return result;
 
-  result = rc_json_get_required_unum_array(&response->achievement_ids, &response->num_achievement_ids, &response->response, &fields[2], "UserUnlocks");
+  result = rc_json_get_required_unum_array(&response->achievement_ids, &response->num_achievement_ids, &response->response, &fields[0], "UserUnlocks");
   return result;
 }
 
@@ -319,9 +312,6 @@ int rc_api_process_fetch_followed_users_server_response(rc_api_fetch_followed_us
   rc_api_followed_user_t* user;
   int result;
   rc_json_field_t fields[] = {
-    RC_JSON_NEW_FIELD("Success"),
-    RC_JSON_NEW_FIELD("Error"),
-    RC_JSON_NEW_FIELD("Code"),
     RC_JSON_NEW_FIELD("Friends")
   };
 
@@ -344,7 +334,7 @@ int rc_api_process_fetch_followed_users_server_response(rc_api_fetch_followed_us
   if (result != RC_OK || !response->response.succeeded)
     return result;
 
-  if (!rc_json_get_required_array(&response->num_users, &array_field, &response->response, &fields[3], "Friends"))
+  if (!rc_json_get_required_array(&response->num_users, &array_field, &response->response, &fields[0], "Friends"))
     return RC_MISSING_VALUE;
 
   if (response->num_users) {
@@ -390,16 +380,13 @@ void rc_api_destroy_fetch_followed_users_response(rc_api_fetch_followed_users_re
 
 /* --- Fetch All Progress --- */
 
-int rc_api_init_fetch_all_user_progress_request(rc_api_request_t* request,
-                                                const rc_api_fetch_all_user_progress_request_t* api_params)
-{
+int rc_api_init_fetch_all_user_progress_request(rc_api_request_t* request, const rc_api_fetch_all_user_progress_request_t* api_params) {
   return rc_api_init_fetch_all_user_progress_request_hosted(request, api_params, &g_host);
 }
 
 int rc_api_init_fetch_all_user_progress_request_hosted(rc_api_request_t* request,
                                                        const rc_api_fetch_all_user_progress_request_t* api_params,
-                                                       const rc_api_host_t* host)
-{
+                                                       const rc_api_host_t* host) {
   rc_api_url_builder_t builder;
 
   rc_api_url_build_dorequest_url(request, host);
@@ -408,8 +395,7 @@ int rc_api_init_fetch_all_user_progress_request_hosted(rc_api_request_t* request
     return RC_INVALID_STATE;
 
   rc_url_builder_init(&builder, &request->buffer, 48);
-  if (rc_api_url_build_dorequest(&builder, "allprogress", api_params->username, api_params->api_token))
-  {
+  if (rc_api_url_build_dorequest(&builder, "allprogress", api_params->username, api_params->api_token)) {
     rc_url_builder_append_unum_param(&builder, "c", api_params->console_id);
     request->post_data = rc_url_builder_finalize(&builder);
     request->content_type = RC_CONTENT_TYPE_URLENCODED;
@@ -419,14 +405,11 @@ int rc_api_init_fetch_all_user_progress_request_hosted(rc_api_request_t* request
 }
 
 int rc_api_process_fetch_all_user_progress_server_response(rc_api_fetch_all_user_progress_response_t* response,
-                                                           const rc_api_server_response_t* server_response)
-{
+                                                           const rc_api_server_response_t* server_response) {
   rc_api_all_user_progress_entry_t* entry;
   int result;
 
   rc_json_field_t fields[] = {
-    RC_JSON_NEW_FIELD("Success"),
-    RC_JSON_NEW_FIELD("Error"),
     RC_JSON_NEW_FIELD("Response"),
   };
 
@@ -439,18 +422,17 @@ int rc_api_process_fetch_all_user_progress_server_response(rc_api_fetch_all_user
   memset(response, 0, sizeof(*response));
   rc_buffer_init(&response->response.buffer);
 
-  result =
-    rc_json_parse_server_response(&response->response, server_response, fields, sizeof(fields) / sizeof(fields[0]));
+  result = rc_json_parse_server_response(&response->response, server_response, fields, sizeof(fields) / sizeof(fields[0]));
   if (result != RC_OK || !response->response.succeeded)
     return result;
 
-  if (!fields[2].value_start) {
+  if (!fields[0].value_start) {
     /* call rc_json_get_required_object to generate the error message */
-    rc_json_get_required_object(NULL, 0, &response->response, &fields[2], "Response");
+    rc_json_get_required_object(NULL, 0, &response->response, &fields[0], "Response");
     return RC_MISSING_VALUE;
   }
 
-  response->num_entries = fields[2].array_size;
+  response->num_entries = fields[0].array_size;
 
   if (response->num_entries > 0) {
     rc_json_iterator_t iterator;
@@ -459,26 +441,21 @@ int rc_api_process_fetch_all_user_progress_server_response(rc_api_fetch_all_user
 
     rc_buffer_reserve(&response->response.buffer, response->num_entries * sizeof(rc_api_all_user_progress_entry_t));
 
-    response->entries = (rc_api_all_user_progress_entry_t*)rc_buffer_alloc(
-      &response->response.buffer, response->num_entries * sizeof(rc_api_all_user_progress_entry_t));
+    response->entries = (rc_api_all_user_progress_entry_t*)rc_buffer_alloc(&response->response.buffer, response->num_entries * sizeof(rc_api_all_user_progress_entry_t));
     if (!response->entries)
       return RC_OUT_OF_MEMORY;
 
     memset(&iterator, 0, sizeof(iterator));
-    iterator.json = fields[2].value_start;
-    iterator.end = fields[2].value_end;
+    iterator.json = fields[0].value_start;
+    iterator.end = fields[0].value_end;
 
     entry = response->entries;
-    while (rc_json_get_next_object_field(&iterator, &field))
-    {
+    while (rc_json_get_next_object_field(&iterator, &field)) {
       entry->game_id = (uint32_t)strtoul(field.name, &end, 10);
 
       field.name = "";
-      if (!rc_json_get_required_object(entry_fields, sizeof(entry_fields) / sizeof(entry_fields[0]),
-                                       &response->response, &field, ""))
-      {
+      if (!rc_json_get_required_object(entry_fields, sizeof(entry_fields) / sizeof(entry_fields[0]), &response->response, &field, ""))
         return RC_MISSING_VALUE;
-      }
 
       rc_json_get_optional_unum(&entry->num_achievements, &entry_fields[0], "Achievements", 0);
       rc_json_get_optional_unum(&entry->num_unlocked_achievements, &entry_fields[1], "Unlocked", 0);
@@ -491,7 +468,6 @@ int rc_api_process_fetch_all_user_progress_server_response(rc_api_fetch_all_user
   return RC_OK;
 }
 
-void rc_api_destroy_fetch_all_user_progress_response(rc_api_fetch_all_user_progress_response_t* response)
-{
+void rc_api_destroy_fetch_all_user_progress_response(rc_api_fetch_all_user_progress_response_t* response) {
   rc_buffer_destroy(&response->response.buffer);
 }
