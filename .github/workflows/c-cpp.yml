@@ -42,6 +42,22 @@ jobs:
       run: make ARCH=x64 BUILD=c89 valgrind
       working-directory: test/client
 
+  linux-x64-bigendian:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install qemu-user gcc-s390x-linux-gnu gcc-multilib # bits/libc-header-start.h
+    - name: Build
+      run: make CC=s390x-linux-gnu-gcc LDFLAGS=-static ARCH=x64 BUILD=c89 rc_client-test
+      working-directory: test/client
+    - name: Run tests
+      run: qemu-s390x ./rc_client-test
+      working-directory: test/client
+
   linux-x64-hash-lib:
     runs-on: ubuntu-latest
     steps:
