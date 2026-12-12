@@ -287,6 +287,8 @@ int rc_operands_are_equal(const rc_operand_t* left, const rc_operand_t* right) {
       return (left->value.num == right->value.num);
     case RC_OPERAND_FP:
       return (left->value.dbl == right->value.dbl);
+    case RC_OPERAND_FUNC: /* this feature was never actualized - value struct will be uninitialized */
+      return 0;
     case RC_OPERAND_RECALL:
       if (left->memref_access_type != right->memref_access_type)
         return 0;
@@ -300,8 +302,7 @@ int rc_operands_are_equal(const rc_operand_t* left, const rc_operand_t* right) {
             return 0;
           break; /* fallthrough to memref comparison */
       }
-    case RC_OPERAND_FUNC: /* this feature was never actualized - value struct will be uninitialized */
-      return 0;
+      /* fallthrough to memref comparison */
     default:
       break;
   }
