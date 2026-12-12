@@ -12,28 +12,6 @@
 #include <math.h>
 #include <string.h>
 
-static int rc_parse_operand_func_call(rc_operand_t* self, const char** memaddr) {
-  const char* aux = *memaddr;
-
-  if (*aux++ != '@') {
-    return RC_INVALID_FUNC_OPERAND;
-  }
-
-  if (!isalpha((unsigned char)*aux)) {
-    return RC_INVALID_FUNC_OPERAND;
-  }
-
-  while (isalnum((unsigned char)*aux) || *aux == '_') {
-    aux++;
-  }
-
-  self->type = RC_OPERAND_FUNC;
-  self->size = RC_MEMSIZE_32_BITS;
-  self->memref_access_type = RC_OPERAND_ADDRESS;
-  *memaddr = aux;
-  return RC_OK;
-}
-
 static int rc_parse_operand_variable(rc_operand_t* self, const char** memaddr, rc_parse_state_t* parse) {
   const char* aux = *memaddr;
   char var_name[RC_VALUE_MAX_NAME_LENGTH + 1];
@@ -277,14 +255,6 @@ int rc_parse_operand(rc_operand_t* self, const char** memaddr, rc_parse_state_t*
 
       aux = end;
       break;
-
-    case '@':
-      ret = rc_parse_operand_func_call(self, &aux);
-
-      if (ret < 0)
-        return ret;
-
-      break;
   }
 
   *memaddr = aux;
@@ -330,6 +300,8 @@ int rc_operands_are_equal(const rc_operand_t* left, const rc_operand_t* right) {
             return 0;
           break; /* fallthrough to memref comparison */
       }
+    case RC_OPERAND_FUNC: /* this feature was never actualized - value struct will be uninitialized */
+      return 0;
     default:
       break;
   }

@@ -64,6 +64,10 @@ static void test_simple_richpresence(const char* script, const char* expected_di
   assert_richpresence_output(richpresence, &memory, expected_display_string);
 }
 
+static void test_bad_richpresence(const char* script, int expected_result) {
+  ASSERT_NUM_EQUALS(rc_richpresence_size_lines(script, NULL), expected_result);
+}
+
 static void assert_buffer_boundary(rc_richpresence_t* richpresence, memory_t* memory, int buffersize, int expected_result, const char* expected_display_string) {
   rc_eval_state_t eval_state;
   char output[256];
@@ -1456,6 +1460,9 @@ void test_richpresence(void) {
 
   /* static display string with trailing text */
   TEST_PARAMS2(test_simple_richpresence, "Display:\nWhat\n\nWhere", "What");
+
+  /* failure cases */
+  TEST_PARAMS2(test_bad_richpresence, "Display:\n@Score(0_@v)", RC_INVALID_MEMORY_OPERAND);
 
   /* buffer boundary */
   test_buffer_boundary();
