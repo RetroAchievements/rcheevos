@@ -82,7 +82,7 @@
     <ClCompile Include="..\runtime\test_rc_condset.c">
       <Filter>Source Files\runtime</Filter>
     </ClCompile>
-    <ClCompile Include="..\runtime\test_rc_consoleinfo.c">
+    <ClCompile Include="..\runtime\test_rc_system_info.c">
       <Filter>Source Files\runtime</Filter>
     </ClCompile>
     <ClCompile Include="..\runtime\test_rc_format.c">

@@ -44,7 +44,7 @@
     <ClCompile Include="..\src\runtime\rc_alloc.c" />
     <ClCompile Include="..\src\runtime\rc_condition.c" />
     <ClCompile Include="..\src\runtime\rc_condset.c" />
-    <ClCompile Include="..\src\runtime\rc_consoleinfo.c" />
+    <ClCompile Include="..\src\runtime\rc_system_info.c" />
     <ClCompile Include="..\src\runtime\rc_format.c" />
     <ClCompile Include="..\src\runtime\rc_lboard.c" />
     <ClCompile Include="..\src\runtime\rc_memref.c" />

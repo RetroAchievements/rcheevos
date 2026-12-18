@@ -1,7 +1,7 @@
 #include "../../src/libretro/rc_libretro.h"
 
 #include "../../src/util/rc_compat.h"
-#include "rc_consoles.h"
+#include "rc_systems.h"
 
 #include "../test_framework.h"
 #include "../hash/mock_filereader.h"

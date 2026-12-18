@@ -2,8 +2,8 @@
 
 #include "../../src/runtime/rc_trigger.h"
 
-#include "rc_consoles.h"
 #include "rc_error.h"
+#include "rc_systems.h"
 
 #include "../../src/util/rc_compat.h"
 #include "../test_framework.h"

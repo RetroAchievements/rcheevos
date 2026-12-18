@@ -64,7 +64,7 @@
     </ClCompile>
     <ClCompile Include="..\runtime\test_rc_condition.c" />
     <ClCompile Include="..\runtime\test_rc_condset.c" />
-    <ClCompile Include="..\runtime\test_rc_consoleinfo.c" />
+    <ClCompile Include="..\runtime\test_rc_system_info.c" />
     <ClCompile Include="..\runtime\test_rc_format.c" />
     <ClCompile Include="..\runtime\test_rc_lboard.c" />
     <ClCompile Include="..\runtime\test_rc_memref.c" />

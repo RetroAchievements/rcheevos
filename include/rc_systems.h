@@ -1,5 +1,5 @@
-#ifndef RC_CONSOLES_H
-#define RC_CONSOLES_H
+#ifndef RC_SYSTEMS_H
+#define RC_SYSTEMS_H
 
 #include "rc_export.h"
 
@@ -136,4 +136,4 @@ RC_EXPORT const rc_memory_regions_t* RC_CCONV rc_console_memory_regions(uint32_t
 
 RC_END_C_DECLS
 
-#endif /* RC_CONSOLES_H */
+#endif /* RC_SYSTEMS_H */

@@ -1,9 +1,10 @@
 #include "rc_client.h"
 
+#include "rc_systems.h"
+
 #include "../../src/client/rc_client_external_versions.h"
 #include "../../src/client/rc_client_internal.h"
 #include "../src/util/rc_version.h"
-#include "rc_consoles.h"
 #include "../hash/hash_data.h"
 
 #include "mock_client.h"

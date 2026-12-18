@@ -64,7 +64,7 @@
     <ClCompile Include="..\src\runtime\rc_condset.c">
       <Filter>src\runtime</Filter>
     </ClCompile>
-    <ClCompile Include="..\src\runtime\rc_consoleinfo.c">
+    <ClCompile Include="..\src\runtime\rc_system_info.c">
       <Filter>src\runtime</Filter>
     </ClCompile>
     <ClCompile Include="..\src\runtime\rc_format.c">

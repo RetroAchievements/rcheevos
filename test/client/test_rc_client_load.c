@@ -1,9 +1,9 @@
 #include "rc_client.h"
 
-#include "rc_consoles.h"
-#include "rc_error.h"
 #include "rc_api_request.h"
 #include "rc_api_runtime.h"
+#include "rc_error.h"
+#include "rc_systems.h"
 
 #include "../../src/client/rc_client_game.h"
 #include "../../src/client/rc_client_internal.h"

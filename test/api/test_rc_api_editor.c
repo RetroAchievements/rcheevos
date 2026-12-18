@@ -4,7 +4,7 @@
 #include "../../src/api/rc_api_common.h"
 #include "../../src/util/rc_compat.h"
 #include "../test_framework.h"
-#include "rc_consoles.h"
+#include "rc_systems.h"
 
 #define DOREQUEST_URL "https://retroachievements.org/dorequest.php"
 

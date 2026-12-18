@@ -8,7 +8,7 @@
 
 #include "rc_libretro.h"
 
-#include "rc_consoles.h"
+#include "rc_systems.h"
 #include "../util/rc_compat.h"
 #include "../hash/rc_hash_internal.h"
 
