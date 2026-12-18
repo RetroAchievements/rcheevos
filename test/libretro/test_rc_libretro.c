@@ -505,8 +505,8 @@ static void test_memory_init_from_memory_map_internal_select() {
   uint8_t buffer1[8];
   uint8_t buffer2[8];
   const struct retro_memory_descriptor mmap_desc[] = {
-    { RETRO_MEMDESC_SYSTEM_RAM, &buffer1[0], 0, 0x7000, 0xFC00, 0, 0x0200, "Cartridge RAM" },
-    { RETRO_MEMDESC_SYSTEM_RAM, &buffer2[0], 0, 0x7200, 0xFC00, 0, 0x0200, "Cartridge RAM" }
+    { RETRO_MEMDESC_SYSTEM_RAM, &buffer1[0], 0, 0x7000, 0x1FC00, 0, 0x0200, "Cartridge RAM" },
+    { RETRO_MEMDESC_SYSTEM_RAM, &buffer2[0], 0, 0x7200, 0x1FC00, 0, 0x0200, "Cartridge RAM" }
   };
   const struct retro_memory_map mmap = { mmap_desc, sizeof(mmap_desc) / sizeof(mmap_desc[0]) };
 
