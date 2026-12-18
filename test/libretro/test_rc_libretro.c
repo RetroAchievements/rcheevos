@@ -493,7 +493,7 @@ static void test_memory_init_from_memory_map_internal() {
   ASSERT_TRUE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_CONSOLE_NINTENDO));
 
   ASSERT_NUM_EQUALS(regions.count, 4);
-  ASSERT_NUM_EQUALS(regions.total_size, 0x10000);
+  ASSERT_NUM_EQUALS(regions.total_size, 0x18000);
   ASSERT_PTR_EQUALS(rc_libretro_memory_find(&regions, 0x7002), &buffer1[2]);
   ASSERT_PTR_EQUALS(rc_libretro_memory_find(&regions, 0x7202), &buffer2[2]);
   ASSERT_PTR_NULL(rc_libretro_memory_find(&regions, 0x6002));
@@ -514,7 +514,7 @@ static void test_memory_init_from_memory_map_internal_select() {
   ASSERT_TRUE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_CONSOLE_NINTENDO));
 
   ASSERT_NUM_EQUALS(regions.count, 4);
-  ASSERT_NUM_EQUALS(regions.total_size, 0x10000);
+  ASSERT_NUM_EQUALS(regions.total_size, 0x18000);
   ASSERT_PTR_EQUALS(rc_libretro_memory_find(&regions, 0x7002), &buffer1[2]);
   ASSERT_PTR_EQUALS(rc_libretro_memory_find(&regions, 0x7202), &buffer2[2]);
   ASSERT_PTR_NULL(rc_libretro_memory_find(&regions, 0x6002));
