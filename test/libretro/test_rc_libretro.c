@@ -493,7 +493,7 @@ static void test_memory_init_from_memory_map_internal() {
   ASSERT_TRUE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_CONSOLE_NINTENDO));
 
   ASSERT_NUM_EQUALS(regions.count, 4);
-  ASSERT_NUM_EQUALS(regions.total_size, 0x10000);
+  ASSERT_NUM_EQUALS(regions.total_size, 0x18000);
   ASSERT_PTR_EQUALS(rc_libretro_memory_find(&regions, 0x7002), &buffer1[2]);
   ASSERT_PTR_EQUALS(rc_libretro_memory_find(&regions, 0x7202), &buffer2[2]);
   ASSERT_PTR_NULL(rc_libretro_memory_find(&regions, 0x6002));
@@ -505,8 +505,8 @@ static void test_memory_init_from_memory_map_internal_select() {
   uint8_t buffer1[8];
   uint8_t buffer2[8];
   const struct retro_memory_descriptor mmap_desc[] = {
-    { RETRO_MEMDESC_SYSTEM_RAM, &buffer1[0], 0, 0x7000, 0xFC00, 0, 0x0200, "Cartridge RAM" },
-    { RETRO_MEMDESC_SYSTEM_RAM, &buffer2[0], 0, 0x7200, 0xFC00, 0, 0x0200, "Cartridge RAM" }
+    { RETRO_MEMDESC_SYSTEM_RAM, &buffer1[0], 0, 0x7000, 0x1FC00, 0, 0x0200, "Cartridge RAM" },
+    { RETRO_MEMDESC_SYSTEM_RAM, &buffer2[0], 0, 0x7200, 0x1FC00, 0, 0x0200, "Cartridge RAM" }
   };
   const struct retro_memory_map mmap = { mmap_desc, sizeof(mmap_desc) / sizeof(mmap_desc[0]) };
 
@@ -514,7 +514,7 @@ static void test_memory_init_from_memory_map_internal_select() {
   ASSERT_TRUE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_CONSOLE_NINTENDO));
 
   ASSERT_NUM_EQUALS(regions.count, 4);
-  ASSERT_NUM_EQUALS(regions.total_size, 0x10000);
+  ASSERT_NUM_EQUALS(regions.total_size, 0x18000);
   ASSERT_PTR_EQUALS(rc_libretro_memory_find(&regions, 0x7002), &buffer1[2]);
   ASSERT_PTR_EQUALS(rc_libretro_memory_find(&regions, 0x7202), &buffer2[2]);
   ASSERT_PTR_NULL(rc_libretro_memory_find(&regions, 0x6002));

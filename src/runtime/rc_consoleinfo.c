@@ -736,8 +736,9 @@ static const rc_memory_region_t _rc_memory_regions_nes[] = {
     { 0x4020U, 0x5FFFU, 0x4020U, RC_MEMORY_TYPE_READONLY, "Cartridge data"}, /* varies by mapper */
     { 0x6000U, 0x7FFFU, 0x6000U, RC_MEMORY_TYPE_SAVE_RAM, "Cartridge RAM"},
     { 0x8000U, 0xFFFFU, 0x8000U, RC_MEMORY_TYPE_READONLY, "Cartridge ROM"},
+    { 0x010000U, 0x017FFFU, 0x10000U, RC_MEMORY_TYPE_SAVE_RAM, "Cartridge PRG RAM" }, /* PRG RAM banks, oontiguous in chip index order. Ignore banks not configured as RAM */
 };
-static const rc_memory_regions_t rc_memory_regions_nes = { _rc_memory_regions_nes, 11 };
+static const rc_memory_regions_t rc_memory_regions_nes = { _rc_memory_regions_nes, 12 };
 
 /* ===== Nintendo 64 ===== */
 /* https://raw.githubusercontent.com/mikeryan/n64dev/master/docs/n64ops/n64ops%23h.txt */

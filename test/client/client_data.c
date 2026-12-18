@@ -117,11 +117,11 @@ const char* patchdata_bounds_check_system = "{\"Success\":true,"
       "\"Achievements\":["
         GENERIC_ACHIEVEMENT_JSON("1", "0xH0000=5") ","
         GENERIC_ACHIEVEMENT_JSON("2", "0xHFFFF=5") ","
-        GENERIC_ACHIEVEMENT_JSON("3", "0xH10000=5") ","
+        GENERIC_ACHIEVEMENT_JSON("3", "0xH18000=5") ","
         GENERIC_ACHIEVEMENT_JSON("4", "0x FFFE=5") ","
         GENERIC_ACHIEVEMENT_JSON("5", "0x FFFF=5") ","
-        GENERIC_ACHIEVEMENT_JSON("6", "0x 10000=5") ","
-        GENERIC_ACHIEVEMENT_JSON("7", "I:0xH0000_0xHFFFF=5")
+        GENERIC_ACHIEVEMENT_JSON("6", "0x 18000=5") ","
+        GENERIC_ACHIEVEMENT_JSON("7", "I:0xH0000_0xH17FFF=5")
       "],"
       "\"Leaderboards\":[]"
     "}]}";

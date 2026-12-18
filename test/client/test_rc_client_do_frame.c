@@ -28,7 +28,7 @@ static void _assert_achievement_state(rc_client_t* client, uint32_t id, int expe
 
 static void test_do_frame_bounds_check_system(void)
 {
-  const uint32_t memory_size = 0x10010; /* provide more memory than system expects */
+  const uint32_t memory_size = 0x18010; /* provide more memory than system expects */
   uint8_t* memory = (uint8_t*)calloc(1, memory_size);
   ASSERT_PTR_NOT_NULL(memory);
 
@@ -38,7 +38,7 @@ static void test_do_frame_bounds_check_system(void)
     "{\"Success\":true,\"Score\":5432,\"SoftcoreScore\":777,\"AchievementID\":7,\"AchievementsRemaining\":4}");
 
   ASSERT_PTR_NOT_NULL(g_client->game);
-  ASSERT_NUM_EQUALS(g_client->game->max_valid_address, 0xFFFF);
+  ASSERT_NUM_EQUALS(g_client->game->max_valid_address, 0x17FFF);
 
   assert_achievement_state(g_client, 1, RC_CLIENT_ACHIEVEMENT_STATE_ACTIVE);
   assert_achievement_state(g_client, 2, RC_CLIENT_ACHIEVEMENT_STATE_ACTIVE);
@@ -55,7 +55,7 @@ static void test_do_frame_bounds_check_system(void)
 
   /* set up memory so achievement 7 would trigger if the pointed at address were valid */
   /* achievement should not trigger - invalid address should be ignored */
-  memory[0x10000] = 5;
+  memory[0x18000] = 5;
   memory[0x00000] = 1; /* byte(0xFFFF + byte(0x0000)) == 5 */
   rc_client_do_frame(g_client);
   assert_achievement_state(g_client, 7, RC_CLIENT_ACHIEVEMENT_STATE_ACTIVE);
