@@ -227,8 +227,8 @@ typedef struct rc_api_fetch_all_user_progress_request_t {
   const char* username;
   /* The API token from the login request */
   const char* api_token;
-  /* The unique identifier of the console to query */
-  uint32_t console_id;
+  /* The unique identifier of the system to query */
+  uint32_t system_id;
 } rc_api_fetch_all_user_progress_request_t;
 
 /* An all-user-progress entry */

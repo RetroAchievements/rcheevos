@@ -154,8 +154,8 @@ rc_api_achievement_definition_t;
 typedef struct rc_api_fetch_game_data_response_t {
   /* The unique identifier of the game */
   uint32_t id;
-  /* The console associated to the game */
-  uint32_t console_id;
+  /* The system associated to the game */
+  uint32_t system_id;
   /* The title of the game */
   const char* title;
   /* The image name for the game badge */
@@ -244,8 +244,8 @@ rc_api_achievement_set_definition_t;
 typedef struct rc_api_fetch_game_sets_response_t {
   /* The unique identifier of the game */
   uint32_t id;
-  /* The console associated to the game */
-  uint32_t console_id;
+  /* The system associated to the game */
+  uint32_t system_id;
   /* The title of the game */
   const char* title;
   /* The image name for the game badge */

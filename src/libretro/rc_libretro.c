@@ -8,7 +8,7 @@
 
 #include "rc_libretro.h"
 
-#include "rc_consoles.h"
+#include "rc_systems.h"
 #include "../util/rc_compat.h"
 #include "../hash/rc_hash_internal.h"
 
@@ -193,7 +193,7 @@ static const rc_disallowed_core_settings_t rc_disallowed_core_settings[] = {
   { "Geartowns", _rc_disallowed_geartowns_settings, 0 },
   { "Genesis Plus GX", _rc_disallowed_gpgx_settings, 0 },
   { "Genesis Plus GX Wide", _rc_disallowed_gpgx_wide_settings, 0 },
-  { "melonDS", _rc_disallowed_melonds_ds_settings, RC_CONSOLE_NINTENDO_DS },
+  { "melonDS", _rc_disallowed_melonds_ds_settings, RC_SYSTEM_NINTENDO_DS },
   { "Mesen", _rc_disallowed_mesen_settings, 0 },
   { "Mesen-S", _rc_disallowed_mesen_s_settings, 0 },
   { "NeoCD", _rc_disallowed_neocd_settings, 0 },
@@ -346,16 +346,16 @@ const rc_disallowed_setting_t* rc_libretro_get_disallowed_settings(const char* l
 typedef struct rc_disallowed_core_systems_t
 {
     const char* library_name;
-    const uint32_t disallowed_consoles[4];
+    const uint32_t disallowed_systems[4];
 } rc_disallowed_core_systems_t;
 
 static const rc_disallowed_core_systems_t rc_disallowed_core_systems[] = {
   /* https://github.com/libretro/Mesen-S/issues/8 */
-  { "Mesen-S", { RC_CONSOLE_GAMEBOY, RC_CONSOLE_GAMEBOY_COLOR, 0 }},
+  { "Mesen-S", { RC_SYSTEM_GAMEBOY, RC_SYSTEM_GAMEBOY_COLOR, 0 }},
   { NULL, { 0 } }
 };
 
-int rc_libretro_is_system_allowed(const char* library_name, uint32_t console_id) {
+int rc_libretro_is_system_allowed(const char* library_name, uint32_t system_id) {
   const rc_disallowed_core_systems_t* core_filter = rc_disallowed_core_systems;
   size_t i;
 
@@ -364,8 +364,8 @@ int rc_libretro_is_system_allowed(const char* library_name, uint32_t console_id)
 
   while (core_filter->library_name) {
     if (strcmp(core_filter->library_name, library_name) == 0) {
-      for (i = 0; i < sizeof(core_filter->disallowed_consoles) / sizeof(core_filter->disallowed_consoles[0]); ++i) {
-        if (core_filter->disallowed_consoles[i] == console_id)
+      for (i = 0; i < sizeof(core_filter->disallowed_systems) / sizeof(core_filter->disallowed_systems[0]); ++i) {
+        if (core_filter->disallowed_systems[i] == system_id)
           return 0;
       }
       break;
@@ -520,7 +520,7 @@ static void rc_libretro_memory_init_without_regions(rc_libretro_memory_regions_t
 }
 
 static const struct retro_memory_descriptor* rc_libretro_memory_get_descriptor(const struct retro_memory_map* mmap,
-                                                                               uint32_t real_address, size_t console_region_size, size_t* offset)
+                                                                               uint32_t real_address, size_t region_size, size_t* offset)
 {
   const struct retro_memory_descriptor* desc = mmap->descriptors;
   const struct retro_memory_descriptor* end = desc + mmap->num_descriptors;
@@ -536,7 +536,7 @@ static const struct retro_memory_descriptor* rc_libretro_memory_get_descriptor(c
           *offset = real_address - desc->start;
           return desc;
         }
-      } else if (desc_end <= real_address + console_region_size) {
+      } else if (desc_end <= real_address + region_size) {
         /* found a descriptor inside the target range. use it if we can't find one containing the start of the range. */
         if (!inner_desc || desc->start < inner_desc->start)
           inner_desc = desc;
@@ -568,7 +568,7 @@ static const struct retro_memory_descriptor* rc_libretro_memory_get_descriptor(c
         if (reduced_address < desc->len)
           return desc;
       }
-      else if (selected_start > selected_real_address && (selected_start - selected_real_address) < console_region_size) {
+      else if (selected_start > selected_real_address && (selected_start - selected_real_address) < region_size) {
         /* found a descriptor inside the target range. use it if we can't find one containing the start of the range. */
         if (!inner_desc || selected_start < (inner_desc->start & inner_desc->select))
           inner_desc = desc;
@@ -581,7 +581,7 @@ static const struct retro_memory_descriptor* rc_libretro_memory_get_descriptor(c
 }
 
 static void rc_libretro_memory_init_from_memory_map(rc_libretro_memory_regions_t* regions, const struct retro_memory_map* mmap,
-                                                    const rc_memory_regions_t* console_regions) {
+                                                    const rc_memory_regions_t* rc_regions) {
   char description[64];
   uint32_t i;
   uint8_t* region_start;
@@ -589,40 +589,40 @@ static void rc_libretro_memory_init_from_memory_map(rc_libretro_memory_regions_t
   size_t desc_size;
   size_t offset;
 
-  for (i = 0; i < console_regions->num_regions; ++i) {
-    const rc_memory_region_t* console_region = &console_regions->region[i];
-    size_t console_region_size = console_region->end_address - console_region->start_address + 1;
-    uint32_t real_address = console_region->real_address;
+  for (i = 0; i < rc_regions->num_regions; ++i) {
+    const rc_memory_region_t* rc_region = &rc_regions->region[i];
+    size_t rc_region_size = rc_region->end_address - rc_region->start_address + 1;
+    uint32_t real_address = rc_region->real_address;
     uint32_t disconnect_size = 0;
     size_t select = 0;
 
-    while (console_region_size > 0) {
-      const struct retro_memory_descriptor* desc = rc_libretro_memory_get_descriptor(mmap, real_address, console_region_size, &offset);
+    while (rc_region_size > 0) {
+      const struct retro_memory_descriptor* desc = rc_libretro_memory_get_descriptor(mmap, real_address, rc_region_size, &offset);
       if (!desc) {
-        if (rc_libretro_verbose_message_callback && console_region->type != RC_MEMORY_TYPE_UNUSED) {
+        if (rc_libretro_verbose_message_callback && rc_region->type != RC_MEMORY_TYPE_UNUSED) {
           snprintf(description, sizeof(description), "Could not map region starting at $%06X",
-                   (unsigned)(real_address - console_region->real_address + console_region->start_address));
+                   (unsigned)(real_address - rc_region->real_address + rc_region->start_address));
           rc_libretro_verbose(description);
         }
 
-        if (disconnect_size && console_region_size > disconnect_size) {
-          rc_libretro_memory_register_region(regions, console_region->type, NULL, disconnect_size, "null filler");
-          console_region_size -= disconnect_size;
+        if (disconnect_size && rc_region_size > disconnect_size) {
+          rc_libretro_memory_register_region(regions, rc_region->type, NULL, disconnect_size, "null filler");
+          rc_region_size -= disconnect_size;
           real_address += disconnect_size;
           disconnect_size = 0;
           continue;
         }
 
-        rc_libretro_memory_register_region(regions, console_region->type, NULL, console_region_size, "null filler");
+        rc_libretro_memory_register_region(regions, rc_region->type, NULL, rc_region_size, "null filler");
         break;
       }
 
       select = desc->select ? desc->select : (size_t)-1;
       if ((desc->start & select) > real_address) {
         const size_t fill_size = (desc->start & select) - real_address;
-        rc_libretro_memory_register_region(regions, console_region->type, NULL, fill_size, "null filler");
+        rc_libretro_memory_register_region(regions, rc_region->type, NULL, fill_size, "null filler");
         real_address += (uint32_t)fill_size;
-        console_region_size -= (uint32_t)fill_size;
+        rc_region_size -= (uint32_t)fill_size;
       }
 
       snprintf(description, sizeof(description), "descriptor %u, offset 0x%06X%s",
@@ -645,32 +645,32 @@ static void rc_libretro_memory_init_from_memory_map(rc_libretro_memory_regions_t
         desc_size = disconnect_size - (real_address & (disconnect_size - 1));
       }
 
-      if (console_region_size > desc_size) {
+      if (rc_region_size > desc_size) {
         if (desc_size == 0) {
-          if (rc_libretro_verbose_message_callback && console_region->type != RC_MEMORY_TYPE_UNUSED) {
+          if (rc_libretro_verbose_message_callback && rc_region->type != RC_MEMORY_TYPE_UNUSED) {
             snprintf(description, sizeof(description), "Could not map region starting at $%06X",
-                     (unsigned)(real_address - console_region->real_address + console_region->start_address));
+                     (unsigned)(real_address - rc_region->real_address + rc_region->start_address));
             rc_libretro_verbose(description);
           }
 
-          rc_libretro_memory_register_region(regions, console_region->type, NULL, console_region_size, "null filler");
-          console_region_size = 0;
+          rc_libretro_memory_register_region(regions, rc_region->type, NULL, rc_region_size, "null filler");
+          rc_region_size = 0;
         }
         else {
-          rc_libretro_memory_register_region(regions, console_region->type, region_start, desc_size, description);
-          console_region_size -= desc_size;
+          rc_libretro_memory_register_region(regions, rc_region->type, region_start, desc_size, description);
+          rc_region_size -= desc_size;
           real_address += (unsigned)desc_size;
         }
       }
       else {
-        rc_libretro_memory_register_region(regions, console_region->type, region_start, console_region_size, description);
-        console_region_size = 0;
+        rc_libretro_memory_register_region(regions, rc_region->type, region_start, rc_region_size, description);
+        rc_region_size = 0;
       }
     }
   }
 }
 
-static uint32_t rc_libretro_memory_console_region_to_ram_type(uint8_t region_type) {
+static uint32_t rc_libretro_memory_region_to_ram_type(uint8_t region_type) {
   switch (region_type)
   {
     case RC_MEMORY_TYPE_SAVE_RAM:
@@ -685,21 +685,21 @@ static uint32_t rc_libretro_memory_console_region_to_ram_type(uint8_t region_typ
 }
 
 static void rc_libretro_memory_init_from_unmapped_memory(rc_libretro_memory_regions_t* regions,
-    rc_libretro_get_core_memory_info_func get_core_memory_info, const rc_memory_regions_t* console_regions) {
+    rc_libretro_get_core_memory_info_func get_core_memory_info, const rc_memory_regions_t* rc_regions) {
   char description[64];
   uint32_t i, j;
   rc_libretro_core_memory_info_t info;
   size_t offset;
   int found_aligning_padding = 0;
 
-  for (i = 0; i < console_regions->num_regions; ++i) {
-    const rc_memory_region_t* console_region = &console_regions->region[i];
-    const size_t console_region_size = console_region->end_address - console_region->start_address + 1;
-    const uint32_t type = rc_libretro_memory_console_region_to_ram_type(console_region->type);
+  for (i = 0; i < rc_regions->num_regions; ++i) {
+    const rc_memory_region_t* rc_region = &rc_regions->region[i];
+    const size_t rc_region_size = rc_region->end_address - rc_region->start_address + 1;
+    const uint32_t type = rc_libretro_memory_region_to_ram_type(rc_region->type);
     uint32_t base_address = 0;
 
-    if (console_region->type == RC_MEMORY_TYPE_UNUSED && console_region_size >= 0x10000 && !found_aligning_padding) {
-      if (console_regions->region[console_regions->num_regions - 1].end_address > 0x01000000) {
+    if (rc_region->type == RC_MEMORY_TYPE_UNUSED && rc_region_size >= 0x10000 && !found_aligning_padding) {
+      if (rc_regions->region[rc_regions->num_regions - 1].end_address > 0x01000000) {
         /* assume anything exposing more than 16MB of regions with at least one 64KB+ UNUSED region
          * is padding so things align with real addresses. this indicates the memory is disjoint
          * in the system, so we cannot expect it to be contiguous in the RETRO_SYSTEM_RAM.
@@ -709,20 +709,20 @@ static void rc_libretro_memory_init_from_unmapped_memory(rc_libretro_memory_regi
     }
 
     for (j = 0; j <= i; ++j) {
-      const rc_memory_region_t* console_region2 = &console_regions->region[j];
-      if (rc_libretro_memory_console_region_to_ram_type(console_region2->type) == type) {
-        base_address = console_region2->start_address;
+      const rc_memory_region_t* rc_region2 = &rc_regions->region[j];
+      if (rc_libretro_memory_region_to_ram_type(rc_region2->type) == type) {
+        base_address = rc_region2->start_address;
         break;
       }
     }
-    offset = console_region->start_address - base_address;
+    offset = rc_region->start_address - base_address;
 
     if (!found_aligning_padding) {
       get_core_memory_info(type, &info);
     }
     else {
       info.data = NULL;
-      info.size = console_region_size;
+      info.size = rc_region_size;
     }
 
     if (offset < info.size) {
@@ -737,8 +737,8 @@ static void rc_libretro_memory_init_from_unmapped_memory(rc_libretro_memory_regi
       }
     }
     else {
-      if (rc_libretro_verbose_message_callback && console_region->type != RC_MEMORY_TYPE_UNUSED) {
-        snprintf(description, sizeof(description), "Could not map region starting at $%06X", (unsigned)console_region->start_address);
+      if (rc_libretro_verbose_message_callback && rc_region->type != RC_MEMORY_TYPE_UNUSED) {
+        snprintf(description, sizeof(description), "Could not map region starting at $%06X", (unsigned)rc_region->start_address);
         rc_libretro_verbose(description);
       }
 
@@ -746,21 +746,21 @@ static void rc_libretro_memory_init_from_unmapped_memory(rc_libretro_memory_regi
       info.size = 0;
     }
 
-    if (console_region_size > info.size) {
+    if (rc_region_size > info.size) {
       /* want more than what is available, take what we can and null fill the rest */
-      rc_libretro_memory_register_region(regions, console_region->type, info.data, info.size, description);
-      rc_libretro_memory_register_region(regions, console_region->type, NULL, console_region_size - info.size, "null filler");
+      rc_libretro_memory_register_region(regions, rc_region->type, info.data, info.size, description);
+      rc_libretro_memory_register_region(regions, rc_region->type, NULL, rc_region_size - info.size, "null filler");
     }
     else {
       /* only take as much as we need */
-      rc_libretro_memory_register_region(regions, console_region->type, info.data, console_region_size, description);
+      rc_libretro_memory_register_region(regions, rc_region->type, info.data, rc_region_size, description);
     }
   }
 }
 
 int rc_libretro_memory_init(rc_libretro_memory_regions_t* regions, const struct retro_memory_map* mmap,
-                            rc_libretro_get_core_memory_info_func get_core_memory_info, uint32_t console_id) {
-  const rc_memory_regions_t* console_regions = rc_console_memory_regions(console_id);
+                            rc_libretro_get_core_memory_info_func get_core_memory_info, uint32_t system_id) {
+  const rc_memory_regions_t* rc_regions = rc_system_memory_regions(system_id);
   rc_libretro_memory_regions_t new_regions;
   int has_valid_region = 0;
   uint32_t i;
@@ -770,12 +770,12 @@ int rc_libretro_memory_init(rc_libretro_memory_regions_t* regions, const struct 
 
   memset(&new_regions, 0, sizeof(new_regions));
 
-  if (console_regions == NULL || console_regions->num_regions == 0)
+  if (rc_regions == NULL || rc_regions->num_regions == 0)
     rc_libretro_memory_init_without_regions(&new_regions, get_core_memory_info);
   else if (mmap && mmap->num_descriptors != 0)
-    rc_libretro_memory_init_from_memory_map(&new_regions, mmap, console_regions);
+    rc_libretro_memory_init_from_memory_map(&new_regions, mmap, rc_regions);
   else
-    rc_libretro_memory_init_from_unmapped_memory(&new_regions, get_core_memory_info, console_regions);
+    rc_libretro_memory_init_from_unmapped_memory(&new_regions, get_core_memory_info, rc_regions);
 
   /* determine if any valid regions were found */
   for (i = 0; i < new_regions.count; i++) {

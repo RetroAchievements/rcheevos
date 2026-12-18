@@ -64,11 +64,12 @@
     </ClCompile>
     <ClCompile Include="..\runtime\test_rc_condition.c" />
     <ClCompile Include="..\runtime\test_rc_condset.c" />
-    <ClCompile Include="..\runtime\test_rc_consoleinfo.c" />
     <ClCompile Include="..\runtime\test_rc_format.c" />
     <ClCompile Include="..\runtime\test_rc_lboard.c" />
     <ClCompile Include="..\runtime\test_rc_memref.c" />
     <ClCompile Include="..\runtime\test_rc_operand.c" />
+    <ClCompile Include="..\runtime\test_rc_system_memory.c" />
+    <ClCompile Include="..\runtime\test_rc_system_names.c" />
     <ClCompile Include="..\runtime\test_rc_validate.c" />
     <ClCompile Include="..\runtime\test_rc_richpresence.c" />
     <ClCompile Include="..\runtime\test_rc_runtime.c" />

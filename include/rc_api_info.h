@@ -155,8 +155,8 @@ RC_EXPORT void RC_CCONV rc_api_destroy_fetch_leaderboard_info_response(rc_api_fe
  * API parameters for a fetch games list request.
  */
 typedef struct rc_api_fetch_games_list_request_t {
-  /* The unique identifier of the console to query */
-  uint32_t console_id;
+  /* The unique identifier of the system to query */
+  uint32_t system_id;
 }
 rc_api_fetch_games_list_request_t;
 
@@ -260,10 +260,10 @@ RC_EXPORT void RC_CCONV rc_api_destroy_fetch_game_titles_response(rc_api_fetch_g
  */
 typedef struct rc_api_fetch_hash_library_request_t {
   /**
-   * The unique identifier of the console to query.
-   * Passing RC_CONSOLE_UNKNOWN will return hashes for all consoles.
+   * The unique identifier of the system to query.
+   * Passing RC_SYSTEM_UNKNOWN will return hashes for all systems.
    */
-  uint32_t console_id;
+  uint32_t system_id;
 } rc_api_fetch_hash_library_request_t;
 
 /* A hash library entry */

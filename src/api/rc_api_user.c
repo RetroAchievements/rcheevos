@@ -2,7 +2,7 @@
 
 #include "rc_api_common.h"
 #include "rc_api_runtime.h"
-#include "rc_consoles.h"
+#include "rc_systems.h"
 
 #include "../util/rc_version.h"
 
@@ -391,12 +391,12 @@ int rc_api_init_fetch_all_user_progress_request_hosted(rc_api_request_t* request
 
   rc_api_url_build_dorequest_url(request, host);
 
-  if (api_params->console_id == RC_CONSOLE_UNKNOWN)
+  if (api_params->system_id == RC_SYSTEM_UNKNOWN)
     return RC_INVALID_STATE;
 
   rc_url_builder_init(&builder, &request->buffer, 48);
   if (rc_api_url_build_dorequest(&builder, "allprogress", api_params->username, api_params->api_token)) {
-    rc_url_builder_append_unum_param(&builder, "c", api_params->console_id);
+    rc_url_builder_append_unum_param(&builder, "c", api_params->system_id);
     request->post_data = rc_url_builder_finalize(&builder);
     request->content_type = RC_CONTENT_TYPE_URLENCODED;
   }

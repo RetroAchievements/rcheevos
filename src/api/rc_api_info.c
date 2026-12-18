@@ -323,12 +323,12 @@ int rc_api_init_fetch_games_list_request_hosted(rc_api_request_t* request,
 
   rc_api_url_build_dorequest_url(request, host);
 
-  if (api_params->console_id == 0)
+  if (api_params->system_id == 0)
     return RC_INVALID_STATE;
 
   rc_url_builder_init(&builder, &request->buffer, 48);
   rc_url_builder_append_str_param(&builder, "r", "systemgames");
-  rc_url_builder_append_unum_param(&builder, "s", api_params->console_id);
+  rc_url_builder_append_unum_param(&builder, "s", api_params->system_id);
 
   request->post_data = rc_url_builder_finalize(&builder);
   request->content_type = RC_CONTENT_TYPE_URLENCODED;
@@ -550,8 +550,8 @@ int rc_api_init_fetch_hash_library_request_hosted(rc_api_request_t* request,
   /* note: unauthenticated request */
   rc_url_builder_init(&builder, &request->buffer, 48);
   rc_url_builder_append_str_param(&builder, "r", "hashlibrary");
-  if (api_params->console_id != 0)
-    rc_url_builder_append_unum_param(&builder, "c", api_params->console_id);
+  if (api_params->system_id != 0)
+    rc_url_builder_append_unum_param(&builder, "c", api_params->system_id);
 
   request->post_data = rc_url_builder_finalize(&builder);
   request->content_type = RC_CONTENT_TYPE_URLENCODED;

@@ -178,7 +178,7 @@ static void append_invalid_trigger_condition(char result[], size_t result_size, 
   }
 }
 
-static int validate_trigger(const char* trigger, char result[], size_t result_size, uint32_t console_id) {
+static int validate_trigger(const char* trigger, char result[], size_t result_size, uint32_t system_id) {
   char* buffer;
   rc_trigger_t* compiled;
   int success = 0;
@@ -203,7 +203,7 @@ static int validate_trigger(const char* trigger, char result[], size_t result_si
   else if (*(unsigned*)&buffer[ret] != 0xCDCDCDCD) {
     snprintf(result, result_size, "write past end of buffer");
   }
-  else if (rc_validate_trigger_for_console(compiled, result, result_size, console_id)) {
+  else if (rc_validate_trigger_for_system(compiled, result, result_size, system_id)) {
     snprintf(result, result_size, "%d OK", ret);
     success = 1;
   }
@@ -215,7 +215,7 @@ static int validate_trigger(const char* trigger, char result[], size_t result_si
   return success;
 }
 
-static int validate_leaderboard(const char* leaderboard, char result[], const size_t result_size, uint32_t console_id)
+static int validate_leaderboard(const char* leaderboard, char result[], const size_t result_size, uint32_t system_id)
 {
   char* buffer;
   rc_lboard_t* compiled;
@@ -274,19 +274,19 @@ static int validate_leaderboard(const char* leaderboard, char result[], const si
   }
   else {
     snprintf(result, result_size, "STA: ");
-    success = rc_validate_trigger_for_console(&compiled->start, result + 5, result_size - 5, console_id);
+    success = rc_validate_trigger_for_system(&compiled->start, result + 5, result_size - 5, system_id);
     if (!success) {
       append_invalid_trigger_condition(result + 5, result_size - 5, &compiled->start);
     }
     else {
       snprintf(result, result_size, "SUB: ");
-      success = rc_validate_trigger_for_console(&compiled->submit, result + 5, result_size - 5, console_id);
+      success = rc_validate_trigger_for_system(&compiled->submit, result + 5, result_size - 5, system_id);
       if (!success) {
         append_invalid_trigger_condition(result + 5, result_size - 5, &compiled->submit);
       }
       else {
         snprintf(result, result_size, "CAN: ");
-        success = rc_validate_trigger_for_console(&compiled->cancel, result + 5, result_size - 5, console_id);
+        success = rc_validate_trigger_for_system(&compiled->cancel, result + 5, result_size - 5, system_id);
 
         if (!success) {
           append_invalid_trigger_condition(result + 5, result_size - 5, &compiled->cancel);
@@ -357,7 +357,7 @@ static int validate_macros(const rc_richpresence_t* richpresence, const char* sc
   return 1;
 }
 
-static int validate_richpresence(const char* script, char result[], const size_t result_size, uint32_t console_id)
+static int validate_richpresence(const char* script, char result[], const size_t result_size, uint32_t system_id)
 {
   char* buffer;
   rc_richpresence_t* compiled;
@@ -389,13 +389,13 @@ static int validate_richpresence(const char* script, char result[], const size_t
     int index = 1;
     for (display = compiled->first_display; display; display = display->next) {
       const size_t prefix_length = snprintf(result, result_size, "Display%d: ", index++);
-      success = rc_validate_trigger_for_console(&display->trigger, result + prefix_length, result_size - prefix_length, console_id);
+      success = rc_validate_trigger_for_system(&display->trigger, result + prefix_length, result_size - prefix_length, system_id);
       if (!success)
         break;
     }
 
     if (success)
-      success = rc_validate_memrefs_for_console(rc_richpresence_get_memrefs(compiled), result, result_size, console_id);
+      success = rc_validate_memrefs_for_system(rc_richpresence_get_memrefs(compiled), result, result_size, system_id);
     if (success)
       success = validate_macros(compiled, script, result, result_size);
     if (success)
@@ -492,7 +492,7 @@ static int validate_patchdata_file(const char* patchdata_file, const char* filen
 
   if (fetch_game_data_response.rich_presence_script && *fetch_game_data_response.rich_presence_script) {
     result = validate_richpresence(fetch_game_data_response.rich_presence_script, 
-                                   buffer, sizeof(buffer), fetch_game_data_response.console_id);
+                                   buffer, sizeof(buffer), fetch_game_data_response.system_id);
     success &= result;
 
     if (!result || !errors_only) {
@@ -505,7 +505,7 @@ static int validate_patchdata_file(const char* patchdata_file, const char* filen
 
   for (i = 0; i < fetch_game_data_response.num_achievements; ++i) {
     const char* trigger = fetch_game_data_response.achievements[i].definition;
-    result = validate_trigger(trigger, buffer, sizeof(buffer), fetch_game_data_response.console_id);
+    result = validate_trigger(trigger, buffer, sizeof(buffer), fetch_game_data_response.system_id);
     success &= result;
 
     if (!result || !errors_only) {
@@ -521,7 +521,7 @@ static int validate_patchdata_file(const char* patchdata_file, const char* filen
 
   for (i = 0; i < fetch_game_data_response.num_leaderboards; ++i) {
     result = validate_leaderboard(fetch_game_data_response.leaderboards[i].definition, 
-                                  buffer, sizeof(buffer), fetch_game_data_response.console_id);
+                                  buffer, sizeof(buffer), fetch_game_data_response.system_id);
     success &= result;
 
     if (!result || !errors_only) {

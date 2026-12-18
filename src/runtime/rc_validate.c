@@ -2,10 +2,10 @@
 
 #include "rc_condition.h"
 #include "rc_condset.h"
-#include "rc_consoles.h"
 #include "rc_modified_memref.h"
 #include "rc_operand.h"
 #include "rc_operator.h"
+#include "rc_systems.h"
 #include "rc_trigger.h"
 #include "rc_typed_value.h"
 
@@ -81,7 +81,7 @@ typedef struct rc_validation_state_t
   uint32_t error_count;
   uint16_t group_index;
   uint16_t cond_index;
-  uint32_t console_id;
+  uint32_t system_id;
   uint32_t max_address;
   uint8_t has_alt_groups;
   uint8_t has_hit_targets;
@@ -388,44 +388,44 @@ static void rc_validate_memref(const rc_memref_t* memref, rc_validation_state_t*
     return;
   }
 
-  switch (state->console_id) {
-    case RC_CONSOLE_NINTENDO:
-    case RC_CONSOLE_FAMICOM_DISK_SYSTEM:
+  switch (state->system_id) {
+    case RC_SYSTEM_NINTENDO:
+    case RC_SYSTEM_FAMICOM_DISK_SYSTEM:
       if (memref->address >= 0x0800 && memref->address <= 0x1FFF)
         rc_validate_add_error(state, RC_VALIDATION_ERR_VIRTUAL_RAM_MAY_NOT_BE_EXPOSED, memref->address, RC_VALIDATION_VIRTUAL_RAM_MIRROR);
       break;
 
-    case RC_CONSOLE_GAMEBOY:
-    case RC_CONSOLE_GAMEBOY_COLOR:
+    case RC_SYSTEM_GAMEBOY:
+    case RC_SYSTEM_GAMEBOY_COLOR:
       if (memref->address >= 0xE000 && memref->address <= 0xFDFF)
         rc_validate_add_error(state, RC_VALIDATION_ERR_VIRTUAL_RAM_MAY_NOT_BE_EXPOSED, memref->address, RC_VALIDATION_VIRTUAL_RAM_ECHO);
       break;
 
-    case RC_CONSOLE_PLAYSTATION:
+    case RC_SYSTEM_PLAYSTATION:
       if (memref->address <= 0xFFFF)
         rc_validate_add_error(state, RC_VALIDATION_ERR_KERNAL_RAM_REQUIRES_BIOS, memref->address, 0);
       break;
   }
 }
 
-static uint32_t rc_console_max_address(uint32_t console_id)
+static uint32_t rc_system_max_address(uint32_t system_id)
 {
   const rc_memory_regions_t* memory_regions;
-  memory_regions = rc_console_memory_regions(console_id);
+  memory_regions = rc_system_memory_regions(system_id);
   if (memory_regions && memory_regions->num_regions > 0)
     return memory_regions->region[memory_regions->num_regions - 1].end_address;
 
   return 0xFFFFFFFF;
 }
 
-int rc_validate_memrefs_for_console(const rc_memrefs_t* memrefs, char result[], const size_t result_size, uint32_t console_id)
+int rc_validate_memrefs_for_system(const rc_memrefs_t* memrefs, char result[], const size_t result_size, uint32_t system_id)
 {
   const rc_memref_list_t* memref_list = &memrefs->memrefs;
 
   rc_validation_state_t state;
   memset(&state, 0, sizeof(state));
-  state.console_id = console_id;
-  state.max_address = rc_console_max_address(console_id);
+  state.system_id = system_id;
+  state.max_address = rc_system_max_address(system_id);
 
   result[0] = '\0';
   do
@@ -894,12 +894,12 @@ int rc_validate_condset(const rc_condset_t* condset, char result[], const size_t
   return 1;
 }
 
-int rc_validate_condset_for_console(const rc_condset_t* condset, char result[], const size_t result_size, uint32_t console_id)
+int rc_validate_condset_for_system(const rc_condset_t* condset, char result[], const size_t result_size, uint32_t system_id)
 {
   rc_validation_state_t state;
   memset(&state, 0, sizeof(state));
-  state.console_id = console_id;
-  state.max_address = rc_console_max_address(console_id);
+  state.system_id = system_id;
+  state.max_address = rc_system_max_address(system_id);
   state.has_hit_targets = (uint8_t)rc_condset_has_hittargets(condset);
 
   result[0] = '\0';
@@ -1419,12 +1419,12 @@ int rc_validate_trigger(const rc_trigger_t* trigger, char result[], const size_t
   return 1;
 }
 
-int rc_validate_trigger_for_console(const rc_trigger_t* trigger, char result[], const size_t result_size, uint32_t console_id)
+int rc_validate_trigger_for_system(const rc_trigger_t* trigger, char result[], const size_t result_size, uint32_t system_id)
 {
   rc_validation_state_t state;
   memset(&state, 0, sizeof(state));
-  state.console_id = console_id;
-  state.max_address = rc_console_max_address(console_id);
+  state.system_id = system_id;
+  state.max_address = rc_system_max_address(system_id);
 
   result[0] = '\0';
   if (!rc_validate_trigger_internal(trigger, &state)) {

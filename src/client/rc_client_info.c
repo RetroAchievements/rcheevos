@@ -11,7 +11,7 @@ typedef struct rc_client_fetch_hash_library_callback_data_t {
   rc_client_t* client;
   rc_client_fetch_hash_library_callback_t callback;
   void* callback_userdata;
-  uint32_t console_id;
+  uint32_t system_id;
   rc_client_async_handle_t async_handle;
 } rc_client_fetch_hash_library_callback_data_t;
 
@@ -37,8 +37,8 @@ static void rc_client_fetch_hash_library_callback(const rc_api_server_response_t
   error_message =
     rc_client_server_error_message(&result, server_response->http_status_code, &hashlib_response.response);
   if (error_message) {
-    RC_CLIENT_LOG_ERR_FORMATTED(client, "Fetch hash library for console %u failed: %s",
-                                hashlib_callback_data->console_id, error_message);
+    RC_CLIENT_LOG_ERR_FORMATTED(client, "Fetch hash library for system %u failed: %s",
+                                hashlib_callback_data->system_id, error_message);
     hashlib_callback_data->callback(result, error_message, NULL, client, hashlib_callback_data->callback_userdata);
   } else {
     rc_client_hash_library_t* list;
@@ -68,7 +68,7 @@ static void rc_client_fetch_hash_library_callback(const rc_api_server_response_t
   free(hashlib_callback_data);
 }
 
-rc_client_async_handle_t* rc_client_begin_fetch_hash_library(rc_client_t* client, uint32_t console_id,
+rc_client_async_handle_t* rc_client_begin_fetch_hash_library(rc_client_t* client, uint32_t system_id,
                                                              rc_client_fetch_hash_library_callback_t callback,
                                                              void* callback_userdata)
 {
@@ -84,7 +84,7 @@ rc_client_async_handle_t* rc_client_begin_fetch_hash_library(rc_client_t* client
     return NULL;
   }
 
-  api_params.console_id = console_id;
+  api_params.system_id = system_id;
   result = rc_api_init_fetch_hash_library_request_hosted(&request, &api_params, &client->state.host);
 
   if (result != RC_OK) {
@@ -102,7 +102,7 @@ rc_client_async_handle_t* rc_client_begin_fetch_hash_library(rc_client_t* client
   callback_data->client = client;
   callback_data->callback = callback;
   callback_data->callback_userdata = callback_userdata;
-  callback_data->console_id = console_id;
+  callback_data->system_id = system_id;
 
   async_handle = &callback_data->async_handle;
   rc_client_begin_async(client, async_handle);
@@ -408,7 +408,7 @@ static void rc_client_fetch_game_list_callback(const rc_api_server_response_t* s
   free(list_callback_data);
 }
 
-rc_client_async_handle_t* rc_client_begin_fetch_game_list(rc_client_t* client, uint32_t console_id,
+rc_client_async_handle_t* rc_client_begin_fetch_game_list(rc_client_t* client, uint32_t system_id,
                                                             rc_client_fetch_game_list_callback_t callback,
                                                             void* callback_userdata)
 {
@@ -424,7 +424,7 @@ rc_client_async_handle_t* rc_client_begin_fetch_game_list(rc_client_t* client, u
     return NULL;
   }
 
-  api_params.console_id = console_id;
+  api_params.system_id = system_id;
   result = rc_api_init_fetch_games_list_request_hosted(&request, &api_params, &client->state.host);
 
   if (result != RC_OK) {
@@ -462,7 +462,7 @@ typedef struct rc_client_fetch_all_user_progress_callback_data_t {
   rc_client_t* client;
   rc_client_fetch_all_user_progress_callback_t callback;
   void* callback_userdata;
-  uint32_t console_id;
+  uint32_t system_id;
   rc_client_async_handle_t async_handle;
 } rc_client_fetch_all_user_progress_callback_data_t;
 
@@ -488,7 +488,7 @@ static void rc_client_fetch_all_user_progress_callback(const rc_api_server_respo
   result = rc_api_process_fetch_all_user_progress_server_response(&ap_response, server_response);
   error_message = rc_client_server_error_message(&result, server_response->http_status_code, &ap_response.response);
   if (error_message) {
-    RC_CLIENT_LOG_ERR_FORMATTED(client, "Fetch all progress for console %u failed: %s", ap_callback_data->console_id,
+    RC_CLIENT_LOG_ERR_FORMATTED(client, "Fetch all progress for system %u failed: %s", ap_callback_data->system_id,
       error_message);
     ap_callback_data->callback(result, error_message, NULL, client, ap_callback_data->callback_userdata);
   }
@@ -525,7 +525,7 @@ static void rc_client_fetch_all_user_progress_callback(const rc_api_server_respo
   free(ap_callback_data);
 }
 
-rc_client_async_handle_t* rc_client_begin_fetch_all_user_progress(rc_client_t* client, uint32_t console_id,
+rc_client_async_handle_t* rc_client_begin_fetch_all_user_progress(rc_client_t* client, uint32_t system_id,
   rc_client_fetch_all_user_progress_callback_t callback,
   void* callback_userdata)
 {
@@ -547,7 +547,7 @@ rc_client_async_handle_t* rc_client_begin_fetch_all_user_progress(rc_client_t* c
 
   api_params.username = client->user.username;
   api_params.api_token = client->user.token;
-  api_params.console_id = console_id;
+  api_params.system_id = system_id;
 
   result = rc_api_init_fetch_all_user_progress_request_hosted(&request, &api_params, &client->state.host);
 
@@ -566,7 +566,7 @@ rc_client_async_handle_t* rc_client_begin_fetch_all_user_progress(rc_client_t* c
   callback_data->client = client;
   callback_data->callback = callback;
   callback_data->callback_userdata = callback_userdata;
-  callback_data->console_id = console_id;
+  callback_data->system_id = system_id;
 
   async_handle = &callback_data->async_handle;
   rc_client_begin_async(client, async_handle);

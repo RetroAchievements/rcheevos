@@ -10,17 +10,17 @@
 
 /* ========================================================================= */
 
-void test_hash_full_file(uint32_t console_id, const char* filename, size_t size, const char* expected_md5)
+void test_hash_full_file(uint32_t system_id, const char* filename, size_t size, const char* expected_md5)
 {
   uint8_t* image = generate_generic_file(size);
   char hash_buffer[33], hash_file[33], hash_iterator[33];
   mock_file(0, filename, image, size);
 
   /* test full buffer hash */
-  int result_buffer = rc_hash_generate_from_buffer(hash_buffer, console_id, image, size);
+  int result_buffer = rc_hash_generate_from_buffer(hash_buffer, system_id, image, size);
 
   /* test full file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, console_id, filename);
+  int result_file = rc_hash_generate_from_file(hash_file, system_id, filename);
 
   /* test file identification from iterator */
   int result_iterator;
@@ -44,7 +44,7 @@ void test_hash_full_file(uint32_t console_id, const char* filename, size_t size,
   ASSERT_STR_EQUALS(hash_iterator, expected_md5);
 }
 
-void test_hash_m3u(uint32_t console_id, const char* filename, size_t size, const char* expected_md5)
+void test_hash_m3u(uint32_t system_id, const char* filename, size_t size, const char* expected_md5)
 {
   uint8_t* image = generate_generic_file(size);
   char hash_file[33], hash_iterator[33];
@@ -54,7 +54,7 @@ void test_hash_m3u(uint32_t console_id, const char* filename, size_t size, const
   mock_file(1, m3u_filename, (uint8_t*)filename, strlen(filename));
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, console_id, m3u_filename);
+  int result_file = rc_hash_generate_from_file(hash_file, system_id, m3u_filename);
 
   /* test file identification from iterator */
   int result_iterator;
@@ -88,7 +88,7 @@ static void assert_valid_m3u(const char* disc_filename, const char* m3u_filename
   mock_file(1, m3u_filename, (uint8_t*)m3u_contents, strlen(m3u_contents));
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_PC8800, m3u_filename);
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_PC8800, m3u_filename);
 
   /* test file identification from iterator */
   int result_iterator;
@@ -154,7 +154,7 @@ static void test_hash_m3u_empty()
   mock_file(0, m3u_filename, (uint8_t*)m3u_contents, strlen(m3u_contents));
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_PC8800, m3u_filename);
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_PC8800, m3u_filename);
 
   /* test file identification from iterator */
   int result_iterator;
@@ -201,7 +201,7 @@ static void test_hash_m3u_absolute_path(const char* absolute_path)
   assert_valid_m3u(absolute_path, "relative/test.m3u", m3u_contents);
 }
 
-static void test_hash_m3u_multi_console_hash_algorithms()
+static void test_hash_m3u_multi_system_hash_algorithms()
 {
   const size_t size = 131072;
   uint8_t* image = generate_generic_file(size);
@@ -214,7 +214,7 @@ static void test_hash_m3u_multi_console_hash_algorithms()
   mock_file(1, "game.m3u", (uint8_t*)m3u_contents, strlen(m3u_contents));
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_FM_TOWNS, "game.m3u");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_FM_TOWNS, "game.m3u");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -248,7 +248,7 @@ static void test_hash_file_without_ext()
   mock_file(0, filename, image, image_size);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_NINTENDO, filename);
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_NINTENDO, filename);
 
   /* test file identification from iterator */
   int result_iterator;
@@ -263,7 +263,7 @@ static void test_hash_file_without_ext()
 
   /* validation */
 
-  /* specifying a console will use the appropriate hasher */
+  /* specifying a system will use the appropriate hasher */
   ASSERT_NUM_EQUALS(result_file, 1);
   ASSERT_STR_EQUALS(hash_file, "6a2305a2b6675a97ff792709be1ca857");
 
@@ -294,30 +294,30 @@ void test_hash(void) {
   init_mock_filereader();
 
   /* Amstrad CPC */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_AMSTRAD_PC, "test.dsk", 194816, "9d616e4ad3f16966f61422c57e22aadd");
-  TEST_PARAMS4(test_hash_m3u, RC_CONSOLE_AMSTRAD_PC, "test.dsk", 194816, "9d616e4ad3f16966f61422c57e22aadd");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_AMSTRAD_PC, "test.dsk", 194816, "9d616e4ad3f16966f61422c57e22aadd");
+  TEST_PARAMS4(test_hash_m3u, RC_SYSTEM_AMSTRAD_PC, "test.dsk", 194816, "9d616e4ad3f16966f61422c57e22aadd");
 
   /* Apple II */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_APPLE_II, "test.nib", 232960, "96e8d33bdc385fd494327d6e6791cbe4");
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_APPLE_II, "test.dsk", 143360, "88be638f4d78b4072109e55f13e8a0ac");
-  TEST_PARAMS4(test_hash_m3u, RC_CONSOLE_APPLE_II, "test.dsk", 143360, "88be638f4d78b4072109e55f13e8a0ac");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_APPLE_II, "test.nib", 232960, "96e8d33bdc385fd494327d6e6791cbe4");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_APPLE_II, "test.dsk", 143360, "88be638f4d78b4072109e55f13e8a0ac");
+  TEST_PARAMS4(test_hash_m3u, RC_SYSTEM_APPLE_II, "test.dsk", 143360, "88be638f4d78b4072109e55f13e8a0ac");
 
   /* Commodore 64 */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_COMMODORE_64, "test.nib", 327936, "e7767d32b23e3fa62c5a250a08caeba3");
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_COMMODORE_64, "test.d64", 174848, "ecd5a8ef4e77f2e9469d9b6e891394f0");
-  TEST_PARAMS4(test_hash_m3u, RC_CONSOLE_COMMODORE_64, "test.d64", 174848, "ecd5a8ef4e77f2e9469d9b6e891394f0");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_COMMODORE_64, "test.nib", 327936, "e7767d32b23e3fa62c5a250a08caeba3");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_COMMODORE_64, "test.d64", 174848, "ecd5a8ef4e77f2e9469d9b6e891394f0");
+  TEST_PARAMS4(test_hash_m3u, RC_SYSTEM_COMMODORE_64, "test.d64", 174848, "ecd5a8ef4e77f2e9469d9b6e891394f0");
 
   /* MSX */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_MSX, "test.dsk", 737280, "0e73fe94e5f2e2d8216926eae512b7a6");
-  TEST_PARAMS4(test_hash_m3u, RC_CONSOLE_MSX, "test.dsk", 737280, "0e73fe94e5f2e2d8216926eae512b7a6");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_MSX, "test.dsk", 737280, "0e73fe94e5f2e2d8216926eae512b7a6");
+  TEST_PARAMS4(test_hash_m3u, RC_SYSTEM_MSX, "test.dsk", 737280, "0e73fe94e5f2e2d8216926eae512b7a6");
 
   /* PC-8800 */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_PC8800, "test.d88", 348288, "8cca4121bf87200f45e91b905a9f5afd");
-  TEST_PARAMS4(test_hash_m3u, RC_CONSOLE_PC8800, "test.d88", 348288, "8cca4121bf87200f45e91b905a9f5afd");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_PC8800, "test.d88", 348288, "8cca4121bf87200f45e91b905a9f5afd");
+  TEST_PARAMS4(test_hash_m3u, RC_SYSTEM_PC8800, "test.d88", 348288, "8cca4121bf87200f45e91b905a9f5afd");
 
   /* ZX Spectrum */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_ZX_SPECTRUM, "test.tap", 1596, "714a9f455e616813dd5421c5b347e5e5");
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_ZX_SPECTRUM, "test.tzx", 14971, "93723e6d1100f9d1d448a27cf6618c47");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_ZX_SPECTRUM, "test.tap", 1596, "714a9f455e616813dd5421c5b347e5e5");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_ZX_SPECTRUM, "test.tzx", 14971, "93723e6d1100f9d1d448a27cf6618c47");
 
   /* m3u support */
   TEST(test_hash_m3u_buffered);
@@ -332,7 +332,7 @@ void test_hash(void) {
   TEST_PARAMS1(test_hash_m3u_absolute_path, "C:\\absolute\\test.d88");
   TEST_PARAMS1(test_hash_m3u_absolute_path, "\\\\server\\absolute\\test.d88");
   TEST_PARAMS1(test_hash_m3u_absolute_path, "samba:/absolute/test.d88");
-  TEST(test_hash_m3u_multi_console_hash_algorithms);
+  TEST(test_hash_m3u_multi_system_hash_algorithms);
 
   /* other */
 #ifndef RC_HASH_NO_ROM

@@ -20,7 +20,6 @@ OBJ=$(RC_UTIL_OBJS) \
     $(RC_CLIENT_OBJS) \
     ../runtime/test_rc_condition.o \
     ../runtime/test_rc_condset.o \
-    ../runtime/test_rc_consoleinfo.o \
     ../runtime/test_rc_format.o \
     ../runtime/test_rc_lboard.o \
     ../runtime/test_rc_memref.o \
@@ -28,6 +27,8 @@ OBJ=$(RC_UTIL_OBJS) \
     ../runtime/test_rc_richpresence.o \
     ../runtime/test_rc_runtime.o \
     ../runtime/test_rc_runtime_progress.o \
+    ../runtime/test_rc_system_memory.o \
+    ../runtime/test_rc_system_names.o \
     ../runtime/test_rc_trigger.o \
     ../runtime/test_rc_validate.o \
     ../runtime/test_rc_value.o \

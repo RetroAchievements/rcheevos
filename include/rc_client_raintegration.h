@@ -88,7 +88,7 @@ RC_EXPORT int RC_CCONV rc_client_raintegration_activate_menu_item(const struct r
 
 RC_EXPORT void RC_CCONV rc_client_raintegration_set_write_memory_function(struct rc_client_t* client, rc_client_raintegration_write_memory_func_t handler);
 RC_EXPORT void RC_CCONV rc_client_raintegration_set_get_game_name_function(struct rc_client_t* client, rc_client_raintegration_get_game_name_func_t handler);
-RC_EXPORT void RC_CCONV rc_client_raintegration_set_console_id(struct rc_client_t* client, uint32_t console_id);
+RC_EXPORT void RC_CCONV rc_client_raintegration_set_system_id(struct rc_client_t* client, uint32_t system_id);
 RC_EXPORT int RC_CCONV rc_client_raintegration_has_modifications(const struct rc_client_t* client);
 
 RC_EXPORT void RC_CCONV rc_client_raintegration_set_event_handler(struct rc_client_t* client,

@@ -1,9 +1,10 @@
 #include "rc_client.h"
 
+#include "rc_systems.h"
+
 #include "../../src/client/rc_client_external_versions.h"
 #include "../../src/client/rc_client_internal.h"
 #include "../src/util/rc_version.h"
-#include "rc_consoles.h"
 #include "../hash/hash_data.h"
 
 #include "mock_client.h"
@@ -653,7 +654,7 @@ static void test_logout(void)
 static void test_v1_game_field_offsets(void)
 {
   ASSERT_FIELD_OFFSET(rc_client_game_t, v1_rc_client_game_t, id);
-  ASSERT_FIELD_OFFSET(rc_client_game_t, v1_rc_client_game_t, console_id);
+  ASSERT_FIELD_OFFSET(rc_client_game_t, v1_rc_client_game_t, system_id);
   ASSERT_FIELD_OFFSET(rc_client_game_t, v1_rc_client_game_t, title);
   ASSERT_FIELD_OFFSET(rc_client_game_t, v1_rc_client_game_t, hash);
   ASSERT_FIELD_OFFSET(rc_client_game_t, v1_rc_client_game_t, badge_name);
@@ -662,7 +663,7 @@ static void test_v1_game_field_offsets(void)
 static void test_v3_game_field_offsets(void)
 {
   ASSERT_FIELD_OFFSET(rc_client_game_t, v3_rc_client_game_t, id);
-  ASSERT_FIELD_OFFSET(rc_client_game_t, v3_rc_client_game_t, console_id);
+  ASSERT_FIELD_OFFSET(rc_client_game_t, v3_rc_client_game_t, system_id);
   ASSERT_FIELD_OFFSET(rc_client_game_t, v3_rc_client_game_t, title);
   ASSERT_FIELD_OFFSET(rc_client_game_t, v3_rc_client_game_t, hash);
   ASSERT_FIELD_OFFSET(rc_client_game_t, v3_rc_client_game_t, badge_name);
@@ -676,7 +677,7 @@ static const rc_client_game_t* rc_client_external_get_game_info_v1(void)
 
   memset(game, 0, sizeof(*game));
   game->id = 1234;
-  game->console_id = RC_CONSOLE_PLAYSTATION;
+  game->system_id = RC_SYSTEM_PLAYSTATION;
   game->title = "Game Title";
   game->hash = "GAME_HASH";
   game->badge_name = "BDG001";
@@ -696,7 +697,7 @@ static const rc_client_game_t* rc_client_external_get_game_info_v3(void)
 
   memset(game, 0, sizeof(*game));
   game->id = 1234;
-  game->console_id = RC_CONSOLE_PLAYSTATION;
+  game->system_id = RC_SYSTEM_PLAYSTATION;
   game->title = "Game Title";
   game->hash = "GAME_HASH";
   game->badge_name = "BDG001";
@@ -708,21 +709,21 @@ static const rc_client_game_t* rc_client_external_get_game_info_v3(void)
 #ifdef RC_CLIENT_SUPPORTS_HASH
 
 static void assert_identify_and_load_game(rc_client_t* client,
-    uint32_t console_id, const char* file_path, const uint8_t* data, size_t data_size)
+    uint32_t system_id, const char* file_path, const uint8_t* data, size_t data_size)
 {
   ASSERT_PTR_EQUALS(client, g_client);
 
-  ASSERT_NUM_EQUALS(console_id, RC_CONSOLE_GAMEBOY);
+  ASSERT_NUM_EQUALS(system_id, RC_SYSTEM_GAMEBOY);
   ASSERT_STR_EQUALS(file_path, "foo.zip#foo.gb");
   ASSERT_PTR_NOT_NULL(data);
   ASSERT_NUM_EQUALS(32768, data_size);
 }
 
 static rc_client_async_handle_t* rc_client_external_identify_and_load_game(rc_client_t* client,
-    uint32_t console_id, const char* file_path, const uint8_t* data, size_t data_size,
+    uint32_t system_id, const char* file_path, const uint8_t* data, size_t data_size,
     rc_client_callback_t callback, void* callback_userdata)
 {
-  assert_identify_and_load_game(client, console_id, file_path, data, data_size);
+  assert_identify_and_load_game(client, system_id, file_path, data, data_size);
 
   g_external_event = "load_game";
 
@@ -740,7 +741,7 @@ static void test_identify_and_load_game_v1(void)
   g_client->state.external_client->begin_identify_and_load_game = rc_client_external_identify_and_load_game;
   g_client->state.external_client->get_game_info = rc_client_external_get_game_info_v1;
 
-  rc_client_begin_identify_and_load_game(g_client, RC_CONSOLE_GAMEBOY, "foo.zip#foo.gb",
+  rc_client_begin_identify_and_load_game(g_client, RC_SYSTEM_GAMEBOY, "foo.zip#foo.gb",
     image, image_size, rc_client_callback_expect_success, g_callback_userdata);
 
   ASSERT_STR_EQUALS(g_external_event, "load_game");
@@ -749,7 +750,7 @@ static void test_identify_and_load_game_v1(void)
   game = rc_client_get_game_info(g_client);
   ASSERT_PTR_NOT_NULL(game);
   ASSERT_NUM_EQUALS(game->id, 1234);
-  ASSERT_NUM_EQUALS(game->console_id, RC_CONSOLE_PLAYSTATION);
+  ASSERT_NUM_EQUALS(game->system_id, RC_SYSTEM_PLAYSTATION);
   ASSERT_STR_EQUALS(game->title, "Game Title");
   ASSERT_STR_EQUALS(game->hash, "GAME_HASH");
   ASSERT_STR_EQUALS(game->badge_name, "BDG001");
@@ -773,7 +774,7 @@ static void test_identify_and_load_game(void)
   g_client->state.external_client->get_game_info = rc_client_external_get_game_info_v1;
   g_client->state.external_client->get_game_info_v3 = rc_client_external_get_game_info_v3;
 
-  rc_client_begin_identify_and_load_game(g_client, RC_CONSOLE_GAMEBOY, "foo.zip#foo.gb",
+  rc_client_begin_identify_and_load_game(g_client, RC_SYSTEM_GAMEBOY, "foo.zip#foo.gb",
     image, image_size, rc_client_callback_expect_success, g_callback_userdata);
 
   ASSERT_STR_EQUALS(g_external_event, "load_game");
@@ -782,7 +783,7 @@ static void test_identify_and_load_game(void)
   game = rc_client_get_game_info(g_client);
   ASSERT_PTR_NOT_NULL(game);
   ASSERT_NUM_EQUALS(game->id, 1234);
-  ASSERT_NUM_EQUALS(game->console_id, RC_CONSOLE_PLAYSTATION);
+  ASSERT_NUM_EQUALS(game->system_id, RC_SYSTEM_PLAYSTATION);
   ASSERT_STR_EQUALS(game->title, "Game Title");
   ASSERT_STR_EQUALS(game->hash, "GAME_HASH");
   ASSERT_STR_EQUALS(game->badge_name, "BDG001");
@@ -806,7 +807,7 @@ static void test_identify_and_reload_game(void)
   g_client->state.external_client->get_game_info_v3 = rc_client_external_get_game_info_v3;
   g_client->state.external_client->unload_game = rc_client_external_unload_game;
 
-  rc_client_begin_identify_and_load_game(g_client, RC_CONSOLE_GAMEBOY, "foo.zip#foo.gb",
+  rc_client_begin_identify_and_load_game(g_client, RC_SYSTEM_GAMEBOY, "foo.zip#foo.gb",
     image, image_size, rc_client_callback_expect_success, g_callback_userdata);
 
   ASSERT_STR_EQUALS(g_external_event, "load_game");
@@ -815,7 +816,7 @@ static void test_identify_and_reload_game(void)
   game = rc_client_get_game_info(g_client);
   ASSERT_PTR_NOT_NULL(game);
   ASSERT_NUM_EQUALS(game->id, 1234);
-  ASSERT_NUM_EQUALS(game->console_id, RC_CONSOLE_PLAYSTATION);
+  ASSERT_NUM_EQUALS(game->system_id, RC_SYSTEM_PLAYSTATION);
   ASSERT_STR_EQUALS(game->title, "Game Title");
   ASSERT_STR_EQUALS(game->hash, "GAME_HASH");
   ASSERT_STR_EQUALS(game->badge_name, "BDG001");
@@ -825,7 +826,7 @@ static void test_identify_and_reload_game(void)
 
   rc_client_unload_game(g_client);
 
-  rc_client_begin_identify_and_load_game(g_client, RC_CONSOLE_GAMEBOY, "foo.zip#foo.gb",
+  rc_client_begin_identify_and_load_game(g_client, RC_SYSTEM_GAMEBOY, "foo.zip#foo.gb",
     image, image_size, rc_client_callback_expect_success, g_callback_userdata);
 
   ASSERT_STR_EQUALS(g_external_event, "load_game");
@@ -834,7 +835,7 @@ static void test_identify_and_reload_game(void)
   game = rc_client_get_game_info(g_client);
   ASSERT_PTR_NOT_NULL(game);
   ASSERT_NUM_EQUALS(game->id, 1234);
-  ASSERT_NUM_EQUALS(game->console_id, RC_CONSOLE_PLAYSTATION);
+  ASSERT_NUM_EQUALS(game->system_id, RC_SYSTEM_PLAYSTATION);
   ASSERT_STR_EQUALS(game->title, "Game Title");
   ASSERT_STR_EQUALS(game->hash, "GAME_HASH");
   ASSERT_STR_EQUALS(game->badge_name, "BDG001");
@@ -882,7 +883,7 @@ static void test_load_game_v1(void)
   game = rc_client_get_game_info(g_client);
   ASSERT_PTR_NOT_NULL(game);
   ASSERT_NUM_EQUALS(game->id, 1234);
-  ASSERT_NUM_EQUALS(game->console_id, RC_CONSOLE_PLAYSTATION);
+  ASSERT_NUM_EQUALS(game->system_id, RC_SYSTEM_PLAYSTATION);
   ASSERT_STR_EQUALS(game->title, "Game Title");
   ASSERT_STR_EQUALS(game->hash, "GAME_HASH");
   ASSERT_STR_EQUALS(game->badge_name, "BDG001");
@@ -911,7 +912,7 @@ static void test_load_game(void)
   game = rc_client_get_game_info(g_client);
   ASSERT_PTR_NOT_NULL(game);
   ASSERT_NUM_EQUALS(game->id, 1234);
-  ASSERT_NUM_EQUALS(game->console_id, RC_CONSOLE_PLAYSTATION);
+  ASSERT_NUM_EQUALS(game->system_id, RC_SYSTEM_PLAYSTATION);
   ASSERT_STR_EQUALS(game->title, "Game Title");
   ASSERT_STR_EQUALS(game->hash, "GAME_HASH");
   ASSERT_STR_EQUALS(game->badge_name, "BDG001");
@@ -1085,7 +1086,7 @@ static void test_identify_and_load_game_external_hash(void)
   mock_api_response("r=gameid&m=6a2305a2b6675a97ff792709be1ca857", "{\"Success\":true,\"GameID\":1234}");
   g_external_int = 0;
 
-  rc_client_begin_identify_and_load_game(g_client, RC_CONSOLE_GAMEBOY, "foo.zip#foo.gb",
+  rc_client_begin_identify_and_load_game(g_client, RC_SYSTEM_GAMEBOY, "foo.zip#foo.gb",
     image, image_size, rc_client_callback_expect_success, g_callback_userdata);
 
   ASSERT_STR_EQUALS(g_external_event, "load_game"); /* begin_load_game called */
@@ -1096,7 +1097,7 @@ static void test_identify_and_load_game_external_hash(void)
   game = rc_client_get_game_info(g_client);
   ASSERT_PTR_NOT_NULL(game);
   ASSERT_NUM_EQUALS(game->id, 1234);
-  ASSERT_NUM_EQUALS(game->console_id, RC_CONSOLE_PLAYSTATION);
+  ASSERT_NUM_EQUALS(game->system_id, RC_SYSTEM_PLAYSTATION);
   ASSERT_STR_EQUALS(game->title, "Game Title");
   ASSERT_STR_EQUALS(game->hash, "GAME_HASH");
   ASSERT_STR_EQUALS(game->badge_name, "BDG001");
@@ -1124,7 +1125,7 @@ static void test_identify_and_reload_game_external_hash(void)
   mock_api_response("r=gameid&m=6a2305a2b6675a97ff792709be1ca857", "{\"Success\":true,\"GameID\":1234}");
   g_external_int = 0;
 
-  rc_client_begin_identify_and_load_game(g_client, RC_CONSOLE_GAMEBOY, "foo.zip#foo.gb",
+  rc_client_begin_identify_and_load_game(g_client, RC_SYSTEM_GAMEBOY, "foo.zip#foo.gb",
     image, image_size, rc_client_callback_expect_success, g_callback_userdata);
 
   ASSERT_STR_EQUALS(g_external_event, "load_game"); /* begin_load_game called */
@@ -1135,7 +1136,7 @@ static void test_identify_and_reload_game_external_hash(void)
   game = rc_client_get_game_info(g_client);
   ASSERT_PTR_NOT_NULL(game);
   ASSERT_NUM_EQUALS(game->id, 1234);
-  ASSERT_NUM_EQUALS(game->console_id, RC_CONSOLE_PLAYSTATION);
+  ASSERT_NUM_EQUALS(game->system_id, RC_SYSTEM_PLAYSTATION);
   ASSERT_STR_EQUALS(game->title, "Game Title");
   ASSERT_STR_EQUALS(game->hash, "GAME_HASH");
   ASSERT_STR_EQUALS(game->badge_name, "BDG001");
@@ -1146,7 +1147,7 @@ static void test_identify_and_reload_game_external_hash(void)
 
   rc_client_unload_game(g_client);
 
-  rc_client_begin_identify_and_load_game(g_client, RC_CONSOLE_GAMEBOY, "foo.zip#foo.gb",
+  rc_client_begin_identify_and_load_game(g_client, RC_SYSTEM_GAMEBOY, "foo.zip#foo.gb",
     image, image_size, rc_client_callback_expect_success, g_callback_userdata);
 
   ASSERT_STR_EQUALS(g_external_event, "load_game"); /* begin_load_game called */
@@ -1157,7 +1158,7 @@ static void test_identify_and_reload_game_external_hash(void)
   game = rc_client_get_game_info(g_client);
   ASSERT_PTR_NOT_NULL(game);
   ASSERT_NUM_EQUALS(game->id, 1234);
-  ASSERT_NUM_EQUALS(game->console_id, RC_CONSOLE_PLAYSTATION);
+  ASSERT_NUM_EQUALS(game->system_id, RC_SYSTEM_PLAYSTATION);
   ASSERT_STR_EQUALS(game->title, "Game Title");
   ASSERT_STR_EQUALS(game->hash, "GAME_HASH");
   ASSERT_STR_EQUALS(game->badge_name, "BDG001");

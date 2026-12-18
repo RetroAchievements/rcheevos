@@ -1,9 +1,9 @@
 #include "rc_client.h"
 
-#include "rc_consoles.h"
-#include "rc_error.h"
 #include "rc_api_request.h"
 #include "rc_api_runtime.h"
+#include "rc_error.h"
+#include "rc_systems.h"
 
 #include "../../src/client/rc_client_game.h"
 #include "../../src/client/rc_client_internal.h"
@@ -77,7 +77,7 @@ static void test_load_game_unknown_hash(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 0);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, RC_CONSOLE_UNKNOWN);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, RC_SYSTEM_UNKNOWN);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Unknown Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "0123456789ABCDEF");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "");
@@ -113,7 +113,7 @@ static void test_load_game_unknown_hash_repeated(void)
   ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
   ASSERT_NUM_EQUALS(g_client->game->public_.id, 0);
-  ASSERT_NUM_EQUALS(g_client->game->public_.console_id, RC_CONSOLE_UNKNOWN);
+  ASSERT_NUM_EQUALS(g_client->game->public_.system_id, RC_SYSTEM_UNKNOWN);
   ASSERT_STR_EQUALS(g_client->game->public_.title, "Unknown Game");
   ASSERT_STR_EQUALS(g_client->game->public_.hash, "0123456789ABCDEF");
   ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "");
@@ -129,7 +129,7 @@ static void test_load_game_unknown_hash_repeated(void)
   ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
   ASSERT_NUM_EQUALS(g_client->game->public_.id, 0);
-  ASSERT_NUM_EQUALS(g_client->game->public_.console_id, RC_CONSOLE_UNKNOWN);
+  ASSERT_NUM_EQUALS(g_client->game->public_.system_id, RC_SYSTEM_UNKNOWN);
   ASSERT_STR_EQUALS(g_client->game->public_.title, "Unknown Game");
   ASSERT_STR_EQUALS(g_client->game->public_.hash, "0123456789ABCDEF");
   ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "");
@@ -160,7 +160,7 @@ static void test_load_game_unknown_hash_multiple(void)
   ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
   ASSERT_NUM_EQUALS(g_client->game->public_.id, 0);
-  ASSERT_NUM_EQUALS(g_client->game->public_.console_id, RC_CONSOLE_UNKNOWN);
+  ASSERT_NUM_EQUALS(g_client->game->public_.system_id, RC_SYSTEM_UNKNOWN);
   ASSERT_STR_EQUALS(g_client->game->public_.title, "Unknown Game");
   ASSERT_STR_EQUALS(g_client->game->public_.hash, "0123456789ABCDEF");
   ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "");
@@ -179,7 +179,7 @@ static void test_load_game_unknown_hash_multiple(void)
   ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
   ASSERT_NUM_EQUALS(g_client->game->public_.id, 0);
-  ASSERT_NUM_EQUALS(g_client->game->public_.console_id, RC_CONSOLE_UNKNOWN);
+  ASSERT_NUM_EQUALS(g_client->game->public_.system_id, RC_SYSTEM_UNKNOWN);
   ASSERT_STR_EQUALS(g_client->game->public_.title, "Unknown Game");
   ASSERT_STR_EQUALS(g_client->game->public_.hash, "FEDCBA9876543210");
   ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "");
@@ -230,7 +230,7 @@ static void test_load_game(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "0123456789ABCDEF");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "112233");
@@ -301,7 +301,7 @@ static void test_load_game_unpromoted_leaderboards(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "0123456789ABCDEF");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "112233");
@@ -342,7 +342,7 @@ static void test_load_game_unpromoted_leaderboards_off(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "0123456789ABCDEF");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "112233");
@@ -381,7 +381,7 @@ static void test_load_game_hidden_leaderboards(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "0123456789ABCDEF");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "112233");
@@ -439,7 +439,7 @@ static void test_load_game_async_load_different_game(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 2345);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 7);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 7);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Other Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "ABCDEF0123456789");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "555555");
@@ -483,7 +483,7 @@ static void test_load_game_async_login(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "0123456789ABCDEF");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "112233");
@@ -721,7 +721,7 @@ static void test_load_game_while_spectating(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "0123456789ABCDEF");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "112233");
@@ -808,7 +808,7 @@ static void test_load_game_process_game_sets(void)
   ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
   ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-  ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+  ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
   ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
   ASSERT_STR_EQUALS(g_client->game->public_.hash, "0123456789ABCDEF");
   ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "112233");
@@ -879,7 +879,7 @@ static void test_load_unknown_game(void)
   ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
   ASSERT_NUM_EQUALS(g_client->game->public_.id, 0);
-  ASSERT_NUM_EQUALS(g_client->game->public_.console_id, RC_CONSOLE_UNKNOWN);
+  ASSERT_NUM_EQUALS(g_client->game->public_.system_id, RC_SYSTEM_UNKNOWN);
   ASSERT_STR_EQUALS(g_client->game->public_.title, "Unknown Game");
   ASSERT_STR_EQUALS(g_client->game->public_.hash, hash);
   ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "");
@@ -906,7 +906,7 @@ static void test_load_unknown_game_multihash(void)
   ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
   ASSERT_NUM_EQUALS(g_client->game->public_.id, 0);
-  ASSERT_NUM_EQUALS(g_client->game->public_.console_id, RC_CONSOLE_UNKNOWN);
+  ASSERT_NUM_EQUALS(g_client->game->public_.system_id, RC_SYSTEM_UNKNOWN);
   ASSERT_STR_EQUALS(g_client->game->public_.title, "Unknown Game");
   ASSERT_STR_EQUALS(g_client->game->public_.hash, hash);
   ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "");
@@ -941,7 +941,7 @@ static void test_load_game_dispatched_read_memory(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "0123456789ABCDEF");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "112233");
@@ -1071,7 +1071,7 @@ static void test_identify_and_load_game_required_fields(void)
 {
   g_client = mock_client_logged_in();
 
-  rc_client_begin_identify_and_load_game(g_client, RC_CONSOLE_UNKNOWN, NULL, NULL, 0,
+  rc_client_begin_identify_and_load_game(g_client, RC_SYSTEM_UNKNOWN, NULL, NULL, 0,
       rc_client_callback_expect_data_or_file_path_required, g_callback_userdata);
 
   ASSERT_PTR_NULL(g_client->state.load);
@@ -1080,7 +1080,7 @@ static void test_identify_and_load_game_required_fields(void)
   rc_client_destroy(g_client);
 }
 
-static void test_identify_and_load_game_console_specified(void)
+static void test_identify_and_load_game_system_specified(void)
 {
   const size_t image_size = 32768;
   uint8_t* image = generate_generic_file(image_size);
@@ -1091,7 +1091,7 @@ static void test_identify_and_load_game_console_specified(void)
   mock_api_response("r=achievementsets&u=Username&t=ApiToken&m=6a2305a2b6675a97ff792709be1ca857&v=2", patchdata_2ach_1lbd);
   mock_api_response("r=startsession&u=Username&t=ApiToken&g=1234&h=1&m=6a2305a2b6675a97ff792709be1ca857&l=" RCHEEVOS_VERSION_STRING, "{\"Success\":true}");
 
-  rc_client_begin_identify_and_load_game(g_client, RC_CONSOLE_GAMEBOY, "foo.zip#foo.gb",
+  rc_client_begin_identify_and_load_game(g_client, RC_SYSTEM_GAMEBOY, "foo.zip#foo.gb",
       image, image_size, rc_client_callback_expect_success, g_callback_userdata);
 
   ASSERT_PTR_NULL(g_client->state.load);
@@ -1100,7 +1100,7 @@ static void test_identify_and_load_game_console_specified(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "6a2305a2b6675a97ff792709be1ca857");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "112233");
@@ -1112,7 +1112,7 @@ static void test_identify_and_load_game_console_specified(void)
   free(image);
 }
 
-static void test_identify_and_load_game_console_not_specified(void)
+static void test_identify_and_load_game_system_not_specified(void)
 {
   const size_t image_size = 32768;
   uint8_t* image = generate_generic_file(image_size);
@@ -1123,7 +1123,7 @@ static void test_identify_and_load_game_console_not_specified(void)
   mock_api_response("r=achievementsets&u=Username&t=ApiToken&m=6a2305a2b6675a97ff792709be1ca857&v=2", patchdata_2ach_1lbd);
   mock_api_response("r=startsession&u=Username&t=ApiToken&g=1234&h=1&m=6a2305a2b6675a97ff792709be1ca857&l=" RCHEEVOS_VERSION_STRING, "{\"Success\":true}");
 
-  rc_client_begin_identify_and_load_game(g_client, RC_CONSOLE_UNKNOWN, "foo.zip#foo.gb",
+  rc_client_begin_identify_and_load_game(g_client, RC_SYSTEM_UNKNOWN, "foo.zip#foo.gb",
       image, image_size, rc_client_callback_expect_success, g_callback_userdata);
 
   ASSERT_PTR_NULL(g_client->state.load);
@@ -1132,7 +1132,7 @@ static void test_identify_and_load_game_console_not_specified(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "6a2305a2b6675a97ff792709be1ca857");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "112233");
@@ -1147,7 +1147,7 @@ static void test_identify_and_load_game_console_not_specified(void)
 #ifndef RC_HASH_NO_ROM
 uint8_t* generate_nes_file(size_t kb, int with_header, size_t* image_size);
 
-static void test_identify_and_load_game_multiconsole_first(void)
+static void test_identify_and_load_game_multisystem_first(void)
 {
   rc_hash_iterator_t* iterator;
   size_t image_size;
@@ -1158,10 +1158,10 @@ static void test_identify_and_load_game_multiconsole_first(void)
 
   reset_mock_api_handlers();
 
-  rc_client_begin_identify_and_load_game(g_client, RC_CONSOLE_UNKNOWN, "foo.zip#foo.nes",
+  rc_client_begin_identify_and_load_game(g_client, RC_SYSTEM_UNKNOWN, "foo.zip#foo.nes",
     image, image_size, rc_client_callback_expect_success, g_callback_userdata);
 
-  /* first hash lookup should be pending. inject a secondary console into the iterator */
+  /* first hash lookup should be pending. inject a secondary system into the iterator */
   assert_api_pending("r=achievementsets&u=Username&t=ApiToken&m=6a2305a2b6675a97ff792709be1ca857&v=2");
   iterator = rc_client_get_load_state_hash_iterator(g_client);
   ASSERT_NUM_EQUALS(iterator->index, 1);
@@ -1180,7 +1180,7 @@ static void test_identify_and_load_game_multiconsole_first(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17); /* actual console ID returned from server */
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17); /* actual system ID returned from server */
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "6a2305a2b6675a97ff792709be1ca857");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "112233");
@@ -1192,7 +1192,7 @@ static void test_identify_and_load_game_multiconsole_first(void)
   free(image);
 }
 
-static void test_identify_and_load_game_multiconsole_second(void)
+static void test_identify_and_load_game_multisystem_second(void)
 {
   rc_hash_iterator_t* iterator;
   size_t image_size;
@@ -1203,10 +1203,10 @@ static void test_identify_and_load_game_multiconsole_second(void)
 
   reset_mock_api_handlers();
 
-  rc_client_begin_identify_and_load_game(g_client, RC_CONSOLE_UNKNOWN, "foo.zip#foo.nes",
+  rc_client_begin_identify_and_load_game(g_client, RC_SYSTEM_UNKNOWN, "foo.zip#foo.nes",
     image, image_size, rc_client_callback_expect_success, g_callback_userdata);
 
-  /* first hash lookup should be pending. inject a secondary console into the iterator */
+  /* first hash lookup should be pending. inject a secondary system into the iterator */
   assert_api_pending("r=achievementsets&u=Username&t=ApiToken&m=6a2305a2b6675a97ff792709be1ca857&v=2");
   iterator = rc_client_get_load_state_hash_iterator(g_client);
   ASSERT_NUM_EQUALS(iterator->index, 1);
@@ -1226,7 +1226,7 @@ static void test_identify_and_load_game_multiconsole_second(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17); /* actual console ID returned from server */
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17); /* actual system ID returned from server */
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "64b131c5c7fec32985d9c99700babb7e");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "112233");
@@ -1266,7 +1266,7 @@ static void test_identify_and_load_game_from_disc(void)
   mock_api_response("r=achievementsets&u=Username&t=ApiToken&m=db433fb038cde4fb15c144e8c7dea6e3&v=2", patchdata_2ach_1lbd);
   mock_api_response("r=startsession&u=Username&t=ApiToken&g=1234&h=1&m=db433fb038cde4fb15c144e8c7dea6e3&l=" RCHEEVOS_VERSION_STRING, "{\"Success\":true}");
 
-  rc_client_begin_identify_and_load_game(g_client, RC_CONSOLE_PLAYSTATION, "game.cue",
+  rc_client_begin_identify_and_load_game(g_client, RC_SYSTEM_PLAYSTATION, "game.cue",
     NULL, 0, rc_client_callback_expect_success, g_callback_userdata);
 
   ASSERT_PTR_NULL(g_client->state.load);
@@ -1276,7 +1276,7 @@ static void test_identify_and_load_game_from_disc(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "db433fb038cde4fb15c144e8c7dea6e3");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "112233");
@@ -1300,7 +1300,7 @@ static void test_identify_and_load_game_unknown_hash(void)
   reset_mock_api_handlers();
   mock_api_response("r=achievementsets&u=Username&t=ApiToken&m=6a2305a2b6675a97ff792709be1ca857&v=2", patchdata_not_found);
 
-  rc_client_begin_identify_and_load_game(g_client, RC_CONSOLE_UNKNOWN, "foo.zip#foo.gb",
+  rc_client_begin_identify_and_load_game(g_client, RC_SYSTEM_UNKNOWN, "foo.zip#foo.gb",
       image, image_size, rc_client_callback_expect_unknown_game, g_callback_userdata);
 
   ASSERT_PTR_NULL(g_client->state.load);
@@ -1309,7 +1309,7 @@ static void test_identify_and_load_game_unknown_hash(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 0);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, RC_CONSOLE_UNKNOWN);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, RC_SYSTEM_UNKNOWN);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Unknown Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "6a2305a2b6675a97ff792709be1ca857");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "");
@@ -1332,7 +1332,7 @@ static void test_identify_and_load_game_unknown_hash_repeated(void)
 
   /* first request should resolve the hash asynchronously */
   handle = rc_client_begin_identify_and_load_game(g_client,
-      RC_CONSOLE_UNKNOWN, "foo.zip#foo.gb", image, image_size,
+      RC_SYSTEM_UNKNOWN, "foo.zip#foo.gb", image, image_size,
       rc_client_callback_expect_unknown_game, g_callback_userdata);
   ASSERT_PTR_NOT_NULL(handle);
   ASSERT_PTR_NOT_NULL(g_client->state.load);
@@ -1344,14 +1344,14 @@ static void test_identify_and_load_game_unknown_hash_repeated(void)
   ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
   ASSERT_NUM_EQUALS(g_client->game->public_.id, 0);
-  ASSERT_NUM_EQUALS(g_client->game->public_.console_id, RC_CONSOLE_UNKNOWN);
+  ASSERT_NUM_EQUALS(g_client->game->public_.system_id, RC_SYSTEM_UNKNOWN);
   ASSERT_STR_EQUALS(g_client->game->public_.title, "Unknown Game");
   ASSERT_STR_EQUALS(g_client->game->public_.hash, "6a2305a2b6675a97ff792709be1ca857");
   ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "");
 
   /* second request should use the hash cache and not need an asynchronous call */
   handle = rc_client_begin_identify_and_load_game(g_client,
-      RC_CONSOLE_UNKNOWN, "foo.zip#foo.gb", image, image_size,
+      RC_SYSTEM_UNKNOWN, "foo.zip#foo.gb", image, image_size,
       rc_client_callback_expect_unknown_game, g_callback_userdata);
   ASSERT_PTR_NULL(handle);
 
@@ -1360,7 +1360,7 @@ static void test_identify_and_load_game_unknown_hash_repeated(void)
   ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
   ASSERT_NUM_EQUALS(g_client->game->public_.id, 0);
-  ASSERT_NUM_EQUALS(g_client->game->public_.console_id, RC_CONSOLE_UNKNOWN);
+  ASSERT_NUM_EQUALS(g_client->game->public_.system_id, RC_SYSTEM_UNKNOWN);
   ASSERT_STR_EQUALS(g_client->game->public_.title, "Unknown Game");
   ASSERT_STR_EQUALS(g_client->game->public_.hash, "6a2305a2b6675a97ff792709be1ca857");
   ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "");
@@ -1382,7 +1382,7 @@ static void test_identify_and_load_game_unknown_hash_multiple(void)
   reset_mock_api_handlers();
 
   /* first request */
-  handle = rc_client_begin_identify_and_load_game(g_client, RC_CONSOLE_APPLE_II,
+  handle = rc_client_begin_identify_and_load_game(g_client, RC_SYSTEM_APPLE_II,
     "disk1.dsk", disk, disk_size, rc_client_callback_expect_unknown_game, g_callback_userdata);
   ASSERT_PTR_NOT_NULL(handle);
   ASSERT_PTR_NOT_NULL(g_client->state.load);
@@ -1394,7 +1394,7 @@ static void test_identify_and_load_game_unknown_hash_multiple(void)
   ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
   ASSERT_NUM_EQUALS(g_client->game->public_.id, 0);
-  ASSERT_NUM_EQUALS(g_client->game->public_.console_id, RC_CONSOLE_APPLE_II);
+  ASSERT_NUM_EQUALS(g_client->game->public_.system_id, RC_SYSTEM_APPLE_II);
   ASSERT_STR_EQUALS(g_client->game->public_.title, "Unknown Game");
   ASSERT_STR_EQUALS(g_client->game->public_.hash, "88be638f4d78b4072109e55f13e8a0ac");
   ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "");
@@ -1402,7 +1402,7 @@ static void test_identify_and_load_game_unknown_hash_multiple(void)
 
   /* second request - modify file so new hash is generated */
   disk[16]++;
-  handle = rc_client_begin_identify_and_load_game(g_client, RC_CONSOLE_APPLE_II,
+  handle = rc_client_begin_identify_and_load_game(g_client, RC_SYSTEM_APPLE_II,
     "disk1.dsk", disk, disk_size, rc_client_callback_expect_unknown_game, g_callback_userdata);
   ASSERT_PTR_NOT_NULL(handle);
   ASSERT_PTR_NOT_NULL(g_client->state.load);
@@ -1414,7 +1414,7 @@ static void test_identify_and_load_game_unknown_hash_multiple(void)
   ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
   ASSERT_NUM_EQUALS(g_client->game->public_.id, 0);
-  ASSERT_NUM_EQUALS(g_client->game->public_.console_id, RC_CONSOLE_APPLE_II);
+  ASSERT_NUM_EQUALS(g_client->game->public_.system_id, RC_SYSTEM_APPLE_II);
   ASSERT_STR_EQUALS(g_client->game->public_.title, "Unknown Game");
   ASSERT_STR_EQUALS(g_client->game->public_.hash, "8e39c6077108cafd6193d1c649b5d695");
   ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "");
@@ -1426,7 +1426,7 @@ static void test_identify_and_load_game_unknown_hash_multiple(void)
 
 #ifndef RC_HASH_NO_ROM
 
-static void test_identify_and_load_game_unknown_hash_multiconsole(void)
+static void test_identify_and_load_game_unknown_hash_multisystem(void)
 {
   rc_hash_iterator_t* iterator;
   size_t image_size;
@@ -1437,10 +1437,10 @@ static void test_identify_and_load_game_unknown_hash_multiconsole(void)
 
   reset_mock_api_handlers();
 
-  rc_client_begin_identify_and_load_game(g_client, RC_CONSOLE_UNKNOWN, "foo.zip#foo.nes",
+  rc_client_begin_identify_and_load_game(g_client, RC_SYSTEM_UNKNOWN, "foo.zip#foo.nes",
     image, image_size, rc_client_callback_expect_unknown_game, g_callback_userdata);
 
-  /* first hash lookup should be pending. inject a secondary console into the iterator */
+  /* first hash lookup should be pending. inject a secondary system into the iterator */
   assert_api_pending("r=achievementsets&u=Username&t=ApiToken&m=6a2305a2b6675a97ff792709be1ca857&v=2");
   iterator = rc_client_get_load_state_hash_iterator(g_client);
   ASSERT_NUM_EQUALS(iterator->index, 1);
@@ -1458,9 +1458,9 @@ static void test_identify_and_load_game_unknown_hash_multiconsole(void)
   if (g_client->game) {
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
-    /* when multiple hashes are tried, console will be unknown and hash will be a CSV */
+    /* when multiple hashes are tried, system will be unknown and hash will be a CSV */
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 0);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, RC_CONSOLE_UNKNOWN);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, RC_SYSTEM_UNKNOWN);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Unknown Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "6a2305a2b6675a97ff792709be1ca857,64b131c5c7fec32985d9c99700babb7e");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "");
@@ -1472,7 +1472,7 @@ static void test_identify_and_load_game_unknown_hash_multiconsole(void)
 
 #endif
 
-static void test_identify_and_load_game_unknown_hash_console_specified(void)
+static void test_identify_and_load_game_unknown_hash_system_specified(void)
 {
   rc_hash_iterator_t* iterator;
   const size_t image_size = 32768;
@@ -1484,7 +1484,7 @@ static void test_identify_and_load_game_unknown_hash_console_specified(void)
   reset_mock_api_handlers();
 
   /* explicitly specify we only want the NES hash processed */
-  rc_client_begin_identify_and_load_game(g_client, RC_CONSOLE_GAMEBOY, "foo.zip#foo.gb",
+  rc_client_begin_identify_and_load_game(g_client, RC_SYSTEM_GAMEBOY, "foo.zip#foo.gb",
     image, image_size, rc_client_callback_expect_unknown_game, g_callback_userdata);
 
   /* first hash lookup should be pending. iterator should not have been initialized */
@@ -1501,7 +1501,7 @@ static void test_identify_and_load_game_unknown_hash_console_specified(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 0);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, RC_CONSOLE_GAMEBOY);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, RC_SYSTEM_GAMEBOY);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Unknown Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "6a2305a2b6675a97ff792709be1ca857");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "");
@@ -1511,17 +1511,17 @@ static void test_identify_and_load_game_unknown_hash_console_specified(void)
   free(image);
 }
 
-static void assert_unknown_hash_parameters(uint32_t console_id, const char* hash, rc_client_t* client, void* callback_data)
+static void assert_unknown_hash_parameters(uint32_t system_id, const char* hash, rc_client_t* client, void* callback_data)
 {
-  ASSERT_NUM_EQUALS(console_id, RC_CONSOLE_GAMEBOY);
+  ASSERT_NUM_EQUALS(system_id, RC_SYSTEM_GAMEBOY);
   ASSERT_STR_EQUALS(hash, "6a2305a2b6675a97ff792709be1ca857");
   ASSERT_PTR_EQUALS(client, g_client);
   ASSERT_PTR_EQUALS(callback_data, g_callback_userdata);
 }
 
-static uint32_t rc_client_identify_unknown_hash(uint32_t console_id, const char* hash, rc_client_t* client, void* callback_data)
+static uint32_t rc_client_identify_unknown_hash(uint32_t system_id, const char* hash, rc_client_t* client, void* callback_data)
 {
-  assert_unknown_hash_parameters(console_id, hash, client, callback_data);
+  assert_unknown_hash_parameters(system_id, hash, client, callback_data);
   return 1234;
 }
 
@@ -1538,7 +1538,7 @@ static void test_identify_and_load_game_unknown_hash_client_provided(void)
   mock_api_response("r=achievementsets&u=Username&t=ApiToken&g=1234&v=2", patchdata_2ach_1lbd);
   mock_api_response("r=startsession&u=Username&t=ApiToken&g=1234&h=1&m=6a2305a2b6675a97ff792709be1ca857&l=" RCHEEVOS_VERSION_STRING, "{\"Success\":true}");
 
-  rc_client_begin_identify_and_load_game(g_client, RC_CONSOLE_GAMEBOY, "foo.zip#foo.gb",
+  rc_client_begin_identify_and_load_game(g_client, RC_SYSTEM_GAMEBOY, "foo.zip#foo.gb",
     image, image_size, rc_client_callback_expect_success, g_callback_userdata);
 
   ASSERT_PTR_NULL(g_client->state.load);
@@ -1548,7 +1548,7 @@ static void test_identify_and_load_game_unknown_hash_client_provided(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17); /* patchdata returns 17 */
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17); /* patchdata returns 17 */
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "6a2305a2b6675a97ff792709be1ca857");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "112233");
@@ -1571,7 +1571,7 @@ static void test_identify_and_load_game_multihash(void)
   mock_api_response("r=achievementsets&u=Username&t=ApiToken&m=6a2305a2b6675a97ff792709be1ca857&v=2", patchdata_2ach_1lbd);
   mock_api_response("r=startsession&u=Username&t=ApiToken&g=1234&h=1&m=6a2305a2b6675a97ff792709be1ca857&l=" RCHEEVOS_VERSION_STRING, "{\"Success\":true}");
 
-  rc_client_begin_identify_and_load_game(g_client, RC_CONSOLE_UNKNOWN, "abc.dsk",
+  rc_client_begin_identify_and_load_game(g_client, RC_SYSTEM_UNKNOWN, "abc.dsk",
       image, image_size, rc_client_callback_expect_success, g_callback_userdata);
 
   ASSERT_PTR_NULL(g_client->state.load);
@@ -1580,7 +1580,7 @@ static void test_identify_and_load_game_multihash(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "6a2305a2b6675a97ff792709be1ca857");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "112233");
@@ -1602,7 +1602,7 @@ static void test_identify_and_load_game_multihash_unknown_game(void)
   reset_mock_api_handlers();
   mock_api_response("r=achievementsets&u=Username&t=ApiToken&m=6a2305a2b6675a97ff792709be1ca857&v=2", patchdata_not_found);
 
-  rc_client_begin_identify_and_load_game(g_client, RC_CONSOLE_UNKNOWN, "abc.dsk",
+  rc_client_begin_identify_and_load_game(g_client, RC_SYSTEM_UNKNOWN, "abc.dsk",
       image, image_size, rc_client_callback_expect_unknown_game, g_callback_userdata);
 
   ASSERT_PTR_NULL(g_client->state.load);
@@ -1611,13 +1611,13 @@ static void test_identify_and_load_game_multihash_unknown_game(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 0);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, RC_CONSOLE_UNKNOWN);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, RC_SYSTEM_UNKNOWN);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Unknown Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "6a2305a2b6675a97ff792709be1ca857");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "");
   }
 
-  /* same hash generated for all dsk consoles - only one server call should be made */
+  /* same hash generated for all dsk systems - only one server call should be made */
   assert_api_call_count("r=achievementsets&u=Username&t=ApiToken&m=6a2305a2b6675a97ff792709be1ca857&v=2", 1);
 
   rc_client_destroy(g_client);
@@ -1634,7 +1634,7 @@ static void test_identify_and_load_game_multihash_differ(void)
 
   reset_mock_api_handlers();
 
-  rc_client_begin_identify_and_load_game(g_client, RC_CONSOLE_UNKNOWN, "abc.dsk",
+  rc_client_begin_identify_and_load_game(g_client, RC_SYSTEM_UNKNOWN, "abc.dsk",
       image, image_size, rc_client_callback_expect_success, g_callback_userdata);
 
   /* modify the checksum and update the iterator so the callback for the first lookup will
@@ -1656,7 +1656,7 @@ static void test_identify_and_load_game_multihash_differ(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "4989b063a40dcfa28291ff8d675050e3");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "112233");
@@ -1698,7 +1698,7 @@ static void test_change_media_required_fields(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "0123456789ABCDEF");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "112233");
@@ -1746,7 +1746,7 @@ static void test_change_media_same_game(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "6a2305a2b6675a97ff792709be1ca857");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "112233");
@@ -1762,7 +1762,7 @@ static void test_change_media_same_game(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "6a2305a2b6675a97ff792709be1ca857");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "112233");
@@ -1793,7 +1793,7 @@ static void test_change_media_known_game(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "6a2305a2b6675a97ff792709be1ca857");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "112233");
@@ -1830,7 +1830,7 @@ static void test_change_media_unknown_game(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "6a2305a2b6675a97ff792709be1ca857");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "112233");
@@ -1859,7 +1859,7 @@ static void test_change_media_unhashable(void)
   original_hash = g_client->game->public_.hash;
 
   /* N64 hash will fail with Not a Nintendo 64 ROM */
-  g_client->game->public_.console_id = RC_CONSOLE_NINTENDO_64;
+  g_client->game->public_.system_id = RC_SYSTEM_NINTENDO_64;
 
   /* changing to a disc not supported by the system is allowed */
   rc_client_begin_identify_and_change_media(g_client, "foo.zip#foo.gb", image, image_size,
@@ -1973,7 +1973,7 @@ static void test_change_media_back_and_forth(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "4989b063a40dcfa28291ff8d675050e3");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "112233");
@@ -2019,7 +2019,7 @@ static void test_change_media_while_loading(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "6a2305a2b6675a97ff792709be1ca857");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "112233");
@@ -2044,7 +2044,7 @@ static void test_change_media_while_loading_later(void)
   rc_client_begin_load_game(g_client, "4989b063a40dcfa28291ff8d675050e3",
       rc_client_callback_expect_success, g_callback_userdata);
 
-  /* get past fetching the patch data so there's a valid console for the change media call */
+  /* get past fetching the patch data so there's a valid system for the change media call */
   async_api_response("r=achievementsets&u=Username&t=ApiToken&m=4989b063a40dcfa28291ff8d675050e3&v=2", patchdata_2ach_1lbd);
 
   /* change_media should immediately attempt to resolve the new hash */
@@ -2062,7 +2062,7 @@ static void test_change_media_while_loading_later(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "6a2305a2b6675a97ff792709be1ca857");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "112233");
@@ -2099,7 +2099,7 @@ static void test_change_media_async_aborted(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "0123456789ABCDEF"); /* old hash retained */
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "112233");
@@ -2139,7 +2139,7 @@ static void test_change_media_client_error(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "0123456789ABCDEF"); /* old hash retained */
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "112233");
@@ -2165,7 +2165,7 @@ static void test_change_media_from_hash_required_fields(void)
   ASSERT_PTR_NULL(g_client->state.load);
   ASSERT_PTR_NOT_NULL(g_client->game);
   ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-  ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+  ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
   ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
   ASSERT_STR_EQUALS(g_client->game->public_.hash, "0123456789ABCDEF");
 
@@ -2199,7 +2199,7 @@ static void test_change_media_from_hash_same_game(void)
   ASSERT_PTR_NULL(g_client->state.load);
   ASSERT_PTR_NOT_NULL(g_client->game);
   ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-  ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+  ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
   ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
   ASSERT_STR_EQUALS(g_client->game->public_.hash, "6a2305a2b6675a97ff792709be1ca857");
 
@@ -2208,7 +2208,7 @@ static void test_change_media_from_hash_same_game(void)
   ASSERT_PTR_NULL(g_client->state.load);
   ASSERT_PTR_NOT_NULL(g_client->game);
   ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-  ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+  ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
   ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
   ASSERT_STR_EQUALS(g_client->game->public_.hash, "6a2305a2b6675a97ff792709be1ca857");
 
@@ -2228,7 +2228,7 @@ static void test_change_media_from_hash_known_game(void)
   ASSERT_PTR_NULL(g_client->state.load);
   ASSERT_PTR_NOT_NULL(g_client->game);
   ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-  ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+  ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
   ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
   ASSERT_STR_EQUALS(g_client->game->public_.hash, "6a2305a2b6675a97ff792709be1ca857");
 
@@ -2254,7 +2254,7 @@ static void test_change_media_from_hash_unknown_game(void)
   ASSERT_PTR_NULL(g_client->state.load);
   ASSERT_PTR_NOT_NULL(g_client->game);
   ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-  ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+  ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
   ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
   ASSERT_STR_EQUALS(g_client->game->public_.hash, "6a2305a2b6675a97ff792709be1ca857");
 
@@ -2290,7 +2290,7 @@ static void test_change_media_from_hash_back_and_forth(void)
   ASSERT_PTR_NULL(g_client->state.load);
   ASSERT_PTR_NOT_NULL(g_client->game);
   ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-  ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+  ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
   ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
   ASSERT_STR_EQUALS(g_client->game->public_.hash, "4989b063a40dcfa28291ff8d675050e3");
 
@@ -2324,7 +2324,7 @@ static void test_change_media_from_hash_while_loading(void)
   ASSERT_PTR_NULL(g_client->state.load);
   ASSERT_PTR_NOT_NULL(g_client->game);
   ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-  ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+  ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
   ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
   ASSERT_STR_EQUALS(g_client->game->public_.hash, "6a2305a2b6675a97ff792709be1ca857");
 
@@ -2341,7 +2341,7 @@ static void test_change_media_from_hash_while_loading_later(void)
   rc_client_begin_load_game(g_client, "4989b063a40dcfa28291ff8d675050e3",
     rc_client_callback_expect_success, g_callback_userdata);
 
-  /* get past fetching the patch data so there's a valid console for the change media call */
+  /* get past fetching the patch data so there's a valid system for the change media call */
   async_api_response("r=achievementsets&u=Username&t=ApiToken&m=4989b063a40dcfa28291ff8d675050e3&v=2", patchdata_2ach_1lbd);
 
   /* change_media should immediately attempt to resolve the new hash */
@@ -2356,7 +2356,7 @@ static void test_change_media_from_hash_while_loading_later(void)
   ASSERT_PTR_NULL(g_client->state.load);
   ASSERT_PTR_NOT_NULL(g_client->game);
   ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-  ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+  ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
   ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
   ASSERT_STR_EQUALS(g_client->game->public_.hash, "6a2305a2b6675a97ff792709be1ca857");
 
@@ -2383,7 +2383,7 @@ static void test_change_media_from_hash_async_aborted(void)
   ASSERT_PTR_NULL(g_client->state.load);
   ASSERT_PTR_NOT_NULL(g_client->game);
   ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-  ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+  ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
   ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
   ASSERT_STR_EQUALS(g_client->game->public_.hash, "0123456789ABCDEF"); /* old hash retained */
 
@@ -2412,7 +2412,7 @@ static void test_change_media_from_hash_client_error(void)
   ASSERT_PTR_NULL(g_client->state.load);
   ASSERT_PTR_NOT_NULL(g_client->game);
   ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-  ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+  ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
   ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
   ASSERT_STR_EQUALS(g_client->game->public_.hash, "0123456789ABCDEF"); /* old hash retained */
 
@@ -2463,11 +2463,11 @@ void test_client_load(void) {
 #ifdef RC_CLIENT_SUPPORTS_HASH
   /* identify and load game */
   TEST(test_identify_and_load_game_required_fields);
-  TEST(test_identify_and_load_game_console_specified);
-  TEST(test_identify_and_load_game_console_not_specified);
+  TEST(test_identify_and_load_game_system_specified);
+  TEST(test_identify_and_load_game_system_not_specified);
  #ifndef RC_HASH_NO_ROM
-  TEST(test_identify_and_load_game_multiconsole_first);
-  TEST(test_identify_and_load_game_multiconsole_second);
+  TEST(test_identify_and_load_game_multisystem_first);
+  TEST(test_identify_and_load_game_multisystem_second);
  #endif
  #ifndef RC_HASH_NO_DISC
   TEST(test_identify_and_load_game_from_disc);
@@ -2476,9 +2476,9 @@ void test_client_load(void) {
   TEST(test_identify_and_load_game_unknown_hash_repeated);
   TEST(test_identify_and_load_game_unknown_hash_multiple);
  #ifndef RC_HASH_NO_ROM
-  TEST(test_identify_and_load_game_unknown_hash_multiconsole);
+  TEST(test_identify_and_load_game_unknown_hash_multisystem);
  #endif
-  TEST(test_identify_and_load_game_unknown_hash_console_specified);
+  TEST(test_identify_and_load_game_unknown_hash_system_specified);
   TEST(test_identify_and_load_game_unknown_hash_client_provided);
   TEST(test_identify_and_load_game_multihash);
   TEST(test_identify_and_load_game_multihash_unknown_game);
