@@ -44,7 +44,6 @@
     <ClCompile Include="..\src\runtime\rc_alloc.c" />
     <ClCompile Include="..\src\runtime\rc_condition.c" />
     <ClCompile Include="..\src\runtime\rc_condset.c" />
-    <ClCompile Include="..\src\runtime\rc_system_info.c" />
     <ClCompile Include="..\src\runtime\rc_format.c" />
     <ClCompile Include="..\src\runtime\rc_lboard.c" />
     <ClCompile Include="..\src\runtime\rc_memref.c" />
@@ -52,6 +51,8 @@
     <ClCompile Include="..\src\runtime\rc_richpresence.c" />
     <ClCompile Include="..\src\runtime\rc_runtime.c" />
     <ClCompile Include="..\src\runtime\rc_runtime_progress.c" />
+    <ClCompile Include="..\src\runtime\rc_system_memory.c" />
+    <ClCompile Include="..\src\runtime\rc_system_names.c" />
     <ClCompile Include="..\src\runtime\rc_trigger.c" />
     <ClCompile Include="..\src\runtime\rc_typed_value.c" />
     <ClCompile Include="..\src\runtime\rc_validate.c" />

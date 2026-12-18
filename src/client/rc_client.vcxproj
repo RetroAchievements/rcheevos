@@ -75,11 +75,12 @@
     <ClCompile Include="..\runtime\rc_alloc.c" />
     <ClCompile Include="..\runtime\rc_condition.c" />
     <ClCompile Include="..\runtime\rc_condset.c" />
-    <ClCompile Include="..\runtime\rc_system_info.c" />
     <ClCompile Include="..\runtime\rc_format.c" />
     <ClCompile Include="..\runtime\rc_lboard.c" />
     <ClCompile Include="..\runtime\rc_memref.c" />
     <ClCompile Include="..\runtime\rc_operand.c" />
+    <ClCompile Include="..\runtime\rc_system_memory.c" />
+    <ClCompile Include="..\runtime\rc_system_names.c" />
     <ClCompile Include="..\runtime\rc_typed_value.c" />
     <ClCompile Include="..\runtime\rc_validate.c" />
     <ClCompile Include="..\runtime\rc_richpresence.c" />

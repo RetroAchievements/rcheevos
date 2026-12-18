@@ -64,13 +64,16 @@
     <ClCompile Include="..\src\runtime\rc_condset.c">
       <Filter>src\runtime</Filter>
     </ClCompile>
-    <ClCompile Include="..\src\runtime\rc_system_info.c">
-      <Filter>src\runtime</Filter>
-    </ClCompile>
     <ClCompile Include="..\src\runtime\rc_format.c">
       <Filter>src\runtime</Filter>
     </ClCompile>
     <ClCompile Include="..\src\runtime\rc_typed_value.c">
+      <Filter>src\runtime</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\runtime\rc_system_memory.c">
+      <Filter>src\runtime</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\runtime\rc_system_names.c">
       <Filter>src\runtime</Filter>
     </ClCompile>
   </ItemGroup>
