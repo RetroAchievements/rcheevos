@@ -30,7 +30,7 @@ typedef struct v3_rc_client_user_t {
 
 typedef struct v1_rc_client_game_t {
   uint32_t id;
-  uint32_t console_id;
+  uint32_t system_id;
   const char* title;
   const char* hash;
   const char* badge_name;
@@ -38,7 +38,7 @@ typedef struct v1_rc_client_game_t {
 
 typedef struct v3_rc_client_game_t {
   uint32_t id;
-  uint32_t console_id;
+  uint32_t system_id;
   const char* title;
   const char* hash;
   const char* badge_name;

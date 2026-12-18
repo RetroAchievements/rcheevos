@@ -49,7 +49,7 @@ static void test_load_subset(void)
     ASSERT_PTR_EQUALS(rc_client_get_game_info(g_client), &g_client->game->public_);
 
     ASSERT_NUM_EQUALS(g_client->game->public_.id, 1234);
-    ASSERT_NUM_EQUALS(g_client->game->public_.console_id, 17);
+    ASSERT_NUM_EQUALS(g_client->game->public_.system_id, 17);
     ASSERT_STR_EQUALS(g_client->game->public_.title, "Sample Game");
     ASSERT_STR_EQUALS(g_client->game->public_.hash, "0123456789ABCDEF");
     ASSERT_STR_EQUALS(g_client->game->public_.badge_name, "112233");

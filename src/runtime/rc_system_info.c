@@ -1,262 +1,262 @@
 #include "rc_systems.h"
 
-const char* rc_console_name(uint32_t console_id)
+const char* rc_system_name(uint32_t system_id)
 {
-  switch (console_id)
+  switch (system_id)
   {
-    case RC_CONSOLE_3DO:
+    case RC_SYSTEM_3DO:
       return "3DO";
 
-    case RC_CONSOLE_AMIGA:
+    case RC_SYSTEM_AMIGA:
       return "Amiga";
 
-    case RC_CONSOLE_AMSTRAD_PC:
+    case RC_SYSTEM_AMSTRAD_PC:
       return "Amstrad CPC";
 
-    case RC_CONSOLE_APPLE_II:
+    case RC_SYSTEM_APPLE_II:
       return "Apple II";
 
-    case RC_CONSOLE_ARCADE:
+    case RC_SYSTEM_ARCADE:
       return "Arcade";
 
-    case RC_CONSOLE_ARCADIA_2001:
+    case RC_SYSTEM_ARCADIA_2001:
       return "Arcadia 2001";
 
-    case RC_CONSOLE_ARDUBOY:
+    case RC_SYSTEM_ARDUBOY:
       return "Arduboy";
 
-    case RC_CONSOLE_ATARI_2600:
+    case RC_SYSTEM_ATARI_2600:
       return "Atari 2600";
 
-    case RC_CONSOLE_ATARI_5200:
+    case RC_SYSTEM_ATARI_5200:
       return "Atari 5200";
 
-    case RC_CONSOLE_ATARI_7800:
+    case RC_SYSTEM_ATARI_7800:
       return "Atari 7800";
 
-    case RC_CONSOLE_ATARI_JAGUAR:
+    case RC_SYSTEM_ATARI_JAGUAR:
       return "Atari Jaguar";
 
-    case RC_CONSOLE_ATARI_JAGUAR_CD:
+    case RC_SYSTEM_ATARI_JAGUAR_CD:
       return "Atari Jaguar CD";
 
-    case RC_CONSOLE_ATARI_LYNX:
+    case RC_SYSTEM_ATARI_LYNX:
       return "Atari Lynx";
 
-    case RC_CONSOLE_ATARI_ST:
+    case RC_SYSTEM_ATARI_ST:
         return "Atari ST";
 
-    case RC_CONSOLE_CASSETTEVISION:
+    case RC_SYSTEM_CASSETTEVISION:
       return "CassetteVision";
 
-    case RC_CONSOLE_CDI:
+    case RC_SYSTEM_CDI:
       return "CD-I";
 
-    case RC_CONSOLE_COLECOVISION:
+    case RC_SYSTEM_COLECOVISION:
       return "ColecoVision";
 
-    case RC_CONSOLE_COMMODORE_64:
+    case RC_SYSTEM_COMMODORE_64:
       return "Commodore 64";
 
-    case RC_CONSOLE_DREAMCAST:
+    case RC_SYSTEM_DREAMCAST:
       return "Dreamcast";
 
-    case RC_CONSOLE_ELEKTOR_TV_GAMES_COMPUTER:
+    case RC_SYSTEM_ELEKTOR_TV_GAMES_COMPUTER:
       return "Elektor TV Games Computer";
 
-    case RC_CONSOLE_EVENTS:
+    case RC_SYSTEM_EVENTS:
       return "Events";
 
-    case RC_CONSOLE_FAIRCHILD_CHANNEL_F:
+    case RC_SYSTEM_FAIRCHILD_CHANNEL_F:
       return "Fairchild Channel F";
 
-    case RC_CONSOLE_FAMICOM_DISK_SYSTEM:
+    case RC_SYSTEM_FAMICOM_DISK_SYSTEM:
       return "Famicom Disk System";
 
-    case RC_CONSOLE_FM_TOWNS:
+    case RC_SYSTEM_FM_TOWNS:
       return "FM Towns";
 
-    case RC_CONSOLE_GAME_AND_WATCH:
+    case RC_SYSTEM_GAME_AND_WATCH:
       return "Game & Watch";
 
-    case RC_CONSOLE_GAMEBOY:
+    case RC_SYSTEM_GAMEBOY:
       return "GameBoy";
 
-    case RC_CONSOLE_GAMEBOY_ADVANCE:
+    case RC_SYSTEM_GAMEBOY_ADVANCE:
       return "GameBoy Advance";
 
-    case RC_CONSOLE_GAMEBOY_COLOR:
+    case RC_SYSTEM_GAMEBOY_COLOR:
       return "GameBoy Color";
 
-    case RC_CONSOLE_GAMECUBE:
+    case RC_SYSTEM_GAMECUBE:
       return "GameCube";
 
-    case RC_CONSOLE_GAME_GEAR:
+    case RC_SYSTEM_GAME_GEAR:
       return "Game Gear";
 
-    case RC_CONSOLE_HUBS:
+    case RC_SYSTEM_HUBS:
       return "Hubs";
 
-    case RC_CONSOLE_INTELLIVISION:
+    case RC_SYSTEM_INTELLIVISION:
       return "Intellivision";
 
-    case RC_CONSOLE_INTERTON_VC_4000:
+    case RC_SYSTEM_INTERTON_VC_4000:
       return "Interton VC 4000";
 
-    case RC_CONSOLE_MAGNAVOX_ODYSSEY2:
+    case RC_SYSTEM_MAGNAVOX_ODYSSEY2:
       return "Magnavox Odyssey 2";
 
-    case RC_CONSOLE_MASTER_SYSTEM:
+    case RC_SYSTEM_MASTER_SYSTEM:
       return "Master System";
 
-    case RC_CONSOLE_MEGA_DRIVE:
+    case RC_SYSTEM_MEGA_DRIVE:
       return "Sega Genesis";
 
-    case RC_CONSOLE_MEGADUCK:
+    case RC_SYSTEM_MEGADUCK:
       return "Mega Duck";
 
-    case RC_CONSOLE_MS_DOS:
+    case RC_SYSTEM_MS_DOS:
       return "MS-DOS";
 
-    case RC_CONSOLE_MSX:
+    case RC_SYSTEM_MSX:
       return "MSX";
 
-    case RC_CONSOLE_NEO_GEO_CD:
+    case RC_SYSTEM_NEO_GEO_CD:
       return "Neo Geo CD";
 
-    case RC_CONSOLE_NEOGEO_POCKET:
+    case RC_SYSTEM_NEOGEO_POCKET:
       return "Neo Geo Pocket";
 
-    case RC_CONSOLE_NINTENDO:
+    case RC_SYSTEM_NINTENDO:
       return "Nintendo Entertainment System";
 
-    case RC_CONSOLE_NINTENDO_64:
+    case RC_SYSTEM_NINTENDO_64:
       return "Nintendo 64";
 
-    case RC_CONSOLE_NINTENDO_DS:
+    case RC_SYSTEM_NINTENDO_DS:
       return "Nintendo DS";
 
-    case RC_CONSOLE_NINTENDO_DSI:
+    case RC_SYSTEM_NINTENDO_DSI:
       return "Nintendo DSi";
 
-    case RC_CONSOLE_NINTENDO_3DS:
+    case RC_SYSTEM_NINTENDO_3DS:
       return "Nintendo 3DS";
 
-    case RC_CONSOLE_NOKIA_NGAGE:
+    case RC_SYSTEM_NOKIA_NGAGE:
       return "Nokia N-Gage";
 
-    case RC_CONSOLE_ORIC:
+    case RC_SYSTEM_ORIC:
       return "Oric";
 
-    case RC_CONSOLE_PC6000:
+    case RC_SYSTEM_PC6000:
       return "PC-6000";
 
-    case RC_CONSOLE_PC8800:
+    case RC_SYSTEM_PC8800:
       return "PC-8000/8800";
 
-    case RC_CONSOLE_PC9800:
+    case RC_SYSTEM_PC9800:
       return "PC-9800";
 
-    case RC_CONSOLE_PCFX:
+    case RC_SYSTEM_PCFX:
       return "PC-FX";
 
-    case RC_CONSOLE_PC_ENGINE:
+    case RC_SYSTEM_PC_ENGINE:
       return "PC Engine";
 
-    case RC_CONSOLE_PC_ENGINE_CD:
+    case RC_SYSTEM_PC_ENGINE_CD:
       return "PC Engine CD";
 
-    case RC_CONSOLE_PLAYSTATION:
+    case RC_SYSTEM_PLAYSTATION:
       return "PlayStation";
 
-    case RC_CONSOLE_PLAYSTATION_2:
+    case RC_SYSTEM_PLAYSTATION_2:
       return "PlayStation 2";
 
-    case RC_CONSOLE_PLAYSTATION_3:
+    case RC_SYSTEM_PLAYSTATION_3:
       return "PlayStation 3";
 
-    case RC_CONSOLE_PSP:
+    case RC_SYSTEM_PSP:
       return "PlayStation Portable";
 
-    case RC_CONSOLE_POKEMON_MINI:
+    case RC_SYSTEM_POKEMON_MINI:
       return "Pokemon Mini";
 
-    case RC_CONSOLE_SEGA_32X:
+    case RC_SYSTEM_SEGA_32X:
       return "Sega 32X";
 
-    case RC_CONSOLE_SEGA_CD:
+    case RC_SYSTEM_SEGA_CD:
       return "Sega CD";
 	  
-    case RC_CONSOLE_PICO:
+    case RC_SYSTEM_PICO:
       return "Sega Pico";
 
-    case RC_CONSOLE_SATURN:
+    case RC_SYSTEM_SATURN:
       return "Sega Saturn";
 
-    case RC_CONSOLE_SG1000:
+    case RC_SYSTEM_SG1000:
       return "SG-1000";
 
-    case RC_CONSOLE_SHARPX1:
+    case RC_SYSTEM_SHARPX1:
       return "Sharp X1";
 
-    case RC_CONSOLE_STANDALONE:
+    case RC_SYSTEM_STANDALONE:
       return "Standalone";
 
-    case RC_CONSOLE_SUPER_NINTENDO:
+    case RC_SYSTEM_SUPER_NINTENDO:
       return "Super Nintendo Entertainment System";
 
-    case RC_CONSOLE_SUPER_CASSETTEVISION:
+    case RC_SYSTEM_SUPER_CASSETTEVISION:
       return "Super CassetteVision";
 
-    case RC_CONSOLE_SUPERVISION:
+    case RC_SYSTEM_SUPERVISION:
       return "Watara Supervision";
 
-    case RC_CONSOLE_THOMSONTO8:
+    case RC_SYSTEM_THOMSONTO8:
       return "Thomson TO8";
 
-    case RC_CONSOLE_TI83:
+    case RC_SYSTEM_TI83:
       return "TI-83";
 
-    case RC_CONSOLE_TIC80:
+    case RC_SYSTEM_TIC80:
       return "TIC-80";
 
-    case RC_CONSOLE_UZEBOX:
+    case RC_SYSTEM_UZEBOX:
       return "Uzebox";
 
-    case RC_CONSOLE_VECTREX:
+    case RC_SYSTEM_VECTREX:
       return "Vectrex";
 
-    case RC_CONSOLE_VIC20:
+    case RC_SYSTEM_VIC20:
       return "VIC-20";
 
-    case RC_CONSOLE_VIRTUAL_BOY:
+    case RC_SYSTEM_VIRTUAL_BOY:
       return "Virtual Boy";
 
-    case RC_CONSOLE_WASM4:
+    case RC_SYSTEM_WASM4:
       return "WASM-4";
 
-    case RC_CONSOLE_WII:
+    case RC_SYSTEM_WII:
       return "Wii";
 
-    case RC_CONSOLE_WII_U:
+    case RC_SYSTEM_WII_U:
       return "Wii-U";
 
-    case RC_CONSOLE_WONDERSWAN:
+    case RC_SYSTEM_WONDERSWAN:
       return "WonderSwan";
 
-    case RC_CONSOLE_X68K:
+    case RC_SYSTEM_X68K:
       return "X68K";
 
-    case RC_CONSOLE_XBOX:
+    case RC_SYSTEM_XBOX:
       return "XBOX";
 
-    case RC_CONSOLE_ZEEBO:
+    case RC_SYSTEM_ZEEBO:
       return "Zeebo";
 
-    case RC_CONSOLE_ZX81:
+    case RC_SYSTEM_ZX81:
       return "ZX-81";
 
-    case RC_CONSOLE_ZX_SPECTRUM:
+    case RC_SYSTEM_ZX_SPECTRUM:
       return "ZX Spectrum";
 
     default:
@@ -1060,204 +1060,204 @@ static const rc_memory_regions_t rc_memory_regions_zx_spectrum = { _rc_memory_re
 /* ===== default ===== */
 static const rc_memory_regions_t rc_memory_regions_none = { 0, 0 };
 
-const rc_memory_regions_t* rc_console_memory_regions(uint32_t console_id)
+const rc_memory_regions_t* rc_system_memory_regions(uint32_t system_id)
 {
-  switch (console_id)
+  switch (system_id)
   {
-    case RC_CONSOLE_3DO:
+    case RC_SYSTEM_3DO:
       return &rc_memory_regions_3do;
 
-    case RC_CONSOLE_AMIGA:
+    case RC_SYSTEM_AMIGA:
       return &rc_memory_regions_amiga;
 
-    case RC_CONSOLE_AMSTRAD_PC:
+    case RC_SYSTEM_AMSTRAD_PC:
       return &rc_memory_regions_amstrad_pc;
 
-    case RC_CONSOLE_APPLE_II:
+    case RC_SYSTEM_APPLE_II:
       return &rc_memory_regions_appleii;
 
-    case RC_CONSOLE_ARCADIA_2001:
+    case RC_SYSTEM_ARCADIA_2001:
       return &rc_memory_regions_arcadia_2001;
 
-    case RC_CONSOLE_ARDUBOY:
+    case RC_SYSTEM_ARDUBOY:
       return &rc_memory_regions_arduboy;
 
-    case RC_CONSOLE_ATARI_2600:
+    case RC_SYSTEM_ATARI_2600:
       return &rc_memory_regions_atari2600;
 
-    case RC_CONSOLE_ATARI_5200:
+    case RC_SYSTEM_ATARI_5200:
       return &rc_memory_regions_atari5200;
 
-    case RC_CONSOLE_ATARI_7800:
+    case RC_SYSTEM_ATARI_7800:
       return &rc_memory_regions_atari7800;
 
-    case RC_CONSOLE_ATARI_JAGUAR:
-    case RC_CONSOLE_ATARI_JAGUAR_CD:
+    case RC_SYSTEM_ATARI_JAGUAR:
+    case RC_SYSTEM_ATARI_JAGUAR_CD:
       return &rc_memory_regions_atari_jaguar;
 
-    case RC_CONSOLE_ATARI_LYNX:
+    case RC_SYSTEM_ATARI_LYNX:
       return &rc_memory_regions_atari_lynx;
 
-    case RC_CONSOLE_COLECOVISION:
+    case RC_SYSTEM_COLECOVISION:
       return &rc_memory_regions_colecovision;
 
-    case RC_CONSOLE_COMMODORE_64:
+    case RC_SYSTEM_COMMODORE_64:
       return &rc_memory_regions_c64;
 
-    case RC_CONSOLE_DREAMCAST:
+    case RC_SYSTEM_DREAMCAST:
       return &rc_memory_regions_dreamcast;
 
-    case RC_CONSOLE_ELEKTOR_TV_GAMES_COMPUTER:
+    case RC_SYSTEM_ELEKTOR_TV_GAMES_COMPUTER:
       return &rc_memory_regions_elektor_tv_games;
 
-    case RC_CONSOLE_FAIRCHILD_CHANNEL_F:
+    case RC_SYSTEM_FAIRCHILD_CHANNEL_F:
       return &rc_memory_regions_fairchild_channel_f;
 
-    case RC_CONSOLE_FAMICOM_DISK_SYSTEM:
+    case RC_SYSTEM_FAMICOM_DISK_SYSTEM:
       return &rc_memory_regions_famicom_disk_system;
 
-    case RC_CONSOLE_FM_TOWNS:
+    case RC_SYSTEM_FM_TOWNS:
       return &rc_memory_regions_fm_towns_system;
 
-    case RC_CONSOLE_GAMEBOY:
+    case RC_SYSTEM_GAMEBOY:
       return &rc_memory_regions_gameboy;
 
-    case RC_CONSOLE_GAMEBOY_COLOR:
+    case RC_SYSTEM_GAMEBOY_COLOR:
       return &rc_memory_regions_gameboy_color;
 
-    case RC_CONSOLE_GAMEBOY_ADVANCE:
+    case RC_SYSTEM_GAMEBOY_ADVANCE:
       return &rc_memory_regions_gameboy_advance;
 
-    case RC_CONSOLE_GAMECUBE:
+    case RC_SYSTEM_GAMECUBE:
       return &rc_memory_regions_gamecube;
 
-    case RC_CONSOLE_GAME_GEAR:
+    case RC_SYSTEM_GAME_GEAR:
       return &rc_memory_regions_game_gear;
 
-    case RC_CONSOLE_INTELLIVISION:
+    case RC_SYSTEM_INTELLIVISION:
       return &rc_memory_regions_intellivision;
 
-    case RC_CONSOLE_INTERTON_VC_4000:
+    case RC_SYSTEM_INTERTON_VC_4000:
       return &rc_memory_regions_interton_vc_4000;
 
-    case RC_CONSOLE_MAGNAVOX_ODYSSEY2:
+    case RC_SYSTEM_MAGNAVOX_ODYSSEY2:
       return &rc_memory_regions_magnavox_odyssey_2;
 
-    case RC_CONSOLE_MASTER_SYSTEM:
+    case RC_SYSTEM_MASTER_SYSTEM:
       return &rc_memory_regions_master_system;
 
-    case RC_CONSOLE_MEGA_DRIVE:
+    case RC_SYSTEM_MEGA_DRIVE:
       return &rc_memory_regions_megadrive;
 
-    case RC_CONSOLE_MEGADUCK:
+    case RC_SYSTEM_MEGADUCK:
       return &rc_memory_regions_megaduck;
   
-    case RC_CONSOLE_SEGA_32X:
+    case RC_SYSTEM_SEGA_32X:
       return &rc_memory_regions_megadrive_32x;
 
-    case RC_CONSOLE_MSX:
+    case RC_SYSTEM_MSX:
       return &rc_memory_regions_msx;
 
-    case RC_CONSOLE_MS_DOS:
+    case RC_SYSTEM_MS_DOS:
       return &rc_memory_regions_ms_dos;
 
-    case RC_CONSOLE_NEOGEO_POCKET:
+    case RC_SYSTEM_NEOGEO_POCKET:
       return &rc_memory_regions_neo_geo_pocket;
 
-    case RC_CONSOLE_NEO_GEO_CD:
+    case RC_SYSTEM_NEO_GEO_CD:
       return &rc_memory_regions_neo_geo_cd;
 
-    case RC_CONSOLE_NINTENDO:
+    case RC_SYSTEM_NINTENDO:
       return &rc_memory_regions_nes;
 
-    case RC_CONSOLE_NINTENDO_64:
+    case RC_SYSTEM_NINTENDO_64:
       return &rc_memory_regions_n64;
 
-    case RC_CONSOLE_NINTENDO_DS:
+    case RC_SYSTEM_NINTENDO_DS:
       return &rc_memory_regions_nintendo_ds;
 
-    case RC_CONSOLE_NINTENDO_DSI:
+    case RC_SYSTEM_NINTENDO_DSI:
       return &rc_memory_regions_nintendo_dsi;
 
-    case RC_CONSOLE_ORIC:
+    case RC_SYSTEM_ORIC:
       return &rc_memory_regions_oric;
 
-    case RC_CONSOLE_PC8800:
+    case RC_SYSTEM_PC8800:
       return &rc_memory_regions_pc8800;
 
-    case RC_CONSOLE_PC_ENGINE:
+    case RC_SYSTEM_PC_ENGINE:
       return &rc_memory_regions_pc_engine;
 
-    case RC_CONSOLE_PC_ENGINE_CD:
+    case RC_SYSTEM_PC_ENGINE_CD:
       return &rc_memory_regions_pc_engine_cd;
 
-    case RC_CONSOLE_PCFX:
+    case RC_SYSTEM_PCFX:
       return &rc_memory_regions_pcfx;
 
-    case RC_CONSOLE_PLAYSTATION:
+    case RC_SYSTEM_PLAYSTATION:
       return &rc_memory_regions_playstation;
 
-    case RC_CONSOLE_PLAYSTATION_2:
+    case RC_SYSTEM_PLAYSTATION_2:
       return &rc_memory_regions_playstation2;
 
-    case RC_CONSOLE_PSP:
+    case RC_SYSTEM_PSP:
       return &rc_memory_regions_psp;
 
-    case RC_CONSOLE_PLAYSTATION_3:
+    case RC_SYSTEM_PLAYSTATION_3:
       return &rc_memory_regions_playstation3;
 
-    case RC_CONSOLE_POKEMON_MINI:
+    case RC_SYSTEM_POKEMON_MINI:
       return &rc_memory_regions_pokemini;
 
-    case RC_CONSOLE_SATURN:
+    case RC_SYSTEM_SATURN:
       return &rc_memory_regions_saturn;
 
-    case RC_CONSOLE_SEGA_CD:
+    case RC_SYSTEM_SEGA_CD:
       return &rc_memory_regions_segacd;
 
-    case RC_CONSOLE_SG1000:
+    case RC_SYSTEM_SG1000:
       return &rc_memory_regions_sg1000;
 
-    case RC_CONSOLE_SUPER_CASSETTEVISION:
+    case RC_SYSTEM_SUPER_CASSETTEVISION:
       return &rc_memory_regions_scv;
 
-    case RC_CONSOLE_SUPER_NINTENDO:
+    case RC_SYSTEM_SUPER_NINTENDO:
       return &rc_memory_regions_snes;
 
-    case RC_CONSOLE_SUPERVISION:
+    case RC_SYSTEM_SUPERVISION:
       return &rc_memory_regions_watara_supervision;
 
-    case RC_CONSOLE_THOMSONTO8:
+    case RC_SYSTEM_THOMSONTO8:
       return &rc_memory_regions_thomson_to8;
 
-    case RC_CONSOLE_TI83:
+    case RC_SYSTEM_TI83:
       return &rc_memory_regions_ti83;
 
-    case RC_CONSOLE_TIC80:
+    case RC_SYSTEM_TIC80:
       return &rc_memory_regions_tic80;
 
-    case RC_CONSOLE_UZEBOX:
+    case RC_SYSTEM_UZEBOX:
       return &rc_memory_regions_uzebox;
 
-    case RC_CONSOLE_VECTREX:
+    case RC_SYSTEM_VECTREX:
       return &rc_memory_regions_vectrex;
 
-    case RC_CONSOLE_VIRTUAL_BOY:
+    case RC_SYSTEM_VIRTUAL_BOY:
       return &rc_memory_regions_virtualboy;
 
-    case RC_CONSOLE_WASM4:
+    case RC_SYSTEM_WASM4:
       return &rc_memory_regions_wasm4;
 
-    case RC_CONSOLE_WII:
+    case RC_SYSTEM_WII:
       return &rc_memory_regions_wii;
 
-    case RC_CONSOLE_WONDERSWAN:
+    case RC_SYSTEM_WONDERSWAN:
       return &rc_memory_regions_wonderswan;
 
-    case RC_CONSOLE_XBOX:
+    case RC_SYSTEM_XBOX:
       return &rc_memory_regions_xbox;
 
-    case RC_CONSOLE_ZX_SPECTRUM:
+    case RC_SYSTEM_ZX_SPECTRUM:
       return &rc_memory_regions_zx_spectrum;
 
     default:

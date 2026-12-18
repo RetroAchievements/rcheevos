@@ -31,7 +31,7 @@ int main(void) {
   test_runtime();
   test_runtime_progress();
 
-  test_consoleinfo();
+  test_system_info();
   test_rc_validate();
 
   test_rapi_common();

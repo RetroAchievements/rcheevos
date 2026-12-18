@@ -52,12 +52,12 @@ static void test_system_disallowed_setting(const char* library_name, uint32_t sy
   ASSERT_FALSE(rc_libretro_is_setting_allowed(settings, setting, value));
 }
 
-static void test_allowed_system(const char* library_name, uint32_t console_id) {
-  ASSERT_TRUE(rc_libretro_is_system_allowed(library_name, console_id));
+static void test_allowed_system(const char* library_name, uint32_t system_id) {
+  ASSERT_TRUE(rc_libretro_is_system_allowed(library_name, system_id));
 }
 
-static void test_disallowed_system(const char* library_name, uint32_t console_id) {
-  ASSERT_FALSE(rc_libretro_is_system_allowed(library_name, console_id));
+static void test_disallowed_system(const char* library_name, uint32_t system_id) {
+  ASSERT_FALSE(rc_libretro_is_system_allowed(library_name, system_id));
 }
 
 static void test_memory_init_without_regions() {
@@ -84,7 +84,7 @@ static void test_memory_init_without_regions() {
   retro_memory_data[RETRO_MEMORY_SAVE_RAM] = buffer2;
   retro_memory_size[RETRO_MEMORY_SAVE_RAM] = BUFFER2_SIZE;
 
-  ASSERT_TRUE(rc_libretro_memory_init(&regions, NULL, libretro_get_core_memory_info, RC_CONSOLE_HUBS));
+  ASSERT_TRUE(rc_libretro_memory_init(&regions, NULL, libretro_get_core_memory_info, RC_SYSTEM_HUBS));
 
   ASSERT_NUM_EQUALS(regions.count, 2);
   ASSERT_NUM_EQUALS(regions.total_size, BUFFER1_SIZE + BUFFER2_SIZE);
@@ -120,7 +120,7 @@ static void test_memory_init_without_regions_system_ram_only() {
   retro_memory_data[RETRO_MEMORY_SAVE_RAM] = NULL;
   retro_memory_size[RETRO_MEMORY_SAVE_RAM] = 0;
 
-  ASSERT_TRUE(rc_libretro_memory_init(&regions, NULL, libretro_get_core_memory_info, RC_CONSOLE_HUBS));
+  ASSERT_TRUE(rc_libretro_memory_init(&regions, NULL, libretro_get_core_memory_info, RC_SYSTEM_HUBS));
 
   ASSERT_NUM_EQUALS(regions.count, 1);
   ASSERT_NUM_EQUALS(regions.total_size, sizeof(buffer1));
@@ -136,7 +136,7 @@ static void test_memory_init_without_regions_save_ram_only() {
   retro_memory_data[RETRO_MEMORY_SAVE_RAM] = buffer2;
   retro_memory_size[RETRO_MEMORY_SAVE_RAM] = sizeof(buffer2);
 
-  ASSERT_TRUE(rc_libretro_memory_init(&regions, NULL, libretro_get_core_memory_info, RC_CONSOLE_HUBS));
+  ASSERT_TRUE(rc_libretro_memory_init(&regions, NULL, libretro_get_core_memory_info, RC_SYSTEM_HUBS));
 
   ASSERT_NUM_EQUALS(regions.count, 1);
   ASSERT_NUM_EQUALS(regions.total_size, sizeof(buffer2));
@@ -151,7 +151,7 @@ static void test_memory_init_without_regions_no_ram() {
   retro_memory_data[RETRO_MEMORY_SAVE_RAM] = NULL;
   retro_memory_size[RETRO_MEMORY_SAVE_RAM] = 0;
 
-  ASSERT_FALSE(rc_libretro_memory_init(&regions, NULL, libretro_get_core_memory_info, RC_CONSOLE_HUBS));
+  ASSERT_FALSE(rc_libretro_memory_init(&regions, NULL, libretro_get_core_memory_info, RC_SYSTEM_HUBS));
 
   ASSERT_NUM_EQUALS(regions.count, 0);
   ASSERT_NUM_EQUALS(regions.total_size, 0);
@@ -166,7 +166,7 @@ static void test_memory_init_from_unmapped_memory() {
   retro_memory_data[RETRO_MEMORY_SAVE_RAM] = buffer2;
   retro_memory_size[RETRO_MEMORY_SAVE_RAM] = 0x10000;
 
-  ASSERT_TRUE(rc_libretro_memory_init(&regions, NULL, libretro_get_core_memory_info, RC_CONSOLE_MEGA_DRIVE));
+  ASSERT_TRUE(rc_libretro_memory_init(&regions, NULL, libretro_get_core_memory_info, RC_SYSTEM_MEGA_DRIVE));
 
   ASSERT_NUM_EQUALS(regions.count, 2);
   ASSERT_NUM_EQUALS(regions.total_size, 0x20000);
@@ -184,7 +184,7 @@ static void test_memory_init_from_unmapped_memory_null_filler() {
   retro_memory_data[RETRO_MEMORY_SAVE_RAM] = buffer2;
   retro_memory_size[RETRO_MEMORY_SAVE_RAM] = sizeof(buffer2);
 
-  ASSERT_TRUE(rc_libretro_memory_init(&regions, NULL, libretro_get_core_memory_info, RC_CONSOLE_MEGA_DRIVE));
+  ASSERT_TRUE(rc_libretro_memory_init(&regions, NULL, libretro_get_core_memory_info, RC_SYSTEM_MEGA_DRIVE));
 
   ASSERT_NUM_EQUALS(regions.count, 4); /* two valid regions and two null fillers */
   ASSERT_NUM_EQUALS(regions.total_size, 0x20000);
@@ -212,7 +212,7 @@ static void test_memory_init_from_unmapped_memory_no_save_ram() {
   retro_memory_data[RETRO_MEMORY_SAVE_RAM] = NULL;
   retro_memory_size[RETRO_MEMORY_SAVE_RAM] = 0;
 
-  ASSERT_TRUE(rc_libretro_memory_init(&regions, NULL, libretro_get_core_memory_info, RC_CONSOLE_MEGA_DRIVE));
+  ASSERT_TRUE(rc_libretro_memory_init(&regions, NULL, libretro_get_core_memory_info, RC_SYSTEM_MEGA_DRIVE));
 
   ASSERT_NUM_EQUALS(regions.count, 2);
   ASSERT_NUM_EQUALS(regions.total_size, 0x20000);
@@ -229,7 +229,7 @@ static void test_memory_init_from_unmapped_memory_merge_neighbors() {
   retro_memory_data[RETRO_MEMORY_SAVE_RAM] = NULL;
   retro_memory_size[RETRO_MEMORY_SAVE_RAM] = 0;
 
-  ASSERT_TRUE(rc_libretro_memory_init(&regions, NULL, libretro_get_core_memory_info, RC_CONSOLE_ATARI_LYNX));
+  ASSERT_TRUE(rc_libretro_memory_init(&regions, NULL, libretro_get_core_memory_info, RC_SYSTEM_ATARI_LYNX));
 
   ASSERT_NUM_EQUALS(regions.count, 1); /* all regions are adjacent, so should be merged */
   ASSERT_NUM_EQUALS(regions.total_size, 0x10000);
@@ -249,7 +249,7 @@ static void test_memory_init_from_unmapped_memory_no_ram() {
   retro_memory_size[RETRO_MEMORY_SAVE_RAM] = 0;
 
   /* init returns false */
-  ASSERT_FALSE(rc_libretro_memory_init(&regions, NULL, libretro_get_core_memory_info, RC_CONSOLE_MEGA_DRIVE));
+  ASSERT_FALSE(rc_libretro_memory_init(&regions, NULL, libretro_get_core_memory_info, RC_SYSTEM_MEGA_DRIVE));
 
   /* but one null-filled region is still generated */
   ASSERT_NUM_EQUALS(regions.count, 1);
@@ -268,7 +268,7 @@ static void test_memory_init_from_unmapped_memory_ds() {
   retro_memory_size[RETRO_MEMORY_SAVE_RAM] = 0;
 
   /* init returns true */
-  ASSERT_TRUE(rc_libretro_memory_init(&regions, NULL, libretro_get_core_memory_info, RC_CONSOLE_NINTENDO_DS));
+  ASSERT_TRUE(rc_libretro_memory_init(&regions, NULL, libretro_get_core_memory_info, RC_SYSTEM_NINTENDO_DS));
 
   /* primary region should be generated, but TCM won't be available */
   ASSERT_NUM_EQUALS(regions.count, 2);
@@ -289,7 +289,7 @@ static void test_memory_init_from_unmapped_memory_wii() {
   retro_memory_size[RETRO_MEMORY_SAVE_RAM] = 0;
 
   /* init returns false */
-  ASSERT_FALSE(rc_libretro_memory_init(&regions, NULL, libretro_get_core_memory_info, RC_CONSOLE_WII));
+  ASSERT_FALSE(rc_libretro_memory_init(&regions, NULL, libretro_get_core_memory_info, RC_SYSTEM_WII));
 
   /* but one null-filled region is still generated */
   ASSERT_NUM_EQUALS(regions.count, 1);
@@ -307,7 +307,7 @@ static void test_memory_init_from_memory_map() {
   };
   const struct retro_memory_map mmap = { mmap_desc, sizeof(mmap_desc) / sizeof(mmap_desc[0]) };
 
-  ASSERT_TRUE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_CONSOLE_MEGA_DRIVE));
+  ASSERT_TRUE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_SYSTEM_MEGA_DRIVE));
 
   ASSERT_NUM_EQUALS(regions.count, 2);
   ASSERT_NUM_EQUALS(regions.total_size, 0x20000);
@@ -325,7 +325,7 @@ static void test_memory_init_from_memory_map_null_filler() {
   };
   const struct retro_memory_map mmap = { mmap_desc, sizeof(mmap_desc) / sizeof(mmap_desc[0]) };
 
-  ASSERT_TRUE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_CONSOLE_MEGA_DRIVE));
+  ASSERT_TRUE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_SYSTEM_MEGA_DRIVE));
 
   ASSERT_NUM_EQUALS(regions.count, 2);
   ASSERT_NUM_EQUALS(regions.total_size, 0x20000);
@@ -342,7 +342,7 @@ static void test_memory_init_from_memory_map_no_save_ram() {
   };
   const struct retro_memory_map mmap = { mmap_desc, sizeof(mmap_desc) / sizeof(mmap_desc[0]) };
 
-  ASSERT_TRUE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_CONSOLE_MEGA_DRIVE));
+  ASSERT_TRUE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_SYSTEM_MEGA_DRIVE));
 
   ASSERT_NUM_EQUALS(regions.count, 2);
   ASSERT_NUM_EQUALS(regions.total_size, 0x20000);
@@ -360,7 +360,7 @@ static void test_memory_init_from_memory_map_merge_neighbors() {
   };
   const struct retro_memory_map mmap = { mmap_desc, sizeof(mmap_desc) / sizeof(mmap_desc[0]) };
 
-  ASSERT_TRUE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_CONSOLE_ATARI_LYNX));
+  ASSERT_TRUE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_SYSTEM_ATARI_LYNX));
 
   ASSERT_NUM_EQUALS(regions.count, 1); /* all regions are adjacent, so should be merged */
   ASSERT_NUM_EQUALS(regions.total_size, 0x10000);
@@ -381,7 +381,7 @@ static void test_memory_init_from_memory_map_no_ram() {
   const struct retro_memory_map mmap = { mmap_desc, sizeof(mmap_desc) / sizeof(mmap_desc[0]) };
 
   /* init returns false */
-  ASSERT_FALSE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_CONSOLE_MEGA_DRIVE));
+  ASSERT_FALSE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_SYSTEM_MEGA_DRIVE));
 
   /* but one null-filled region is still generated */
   ASSERT_NUM_EQUALS(regions.count, 1);
@@ -401,7 +401,7 @@ static void test_memory_init_from_memory_map_splice() {
   };
   const struct retro_memory_map mmap = { mmap_desc, sizeof(mmap_desc) / sizeof(mmap_desc[0]) };
 
-  ASSERT_TRUE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_CONSOLE_MEGA_DRIVE));
+  ASSERT_TRUE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_SYSTEM_MEGA_DRIVE));
 
   ASSERT_NUM_EQUALS(regions.count, 3);
   ASSERT_NUM_EQUALS(regions.total_size, 0x20000);
@@ -420,7 +420,7 @@ static void test_memory_init_from_memory_map_mirrored() {
   };
   const struct retro_memory_map mmap = { mmap_desc, sizeof(mmap_desc) / sizeof(mmap_desc[0]) };
 
-  ASSERT_TRUE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_CONSOLE_MEGA_DRIVE));
+  ASSERT_TRUE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_SYSTEM_MEGA_DRIVE));
 
   /* select of 0xFF0000 should mirror the 0x4000 bytes at 0xFF0000 into 0xFF4000, 0xFF8000, and 0xFFC000 */
   ASSERT_NUM_EQUALS(regions.count, 5);
@@ -442,7 +442,7 @@ static void test_memory_init_from_memory_map_out_of_order() {
   };
   const struct retro_memory_map mmap = { mmap_desc, sizeof(mmap_desc) / sizeof(mmap_desc[0]) };
 
-  ASSERT_TRUE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_CONSOLE_MEGA_DRIVE));
+  ASSERT_TRUE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_SYSTEM_MEGA_DRIVE));
 
   ASSERT_NUM_EQUALS(regions.count, 2);
   ASSERT_NUM_EQUALS(regions.total_size, 0x20000);
@@ -462,7 +462,7 @@ static void test_memory_init_from_memory_map_disconnect_gaps() {
   };
   const struct retro_memory_map mmap = { mmap_desc, sizeof(mmap_desc) / sizeof(mmap_desc[0]) };
 
-  ASSERT_TRUE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_CONSOLE_MAGNAVOX_ODYSSEY2));
+  ASSERT_TRUE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_SYSTEM_MAGNAVOX_ODYSSEY2));
 
   ASSERT_NUM_EQUALS(regions.count, 10);
   ASSERT_NUM_EQUALS(regions.total_size, 0x140);
@@ -490,7 +490,7 @@ static void test_memory_init_from_memory_map_internal() {
   const struct retro_memory_map mmap = { mmap_desc, sizeof(mmap_desc) / sizeof(mmap_desc[0]) };
 
   /* NES memory map has a single region from $6000-$7FFF. The two mapped regions above are inside that larger region. */
-  ASSERT_TRUE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_CONSOLE_NINTENDO));
+  ASSERT_TRUE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_SYSTEM_NINTENDO));
 
   ASSERT_NUM_EQUALS(regions.count, 4);
   ASSERT_NUM_EQUALS(regions.total_size, 0x10000);
@@ -511,7 +511,7 @@ static void test_memory_init_from_memory_map_internal_select() {
   const struct retro_memory_map mmap = { mmap_desc, sizeof(mmap_desc) / sizeof(mmap_desc[0]) };
 
   /* NES memory map has a single region from $6000-$7FFF. The two mapped regions above are inside that larger region. */
-  ASSERT_TRUE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_CONSOLE_NINTENDO));
+  ASSERT_TRUE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_SYSTEM_NINTENDO));
 
   ASSERT_NUM_EQUALS(regions.count, 4);
   ASSERT_NUM_EQUALS(regions.total_size, 0x10000);
@@ -538,7 +538,7 @@ static void test_memory_read()
     buffer2[i] = (uint8_t)(i + 8);
   }
 
-  ASSERT_TRUE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_CONSOLE_NINTENDO));
+  ASSERT_TRUE(rc_libretro_memory_init(&regions, &mmap, libretro_get_core_memory_info, RC_SYSTEM_NINTENDO));
 
   ASSERT_NUM_EQUALS(rc_libretro_memory_read(&regions, 0, buffer3, 4), 4);
   ASSERT_NUM_EQUALS(buffer3[0], 0);
@@ -895,9 +895,9 @@ void test_rc_libretro(void) {
   TEST_PARAMS3(test_disallowed_setting, "Genesis Plus GX Wide", "genesis_plus_gx_wide_region_detect", "PAL");
   TEST_PARAMS3(test_allowed_setting,    "Genesis Plus GX Wide", "genesis_plus_gx_wide_region_detect", "NTSC-J");
 
-  TEST_PARAMS4(test_system_allowed_setting, "melonDS", RC_CONSOLE_NINTENDO_DS, "melonds_console_mode", "DS");
-  TEST_PARAMS4(test_system_disallowed_setting, "melonDS", RC_CONSOLE_NINTENDO_DS, "melonds_console_mode", "DSi");
-  TEST_PARAMS4(test_system_allowed_setting, "melonDS", RC_CONSOLE_NINTENDO_DSI, "melonds_console_mode", "DSi");
+  TEST_PARAMS4(test_system_allowed_setting, "melonDS", RC_SYSTEM_NINTENDO_DS, "melonds_console_mode", "DS");
+  TEST_PARAMS4(test_system_disallowed_setting, "melonDS", RC_SYSTEM_NINTENDO_DS, "melonds_console_mode", "DSi");
+  TEST_PARAMS4(test_system_allowed_setting, "melonDS", RC_SYSTEM_NINTENDO_DSI, "melonds_console_mode", "DSi");
 
   TEST_PARAMS3(test_allowed_setting,    "Mesen", "mesen_region", "Auto");
   TEST_PARAMS3(test_allowed_setting,    "Mesen", "mesen_region", "NTSC");
@@ -970,17 +970,17 @@ void test_rc_libretro(void) {
   TEST_PARAMS3(test_disallowed_setting, "Virtual Jaguar", "virtualjaguar_pal", "enabled");
 
   /* rc_libretro_is_system_allowed */
-  TEST_PARAMS2(test_allowed_system,     "FCEUmm", RC_CONSOLE_NINTENDO);
+  TEST_PARAMS2(test_allowed_system,     "FCEUmm", RC_SYSTEM_NINTENDO);
 
-  TEST_PARAMS2(test_allowed_system,     "Mesen-S", RC_CONSOLE_SUPER_NINTENDO);
-  TEST_PARAMS2(test_disallowed_system,  "Mesen-S", RC_CONSOLE_GAMEBOY);
-  TEST_PARAMS2(test_disallowed_system,  "Mesen-S", RC_CONSOLE_GAMEBOY_COLOR);
+  TEST_PARAMS2(test_allowed_system,     "Mesen-S", RC_SYSTEM_SUPER_NINTENDO);
+  TEST_PARAMS2(test_disallowed_system,  "Mesen-S", RC_SYSTEM_GAMEBOY);
+  TEST_PARAMS2(test_disallowed_system,  "Mesen-S", RC_SYSTEM_GAMEBOY_COLOR);
 
   /* boundary cases, loaded library/setting name may contain a prefix */
   TEST_PARAMS3(test_allowed_setting,    "Beetle PSX", "x", "50%");
   TEST_PARAMS3(test_allowed_setting,    "Beetle PSX Unknown", "beetle_psx_cpu_freq_scale", "50%");
   TEST_PARAMS3(test_allowed_setting,    "cap32", "cap32_autorun", "x");
-  TEST_PARAMS2(test_allowed_system,     "Mesen-S Unknown", RC_CONSOLE_GAMEBOY);
+  TEST_PARAMS2(test_allowed_system,     "Mesen-S Unknown", RC_SYSTEM_GAMEBOY);
 
   /* rc_libretro_memory_init */
   TEST(test_memory_init_without_regions);

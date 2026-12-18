@@ -13,7 +13,7 @@ void test_richpresence();
 void test_runtime();
 void test_runtime_progress();
 
-void test_consoleinfo();
+void test_system_info();
 void test_rc_validate();
 
 #endif

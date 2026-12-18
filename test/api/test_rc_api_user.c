@@ -908,7 +908,7 @@ static void test_init_fetch_all_user_progress_request()
   memset(&fetch_all_user_progress_request, 0, sizeof(fetch_all_user_progress_request));
   fetch_all_user_progress_request.username = "Username";
   fetch_all_user_progress_request.api_token = "API_TOKEN";
-  fetch_all_user_progress_request.console_id = 1;
+  fetch_all_user_progress_request.system_id = 1;
 
   ASSERT_NUM_EQUALS(rc_api_init_fetch_all_user_progress_request(&request, &fetch_all_user_progress_request), RC_OK);
   ASSERT_STR_EQUALS(request.url, DOREQUEST_URL);

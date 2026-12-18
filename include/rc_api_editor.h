@@ -312,8 +312,8 @@ typedef struct rc_api_add_game_hash_request_t {
   const char* api_token;
   /* The unique identifier of the game (0 to create a new game entry) */
   uint32_t game_id;
-  /* The unique identifier of the console for the game */
-  uint32_t console_id;
+  /* The unique identifier of the system for the game */
+  uint32_t system_id;
   /* The title of the game */
   const char* title;
   /* The hash being added */

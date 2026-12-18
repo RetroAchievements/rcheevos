@@ -902,7 +902,7 @@ static void test_init_add_game_hash_request()
   memset(&add_game_hash_request, 0, sizeof(add_game_hash_request));
   add_game_hash_request.username = "Dev";
   add_game_hash_request.api_token = "API_TOKEN";
-  add_game_hash_request.console_id = RC_CONSOLE_NINTENDO;
+  add_game_hash_request.system_id = RC_SYSTEM_NINTENDO;
   add_game_hash_request.game_id = 1234;
   add_game_hash_request.title = "Game Name";
   add_game_hash_request.hash = "NEW_HASH";
@@ -924,7 +924,7 @@ static void test_init_add_game_hash_request_no_game_id()
   memset(&add_game_hash_request, 0, sizeof(add_game_hash_request));
   add_game_hash_request.username = "Dev";
   add_game_hash_request.api_token = "API_TOKEN";
-  add_game_hash_request.console_id = RC_CONSOLE_NINTENDO;
+  add_game_hash_request.system_id = RC_SYSTEM_NINTENDO;
   add_game_hash_request.title = "Game Name";
   add_game_hash_request.hash = "NEW_HASH";
   add_game_hash_request.hash_description = "Game Name [No Intro].nes";
@@ -937,7 +937,7 @@ static void test_init_add_game_hash_request_no_game_id()
   rc_api_destroy_request(&request);
 }
 
-static void test_init_add_game_hash_request_no_console_id()
+static void test_init_add_game_hash_request_no_system_id()
 {
   rc_api_add_game_hash_request_t add_game_hash_request;
   rc_api_request_t request;
@@ -963,7 +963,7 @@ static void test_init_add_game_hash_request_no_title()
   memset(&add_game_hash_request, 0, sizeof(add_game_hash_request));
   add_game_hash_request.username = "Dev";
   add_game_hash_request.api_token = "API_TOKEN";
-  add_game_hash_request.console_id = RC_CONSOLE_NINTENDO;
+  add_game_hash_request.system_id = RC_SYSTEM_NINTENDO;
   add_game_hash_request.game_id = 1234;
   add_game_hash_request.hash = "NEW_HASH";
   add_game_hash_request.hash_description = "Game Name [No Intro].nes";
@@ -986,7 +986,7 @@ static void test_init_add_game_hash_request_no_title_or_game_id()
   memset(&add_game_hash_request, 0, sizeof(add_game_hash_request));
   add_game_hash_request.username = "Dev";
   add_game_hash_request.api_token = "API_TOKEN";
-  add_game_hash_request.console_id = RC_CONSOLE_NINTENDO;
+  add_game_hash_request.system_id = RC_SYSTEM_NINTENDO;
   add_game_hash_request.hash = "NEW_HASH";
   add_game_hash_request.hash_description = "Game Name [No Intro].nes";
 
@@ -1106,7 +1106,7 @@ void test_rapi_editor(void) {
   /* add game hash */
   TEST(test_init_add_game_hash_request);
   TEST(test_init_add_game_hash_request_no_game_id);
-  TEST(test_init_add_game_hash_request_no_console_id);
+  TEST(test_init_add_game_hash_request_no_system_id);
   TEST(test_init_add_game_hash_request_no_title);
   TEST(test_init_add_game_hash_request_no_title_or_game_id);
 

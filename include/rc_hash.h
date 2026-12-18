@@ -177,7 +177,7 @@ RC_EXPORT int RC_CCONV rc_hash_iterate(char hash[33], rc_hash_iterator_t* iterat
 /* generates a hash for the data in the rc_hash_iterator.
  * returns non-zero if a hash was generated.
  */
-RC_EXPORT int RC_CCONV rc_hash_generate(char hash[33], uint32_t console_id, const rc_hash_iterator_t* iterator);
+RC_EXPORT int RC_CCONV rc_hash_generate(char hash[33], uint32_t system_id, const rc_hash_iterator_t* iterator);
 
 /* ===================================================== */
 
@@ -185,13 +185,13 @@ RC_EXPORT int RC_CCONV rc_hash_generate(char hash[33], uint32_t console_id, cons
  * returns non-zero on success, or zero on failure.
  */
 /* [deprecated] use rc_hash_generate instead */
-RC_EXPORT int RC_CCONV rc_hash_generate_from_buffer(char hash[33], uint32_t console_id, const uint8_t* buffer, size_t buffer_size);
+RC_EXPORT int RC_CCONV rc_hash_generate_from_buffer(char hash[33], uint32_t system_id, const uint8_t* buffer, size_t buffer_size);
 
 /* generates a hash from a file.
  * returns non-zero on success, or zero on failure.
  */
 /* [deprecated] use rc_hash_generate instead */
-RC_EXPORT int RC_CCONV rc_hash_generate_from_file(char hash[33], uint32_t console_id, const char* path);
+RC_EXPORT int RC_CCONV rc_hash_generate_from_file(char hash[33], uint32_t system_id, const char* path);
 
 /* ===================================================== */
 

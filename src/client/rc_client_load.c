@@ -335,7 +335,7 @@ static void rc_client_activate_game(rc_client_load_state_t* load_state, rc_api_s
     /* if the game is still being loaded, make sure all the required memory addresses are accessible
      * so we can mark achievements as unsupported before loading them into the runtime. */
     if (load_state->progress != RC_CLIENT_LOAD_GAME_STATE_ABORTED) {
-      /* ASSERT: client->game must be set before calling this function so the read_memory callback can query the console_id */
+      /* ASSERT: client->game must be set before calling this function so the read_memory callback can query the system_id */
       rc_client_validate_addresses(load_state->game, client);
 
       rc_mutex_lock(&client->state.mutex);
@@ -794,10 +794,10 @@ static void rc_client_fetch_game_sets_callback(const rc_api_server_response_t* s
       load_state->game->public_.hash = load_state->hash->hash;
     }
 
-    if (load_state->game->public_.console_id != RC_CONSOLE_UNKNOWN &&
-      fetch_game_sets_response.console_id != load_state->game->public_.console_id) {
-      RC_CLIENT_LOG_WARN_FORMATTED(load_state->client, "Data for game %u is for console %u, expecting console %u",
-        fetch_game_sets_response.id, fetch_game_sets_response.console_id, load_state->game->public_.console_id);
+    if (load_state->game->public_.system_id != RC_SYSTEM_UNKNOWN &&
+      fetch_game_sets_response.system_id != load_state->game->public_.system_id) {
+      RC_CLIENT_LOG_WARN_FORMATTED(load_state->client, "Data for game %u is for system %u, expecting system %u",
+        fetch_game_sets_response.id, fetch_game_sets_response.system_id, load_state->game->public_.system_id);
     }
 
     /* kick off the start session request while we process the game data */
@@ -851,7 +851,7 @@ static void rc_client_fetch_game_sets_callback(const rc_api_server_response_t* s
       load_state->game->subsets = first_subset;
       load_state->game->public_.badge_name = first_subset->public_.badge_name;
       load_state->game->public_.badge_url = first_subset->public_.badge_url;
-      load_state->game->public_.console_id = fetch_game_sets_response.console_id;
+      load_state->game->public_.system_id = fetch_game_sets_response.system_id;
       rc_mutex_unlock(&load_state->client->state.mutex);
 
       if (fetch_game_sets_response.rich_presence_script && fetch_game_sets_response.rich_presence_script[0]) {
@@ -964,7 +964,7 @@ static void rc_client_external_load_state_callback(int result, const char* error
     /* keep partial game object for media_hash management */
     if (client->state.external_client) {
       const rc_client_game_t* info = rc_client_get_game_info(client);
-      load_state->game->public_.console_id = info->console_id;
+      load_state->game->public_.system_id = info->system_id;
       client->game = load_state->game;
       load_state->game = NULL;
     }
@@ -1035,16 +1035,16 @@ static void rc_client_process_resolved_hash(rc_client_load_state_t* load_state)
       }
       *(ptr - 1) = '\0';
 
-      load_state->game->public_.console_id = RC_CONSOLE_UNKNOWN;
+      load_state->game->public_.system_id = RC_SYSTEM_UNKNOWN;
     }
     else {
       /* only a single hash was tried, capture it */
-      load_state->game->public_.console_id = load_state->hash_console_id;
+      load_state->game->public_.system_id = load_state->hash_system_id;
       load_state->game->public_.hash = load_state->hash->hash;
 
       if (client->callbacks.identify_unknown_hash) {
         load_state->hash->game_id = client->callbacks.identify_unknown_hash(
-          load_state->hash_console_id, load_state->hash->hash, client, load_state->callback_userdata);
+          load_state->hash_system_id, load_state->hash->hash, client, load_state->callback_userdata);
 
         if (load_state->hash->game_id != 0) {
           load_state->hash->is_unknown = 1;
@@ -1056,16 +1056,16 @@ static void rc_client_process_resolved_hash(rc_client_load_state_t* load_state)
 
     rc_hash_destroy_iterator(&load_state->hash_iterator); /* done with this now */
 #else
-    load_state->game->public_.console_id = RC_CONSOLE_UNKNOWN;
+    load_state->game->public_.system_id = RC_SYSTEM_UNKNOWN;
     load_state->game->public_.hash = load_state->hash->hash;
 #endif /* RC_CLIENT_SUPPORTS_HASH */
 
     if (load_state->hash->game_id == 0) {
 #ifdef RC_CLIENT_SUPPORTS_EXTERNAL
 #ifdef RC_CLIENT_SUPPORTS_RAINTEGRATION
-      if (client->state.raintegration && client->state.raintegration->set_console_id) {
-        if (load_state->game->public_.console_id != RC_CONSOLE_UNKNOWN)
-          client->state.raintegration->set_console_id(load_state->game->public_.console_id);
+      if (client->state.raintegration && client->state.raintegration->set_system_id) {
+        if (load_state->game->public_.system_id != RC_SYSTEM_UNKNOWN)
+          client->state.raintegration->set_system_id(load_state->game->public_.system_id);
       }
 #endif
       if (client->state.external_client) {
@@ -1121,7 +1121,7 @@ void rc_client_load_unknown_game(rc_client_t* client, const char* tried_hashes)
     return;
 
   rc_client_initialize_unknown_game(game);
-  game->public_.console_id = RC_CONSOLE_UNKNOWN;
+  game->public_.system_id = RC_SYSTEM_UNKNOWN;
 
   if (strlen(tried_hashes) == 32) { /* only one hash tried, add it to the list */
     rc_client_game_hash_t* game_hash = rc_client_find_game_hash(client, tried_hashes);
@@ -1405,7 +1405,7 @@ void rc_client_set_hash_callbacks(rc_client_t* client, const struct rc_hash_call
 }
 
 rc_client_async_handle_t* rc_client_begin_identify_and_load_game(rc_client_t* client,
-  uint32_t console_id, const char* file_path,
+  uint32_t system_id, const char* file_path,
   const uint8_t* data, size_t data_size,
   rc_client_callback_t callback, void* callback_userdata)
 {
@@ -1424,7 +1424,7 @@ rc_client_async_handle_t* rc_client_begin_identify_and_load_game(rc_client_t* cl
    * resulting game_id/hash to the external client */
   if (client->state.external_client && !client->state.external_client->add_game_hash) {
     if (client->state.external_client->begin_identify_and_load_game)
-      return client->state.external_client->begin_identify_and_load_game(client, console_id, file_path, data, data_size, callback, callback_userdata);
+      return client->state.external_client->begin_identify_and_load_game(client, system_id, file_path, data, data_size, callback, callback_userdata);
   }
 #endif
 
@@ -1467,8 +1467,8 @@ rc_client_async_handle_t* rc_client_begin_identify_and_load_game(rc_client_t* cl
     load_state->hash_iterator.callbacks.error_message = rc_client_log_hash_message_error;
 
   /* calculate the hash */
-  load_state->hash_console_id = (uint8_t)console_id;
-  if (console_id == RC_CONSOLE_UNKNOWN) {
+  load_state->hash_system_id = (uint8_t)system_id;
+  if (system_id == RC_SYSTEM_UNKNOWN) {
     if (!rc_hash_iterate(hash, &load_state->hash_iterator)) {
       rc_client_load_error(load_state, RC_INVALID_STATE, "hash generation failed");
       return NULL;
@@ -1478,12 +1478,12 @@ rc_client_async_handle_t* rc_client_begin_identify_and_load_game(rc_client_t* cl
   }
   else {
     /* capture the algorithm that will be used (redundant with call in rc_hash_generate) */
-    load_state->hash_algorithm_id = (uint8_t)rc_hash_get_algorithm(&load_state->hash_iterator, console_id);
+    load_state->hash_algorithm_id = (uint8_t)rc_hash_get_algorithm(&load_state->hash_iterator, system_id);
 
-    /* prevent initializing the iterator so it won't try other consoles in rc_client_process_resolved_hash */
+    /* prevent initializing the iterator so it won't try other algorithms in rc_client_process_resolved_hash */
     load_state->hash_iterator.index = 0;
 
-    if (!rc_hash_generate(hash, console_id, &load_state->hash_iterator)) {
+    if (!rc_hash_generate(hash, system_id, &load_state->hash_iterator)) {
       rc_client_load_error(load_state, RC_INVALID_STATE, "hash generation failed");
       return NULL;
     }
@@ -1699,7 +1699,7 @@ static rc_client_game_info_t* rc_client_check_pending_media(rc_client_t* client,
   rc_mutex_lock(&client->state.mutex);
   if (client->state.load) {
     game = client->state.load->game;
-    if (!game || game->public_.console_id == 0) {
+    if (!game || game->public_.system_id == 0) {
       /* still waiting for game data */
       pending_media = client->state.load->pending_media;
       if (pending_media)
@@ -1809,9 +1809,9 @@ rc_client_async_handle_t* rc_client_begin_identify_and_change_media(rc_client_t*
     int result;
 
     if (data != NULL)
-      result = rc_hash_generate_from_buffer(hash, game->public_.console_id, data, data_size);
+      result = rc_hash_generate_from_buffer(hash, game->public_.system_id, data, data_size);
     else
-      result = rc_hash_generate_from_file(hash, game->public_.console_id, file_path);
+      result = rc_hash_generate_from_file(hash, game->public_.system_id, file_path);
 
     if (!result) {
       /* when changing discs, if the disc is not supported by the system, allow it. this is
