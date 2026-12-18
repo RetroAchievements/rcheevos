@@ -82,9 +82,6 @@
     <ClCompile Include="..\runtime\test_rc_condset.c">
       <Filter>Source Files\runtime</Filter>
     </ClCompile>
-    <ClCompile Include="..\runtime\test_rc_system_info.c">
-      <Filter>Source Files\runtime</Filter>
-    </ClCompile>
     <ClCompile Include="..\runtime\test_rc_format.c">
       <Filter>Source Files\runtime</Filter>
     </ClCompile>
@@ -141,6 +138,12 @@
     </ClCompile>
     <ClCompile Include="test_rc_client_info.c">
       <Filter>Source Files\client</Filter>
+    </ClCompile>
+    <ClCompile Include="..\runtime\test_rc_system_memory.c">
+      <Filter>Source Files\runtime</Filter>
+    </ClCompile>
+    <ClCompile Include="..\runtime\test_rc_system_names.c">
+      <Filter>Source Files\runtime</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
