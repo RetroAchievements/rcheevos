@@ -40,8 +40,8 @@ module rcheevos {
         export *
     }
     
-    module rc_consoles {
-        header "rc_consoles.h"
+    module rc_systems {
+        header "rc_systems.h"
         export *
     }
     

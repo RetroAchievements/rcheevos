@@ -23,9 +23,9 @@ To convert the return code into something human-readable, pass it to:
 const char* rc_error_str(int ret);
 ```
 
-### Console identifiers
+### System identifiers
 
-Platforms supported by RetroAchievements are enumerated in `rc_consoles.h`. Note that some consoles in the enum are not yet fully supported (may require a memory map or some way to uniquely identify games).
+Platforms supported by RetroAchievements are enumerated in `rc_systems.h`. Note that some systems in the enum are not yet fully supported (may require a memory map or some way to uniquely identify games).
 
 ## Runtime support
 
@@ -33,35 +33,35 @@ A set of functions for managing an active game is provided by the library. If yo
 
 ## Server Communication
 
-**rapi** builds URLs to access many RetroAchievements web services. Its purpose it to just to free the developer from having to URL-encode parameters and build correct URLs that are valid for the server.
+**rc_api** builds URLs to access many RetroAchievements web services. Its purpose it to just to free the developer from having to URL-encode parameters and build correct URLs that are valid for the server.
 
-**rapi** does *not* make HTTP requests.
+**rc_api** does *not* make HTTP requests.
 
 NOTE: `rc_client` is the preferred way to have a client interact with the server.
 
-**rapi** headers are `rc_api_user.h`, `rc_api_runtime.h` and `rc_api_common.h`.
+**rc_api** headers are `rc_api_user.h`, `rc_api_runtime.h` and `rc_api_common.h`.
 
-The basic process of making an **rapi** call is to initialize a params object, call a function to convert it to a URL, send that to the server, then pass the response to a function to convert it into a response object, and handle the response values.
+The basic process of making an **rc_api** call is to initialize a params object, call a function to convert it to a URL, send that to the server, then pass the response to a function to convert it into a response object, and handle the response values.
 
 An example can be found on the [rc_api_init_login_request](https://github.com/RetroAchievements/rcheevos/wiki/rc_api_init_login_request#example) page.
 
 ### Functions
 
-Please see the [wiki](https://github.com/RetroAchievements/rcheevos/wiki) for details on the functions exposed for **rapi**.
+Please see the [wiki](https://github.com/RetroAchievements/rcheevos/wiki) for details on the functions exposed for **rc_api**.
 
 ## Game Identification
 
-**rhash** provides logic for generating a RetroAchievements hash for a given game. There are two ways to use the API - you can pass the filename and let rhash open and process the file, or you can pass the buffered copy of the file to rhash if you've already loaded it into memory.
+**rc_hash** provides logic for generating a RetroAchievements hash for a given game. There are two ways to use the API - you can pass the filename and let rhash open and process the file, or you can pass the buffered copy of the file to rhash if you've already loaded it into memory.
 
 These are in `rc_hash.h`.
 
 ```c
   void rc_hash_initialize_iterator(rc_hash_iterator_t* iterator, const char* path, const uint8_t* buffer, size_t buffer_size);
-  int rc_hash_generate(char hash[33], uint32_t console_id, const rc_hash_iterator_t* iterator);
+  int rc_hash_generate(char hash[33], uint32_t system_id, const rc_hash_iterator_t* iterator);
   int rc_hash_iterate(char hash[33], rc_hash_iterator_t* iterator);
   void rc_hash_destroy_iterator(rc_hash_iterator_t* iterator);
 ```
 
 ### Custom file handling
 
-**rhash** (and by extension **rc_client**) support custom handlers for opening/reading files. This allows the client to redirect file reads to support custom file formats (like ZIP or CHD).
+**rc_hash** (and by extension **rc_client**) support custom handlers for opening/reading files. This allows the client to redirect file reads to support custom file formats (like ZIP or CHD).

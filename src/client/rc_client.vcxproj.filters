@@ -222,7 +222,7 @@
     <ClInclude Include="..\..\include\rc_hash.h">
       <Filter>Source Files\hash\public</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\rc_consoles.h">
+    <ClInclude Include="..\..\include\rc_systems.h">
       <Filter>Source Files\runtime\public</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\rc_runtime.h">
