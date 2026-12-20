@@ -583,6 +583,19 @@ static void test_macro_value_remember_recall() {
   assert_richpresence_output(richpresence, &memory, "Result is 3");
 }
 
+static void test_macro_value_remember_recall_float() {
+  uint8_t ram[] = { 0x00 };
+  memory_t memory;
+  rc_richpresence_t* richpresence;
+  char buffer[1024];
+
+  memory.ram = ram;
+  memory.size = sizeof(ram);
+
+  assert_parse_richpresence(&richpresence, buffer, "Display:\n@Number(K:f1.5_M:{recall}*2)");
+  assert_richpresence_output(richpresence, &memory, "3");
+}
+
 static void test_macro_value_invalid() {
   ASSERT_NUM_EQUALS(rc_richpresence_size_lines("Format:Points\nFormatType=VALUE\n\nDisplay:\n@Points(0x0x0001) Points", NULL), RC_INVALID_MEMORY_OPERAND);
 }
@@ -1495,6 +1508,7 @@ void test_richpresence(void) {
   TEST(test_macro_value_divide_by_zero);
   TEST(test_macro_value_divide_by_self);
   TEST(test_macro_value_remember_recall);
+  TEST(test_macro_value_remember_recall_float);
   TEST(test_macro_value_invalid);
   TEST(test_macro_value_invalid_extralong_legacy);
   TEST(test_macro_value_measured_if);

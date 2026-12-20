@@ -301,7 +301,8 @@ void rc_preparse_reserve_memrefs(rc_preparse_state_t* preparse, rc_memrefs_t* me
 
 static void rc_preparse_sync_operand(rc_operand_t* operand, rc_parse_state_t* parse, const rc_memrefs_t* memrefs)
 {
-  if (rc_operand_is_memref(operand) || rc_operand_is_recall(operand)) {
+  if (rc_operand_is_memref(operand) ||
+      (rc_operand_is_recall(operand) && rc_operand_type_is_memref(operand->memref_access_type))) {
     const rc_memref_t* src_memref = operand->value.memref;
     if (!src_memref) {
       parse->offset = RC_INVALID_MEMORY_OPERAND;
