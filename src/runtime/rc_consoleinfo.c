@@ -736,7 +736,26 @@ static const rc_memory_region_t _rc_memory_regions_nes[] = {
     { 0x004020U, 0x005FFFU, 0x004020U, RC_MEMORY_TYPE_READONLY, "Cartridge data"}, /* varies by mapper */
     { 0x006000U, 0x007FFFU, 0x006000U, RC_MEMORY_TYPE_SAVE_RAM, "Cartridge RAM"},
     { 0x008000U, 0x00FFFFU, 0x008000U, RC_MEMORY_TYPE_READONLY, "Cartridge ROM"},
-    { 0x010000U, 0x017FFFU, 0x010000U, RC_MEMORY_TYPE_SAVE_RAM, "Cartridge PRG RAM" }, /* PRG RAM banks, oontiguous in chip index order. Ignore banks not configured as RAM */
+
+    /* Some NES Mappers, notably MMC1 (SOROM and SXROM configurations) and MMC5, support more than 8KB PRG RAM. These are
+     * paged as 8KB banks mapped to $6000-7FFF. The mapper uses selection bits (typically in the low $5000 address space)
+     * to select which chip and which bank are mapped. It is desireable to be able to access all PRG RAM in a stable
+     * address space. We do this by mapping it starting at $010000, an address not supported by the native system.
+     *
+     * Many cores pin bank 0 of chip 0 to the $6000-7FFF address space, leaving the rest inaccessible. Some emulators
+     * will emulate the functionality quickly, swapping in PRG ram to that same address space, causing unstable access.
+     * By mapping the PRG RAM entirely at $010000, We do not attempt to require a behavior in that address space.
+     * 
+     * Each chip should be mapped in the order accessed by the mapper: i.e. a mapper that uses a bit to select chip 0 or
+     * chip 1 should place chip 0's RAM first. No mirroring or ghost blocks should be mapped. ex: MMC5 with 2x 8KB chips
+     * would have banks 1-3 of chip 0 be the same physical RAM as bank 0 and should be ignored in this mapping.
+     * 
+     * This change will cause mappers with 8KB cartridge RAM to have that RAM mirrored in the $010000-011FFF address.
+     *
+     * The 32KB region size was chosen as no commercial or unlicensed releases shipped with more than 32KB PRG RAM and no
+     * homebrew games were found attempting to configure more than this.
+     */
+    { 0x010000U, 0x017FFFU, 0x010000U, RC_MEMORY_TYPE_SAVE_RAM, "Cartridge PRG RAM" },
 };
 static const rc_memory_regions_t rc_memory_regions_nes = { _rc_memory_regions_nes, 12 };
 
