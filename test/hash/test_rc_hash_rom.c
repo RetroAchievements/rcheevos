@@ -10,8 +10,8 @@
 #include <stdlib.h>
 
 /* in test_hash.c */
-void test_hash_full_file(uint32_t console_id, const char* filename, size_t size, const char* expected_md5);
-void test_hash_m3u(uint32_t console_id, const char* filename, size_t size, const char* expected_md5);
+void test_hash_full_file(uint32_t system_id, const char* filename, size_t size, const char* expected_md5);
+void test_hash_m3u(uint32_t system_id, const char* filename, size_t size, const char* expected_md5);
 
 /* ========================================================================= */
 
@@ -20,7 +20,7 @@ static void test_hash_arcade(const char* path, const char* expected_md5)
   char hash_file[33], hash_iterator[33];
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_ARCADE, path);
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_ARCADE, path);
 
   /* test file identification from iterator */
   int result_iterator;
@@ -43,7 +43,7 @@ static void test_hash_arcade_from_directory(const char* path, const char* expect
   char hash_file[33], hash_iterator[33];
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_ARCADE, path);
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_ARCADE, path);
 
   /* test file identification from iterator */
   int result_iterator;
@@ -103,12 +103,12 @@ static void test_hash_neo()
   int result_file, result_iterator, result_payload;
   struct rc_hash_iterator iterator;
 
-  result_payload = rc_hash_generate_from_buffer(hash_payload, RC_CONSOLE_MEGA_DRIVE, payload, payload_size);
+  result_payload = rc_hash_generate_from_buffer(hash_payload, RC_SYSTEM_MEGA_DRIVE, payload, payload_size);
   free(payload);
 
   mock_file(0, "game.neo", image, image_size);
 
-  result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_ARCADE, "game.neo");
+  result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_ARCADE, "game.neo");
 
   rc_hash_initialize_iterator(&iterator, "game.neo", NULL, 0);
   result_iterator = rc_hash_iterate(hash_iterator, &iterator);
@@ -137,8 +137,8 @@ static void test_hash_neo_header_variants()
   mock_file(0, "game1.neo", image1, image_size);
   mock_file(1, "game2.neo", image2, image_size);
 
-  result1 = rc_hash_generate_from_file(hash1, RC_CONSOLE_ARCADE, "game1.neo");
-  result2 = rc_hash_generate_from_file(hash2, RC_CONSOLE_ARCADE, "game2.neo");
+  result1 = rc_hash_generate_from_file(hash1, RC_SYSTEM_ARCADE, "game1.neo");
+  result2 = rc_hash_generate_from_file(hash2, RC_SYSTEM_ARCADE, "game2.neo");
 
   free(image2);
   free(image1);
@@ -160,7 +160,7 @@ static void test_hash_neo_bad_magic()
   image[3] = 2; /* unsupported version */
   mock_file(0, "game.neo", image, image_size);
 
-  result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_ARCADE, "game.neo");
+  result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_ARCADE, "game.neo");
   free(image);
 
   ASSERT_NUM_EQUALS(result_file, 0);
@@ -181,7 +181,7 @@ static void test_hash_arduboy()
   mock_file(0, "game.hex", (const uint8_t*)hex_input, strlen(hex_input));
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_ARDUBOY, "game.hex");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_ARDUBOY, "game.hex");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -212,7 +212,7 @@ static void test_hash_arduboy_crlf()
   mock_file(0, "game.hex", (const uint8_t*)hex_input, strlen(hex_input));
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_ARDUBOY, "game.hex");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_ARDUBOY, "game.hex");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -243,7 +243,7 @@ static void test_hash_arduboy_no_final_lf()
   mock_file(0, "game.hex", (const uint8_t*)hex_input, strlen(hex_input));
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_ARDUBOY, "game.hex");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_ARDUBOY, "game.hex");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -303,7 +303,7 @@ static void test_hash_atari_7800()
   size_t image_size;
   uint8_t* image = generate_atari_7800_file(16, 0, &image_size);
   char hash[33];
-  int result = rc_hash_generate_from_buffer(hash, RC_CONSOLE_ATARI_7800, image, image_size);
+  int result = rc_hash_generate_from_buffer(hash, RC_SYSTEM_ATARI_7800, image, image_size);
   free(image);
 
   ASSERT_NUM_EQUALS(result, 1);
@@ -316,7 +316,7 @@ static void test_hash_atari_7800_with_header()
   size_t image_size;
   uint8_t* image = generate_atari_7800_file(16, 1, &image_size);
   char hash[33];
-  int result = rc_hash_generate_from_buffer(hash, RC_CONSOLE_ATARI_7800, image, image_size);
+  int result = rc_hash_generate_from_buffer(hash, RC_SYSTEM_ATARI_7800, image, image_size);
   free(image);
 
   /* NOTE: expectation is that this hash matches the hash in test_hash_atari_7800 */
@@ -388,7 +388,7 @@ static void test_hash_nes_32k()
   size_t image_size;
   uint8_t* image = generate_nes_file(32, 0, &image_size);
   char hash[33];
-  int result = rc_hash_generate_from_buffer(hash, RC_CONSOLE_NINTENDO, image, image_size);
+  int result = rc_hash_generate_from_buffer(hash, RC_SYSTEM_NINTENDO, image, image_size);
   free(image);
 
   ASSERT_NUM_EQUALS(result, 1);
@@ -401,7 +401,7 @@ static void test_hash_nes_32k_with_header()
   size_t image_size;
   uint8_t* image = generate_nes_file(32, 1, &image_size);
   char hash[33];
-  int result = rc_hash_generate_from_buffer(hash, RC_CONSOLE_NINTENDO, image, image_size);
+  int result = rc_hash_generate_from_buffer(hash, RC_SYSTEM_NINTENDO, image, image_size);
   free(image);
 
   /* NOTE: expectation is that this hash matches the hash in test_hash_nes_32k */
@@ -415,7 +415,7 @@ static void test_hash_nes_256k()
   size_t image_size;
   uint8_t* image = generate_nes_file(256, 0, &image_size);
   char hash[33];
-  int result = rc_hash_generate_from_buffer(hash, RC_CONSOLE_NINTENDO, image, image_size);
+  int result = rc_hash_generate_from_buffer(hash, RC_SYSTEM_NINTENDO, image, image_size);
   free(image);
 
   ASSERT_NUM_EQUALS(result, 1);
@@ -428,7 +428,7 @@ static void test_hash_fds_two_sides()
   size_t image_size;
   uint8_t* image = generate_fds_file(2, 0, &image_size);
   char hash[33];
-  int result = rc_hash_generate_from_buffer(hash, RC_CONSOLE_NINTENDO, image, image_size);
+  int result = rc_hash_generate_from_buffer(hash, RC_SYSTEM_NINTENDO, image, image_size);
   free(image);
 
   ASSERT_NUM_EQUALS(result, 1);
@@ -441,7 +441,7 @@ static void test_hash_fds_two_sides_with_header()
   size_t image_size;
   uint8_t* image = generate_fds_file(2, 1, &image_size);
   char hash[33];
-  int result = rc_hash_generate_from_buffer(hash, RC_CONSOLE_NINTENDO, image, image_size);
+  int result = rc_hash_generate_from_buffer(hash, RC_SYSTEM_NINTENDO, image, image_size);
   free(image);
 
   /* NOTE: expectation is that this hash matches the hash in test_hash_fds_two_sides */
@@ -458,7 +458,7 @@ static void test_hash_nes_file_32k()
   int result;
 
   mock_file(0, "test.nes", image, image_size);
-  result = rc_hash_generate_from_file(hash, RC_CONSOLE_NINTENDO, "test.nes");
+  result = rc_hash_generate_from_file(hash, RC_SYSTEM_NINTENDO, "test.nes");
   free(image);
 
   ASSERT_NUM_EQUALS(result, 1);
@@ -546,7 +546,7 @@ static void test_hash_n64(uint8_t* buffer, size_t buffer_size, const char* expec
   int result;
 
   rc_hash_reset_filereader(); /* explicitly unset the filereader */
-  result = rc_hash_generate_from_buffer(hash, RC_CONSOLE_NINTENDO_64, buffer, buffer_size);
+  result = rc_hash_generate_from_buffer(hash, RC_SYSTEM_NINTENDO_64, buffer, buffer_size);
   init_mock_filereader(); /* restore the mock filereader */
 
   ASSERT_NUM_EQUALS(result, 1);
@@ -559,7 +559,7 @@ static void test_hash_n64_file(const char* filename, uint8_t* buffer, size_t buf
   mock_file(0, filename, buffer, buffer_size);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_NINTENDO_64, filename);
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_NINTENDO_64, filename);
 
   /* test file identification from iterator */
   int result_iterator;
@@ -631,7 +631,7 @@ static void test_hash_nds()
   mock_file(0, "game.nds", image, image_size);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_NINTENDO_DS, "game.nds");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_NINTENDO_DS, "game.nds");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -679,7 +679,7 @@ static void test_hash_nds_supercard()
   mock_file(0, "game.nds", image2, image2_size);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_NINTENDO_DS, "game.nds");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_NINTENDO_DS, "game.nds");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -709,7 +709,7 @@ static void test_hash_nds_buffered()
   const char* expected_hash = "56b30c276cba4affa886bd38e8e34d7e";
 
   /* test file hash */
-  int result_buffer = rc_hash_generate_from_buffer(hash_buffer, RC_CONSOLE_NINTENDO_DS, image, image_size);
+  int result_buffer = rc_hash_generate_from_buffer(hash_buffer, RC_SYSTEM_NINTENDO_DS, image, image_size);
 
   /* test file identification from iterator */
   int result_iterator;
@@ -742,7 +742,7 @@ static void test_hash_dsi()
   mock_file(0, "game.nds", image, image_size);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_NINTENDO_DSI, "game.nds");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_NINTENDO_DSI, "game.nds");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -771,7 +771,7 @@ static void test_hash_dsi_buffered()
   const char* expected_hash = "56b30c276cba4affa886bd38e8e34d7e";
 
   /* test file hash */
-  int result_buffer = rc_hash_generate_from_buffer(hash_buffer, RC_CONSOLE_NINTENDO_DSI, image, image_size);
+  int result_buffer = rc_hash_generate_from_buffer(hash_buffer, RC_SYSTEM_NINTENDO_DSI, image, image_size);
 
   /* test file identification from iterator */
   int result_iterator;
@@ -805,7 +805,7 @@ static void test_hash_scv_cart()
 
   mock_file(0, "game.cart", image, image_size);
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_SUPER_CASSETTEVISION, "game.cart");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_SUPER_CASSETTEVISION, "game.cart");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -895,65 +895,65 @@ void test_hash_rom(void) {
   TEST(test_hash_arduboy_no_final_lf);
 
   /* Arcadia 2001 */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_ARCADIA_2001, "test.bin", 4096, "572686c3a073162e4ec6eff86e6f6e3a");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_ARCADIA_2001, "test.bin", 4096, "572686c3a073162e4ec6eff86e6f6e3a");
 
   /* Atari 2600 */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_ATARI_2600, "test.bin", 2048, "02c3f2fa186388ba8eede9147fb431c4");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_ATARI_2600, "test.bin", 2048, "02c3f2fa186388ba8eede9147fb431c4");
 
   /* Atari 5200 */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_ATARI_5200, "test.a52", 16384, "455f07d8500f3fabc54906737866167f");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_ATARI_5200, "test.a52", 16384, "455f07d8500f3fabc54906737866167f");
 
   /* Atari 7800 */
   TEST(test_hash_atari_7800);
   TEST(test_hash_atari_7800_with_header);
 
   /* Atari Jaguar */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_ATARI_JAGUAR, "test.jag", 0x400000, "a247ec8a8c42e18fcb80702dfadac14b");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_ATARI_JAGUAR, "test.jag", 0x400000, "a247ec8a8c42e18fcb80702dfadac14b");
 
   /* Colecovision */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_COLECOVISION, "test.col", 16384, "455f07d8500f3fabc54906737866167f");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_COLECOVISION, "test.col", 16384, "455f07d8500f3fabc54906737866167f");
 
   /* Elektor TV Games Computer */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_ELEKTOR_TV_GAMES_COMPUTER, "test.pgm", 4096, "572686c3a073162e4ec6eff86e6f6e3a");
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_ELEKTOR_TV_GAMES_COMPUTER, "test.tvc", 1861, "37097124a29aff663432d049654a17dc");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_ELEKTOR_TV_GAMES_COMPUTER, "test.pgm", 4096, "572686c3a073162e4ec6eff86e6f6e3a");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_ELEKTOR_TV_GAMES_COMPUTER, "test.tvc", 1861, "37097124a29aff663432d049654a17dc");
 
   /* Fairchild Channel F */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_FAIRCHILD_CHANNEL_F, "test.bin", 2048, "02c3f2fa186388ba8eede9147fb431c4");
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_FAIRCHILD_CHANNEL_F, "test.chf", 2048, "02c3f2fa186388ba8eede9147fb431c4");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_FAIRCHILD_CHANNEL_F, "test.bin", 2048, "02c3f2fa186388ba8eede9147fb431c4");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_FAIRCHILD_CHANNEL_F, "test.chf", 2048, "02c3f2fa186388ba8eede9147fb431c4");
 
   /* Gameboy */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_GAMEBOY, "test.gb", 131072, "a0f425b23200568132ba76b2405e3933");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_GAMEBOY, "test.gb", 131072, "a0f425b23200568132ba76b2405e3933");
 
   /* Gameboy Color */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_GAMEBOY_COLOR, "test.gbc", 2097152, "cf86acf519625a25a17b1246975e90ae");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_GAMEBOY_COLOR, "test.gbc", 2097152, "cf86acf519625a25a17b1246975e90ae");
 
   /* Gameboy Advance */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_GAMEBOY_COLOR, "test.gba", 4194304, "a247ec8a8c42e18fcb80702dfadac14b");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_GAMEBOY_COLOR, "test.gba", 4194304, "a247ec8a8c42e18fcb80702dfadac14b");
 
   /* Game Gear */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_GAME_GEAR, "test.gg", 524288, "68f0f13b598e0b66461bc578375c3888");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_GAME_GEAR, "test.gg", 524288, "68f0f13b598e0b66461bc578375c3888");
 
   /* Intellivision */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_INTELLIVISION, "test.bin", 8192, "ce1127f881b40ce6a67ecefba50e2835");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_INTELLIVISION, "test.bin", 8192, "ce1127f881b40ce6a67ecefba50e2835");
 
   /* Interton VC 4000 */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_INTERTON_VC_4000, "test.bin", 2048, "02c3f2fa186388ba8eede9147fb431c4");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_INTERTON_VC_4000, "test.bin", 2048, "02c3f2fa186388ba8eede9147fb431c4");
 
   /* Magnavox Odyssey 2 */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_MAGNAVOX_ODYSSEY2, "test.bin", 4096, "572686c3a073162e4ec6eff86e6f6e3a");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_MAGNAVOX_ODYSSEY2, "test.bin", 4096, "572686c3a073162e4ec6eff86e6f6e3a");
 
   /* Master System */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_MASTER_SYSTEM, "test.sms", 131072, "a0f425b23200568132ba76b2405e3933");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_MASTER_SYSTEM, "test.sms", 131072, "a0f425b23200568132ba76b2405e3933");
 
   /* Mega Drive */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_MEGA_DRIVE, "test.md", 1048576, "da9461b3b0f74becc3ccf6c2a094c516");
-  TEST_PARAMS4(test_hash_m3u, RC_CONSOLE_MEGA_DRIVE, "test.md", 1048576, "da9461b3b0f74becc3ccf6c2a094c516");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_MEGA_DRIVE, "test.md", 1048576, "da9461b3b0f74becc3ccf6c2a094c516");
+  TEST_PARAMS4(test_hash_m3u, RC_SYSTEM_MEGA_DRIVE, "test.md", 1048576, "da9461b3b0f74becc3ccf6c2a094c516");
 
   /* Mega Duck */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_MEGADUCK, "test.bin", 65536, "8e6576cd5c21e44e0bbfc4480577b040");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_MEGADUCK, "test.bin", 65536, "8e6576cd5c21e44e0bbfc4480577b040");
 
   /* Neo Geo Pocket */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_NEOGEO_POCKET, "test.ngc", 2097152, "cf86acf519625a25a17b1246975e90ae");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_NEOGEO_POCKET, "test.ngc", 2097152, "cf86acf519625a25a17b1246975e90ae");
 
   /* NES */
   TEST(test_hash_nes_32k);
@@ -987,57 +987,57 @@ void test_hash_rom(void) {
   TEST(test_hash_dsi_buffered);
 
   /* Oric (no fixed file size) */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_ORIC, "test.tap", 18119, "953a2baa3232c63286aeae36b2172cef");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_ORIC, "test.tap", 18119, "953a2baa3232c63286aeae36b2172cef");
 
   /* PC Engine */
   /* NOTE: because the data after the header doesn't match, the headered and non-headered hashes won't match
    * but the test results ensure that we're only hashing the portion after the header when detected */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_PC_ENGINE, "test.pce", 524288, "68f0f13b598e0b66461bc578375c3888");
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_PC_ENGINE, "test.pce", 524288 + 512, "258c93ebaca1c3f488ab48218e5e8d38");
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_PC_ENGINE, "test.pce", 491520 + 512, "ebb565a7f964ccdfaecdce0d6ed540af");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_PC_ENGINE, "test.pce", 524288, "68f0f13b598e0b66461bc578375c3888");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_PC_ENGINE, "test.pce", 524288 + 512, "258c93ebaca1c3f488ab48218e5e8d38");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_PC_ENGINE, "test.pce", 491520 + 512, "ebb565a7f964ccdfaecdce0d6ed540af");
 
   /* Pokemon Mini */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_POKEMON_MINI, "test.min", 524288, "68f0f13b598e0b66461bc578375c3888");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_POKEMON_MINI, "test.min", 524288, "68f0f13b598e0b66461bc578375c3888");
 
   /* Sega 32X */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_SEGA_32X, "test.bin", 3145728, "07d733f252896ec41b4fd521fe610e2c");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_SEGA_32X, "test.bin", 3145728, "07d733f252896ec41b4fd521fe610e2c");
 
   /* SG-1000 */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_SG1000, "test.sg", 32768, "6a2305a2b6675a97ff792709be1ca857");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_SG1000, "test.sg", 32768, "6a2305a2b6675a97ff792709be1ca857");
 
   /* SNES */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_SUPER_NINTENDO, "test.smc", 524288, "68f0f13b598e0b66461bc578375c3888");
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_SUPER_NINTENDO, "test.smc", 524288 + 512, "258c93ebaca1c3f488ab48218e5e8d38");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_SUPER_NINTENDO, "test.smc", 524288, "68f0f13b598e0b66461bc578375c3888");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_SUPER_NINTENDO, "test.smc", 524288 + 512, "258c93ebaca1c3f488ab48218e5e8d38");
 
   /* Super Cassette Vision */
   TEST(test_hash_scv_cart);
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_SUPER_CASSETTEVISION, "test.bin", 32768, "6a2305a2b6675a97ff792709be1ca857");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_SUPER_CASSETTEVISION, "test.bin", 32768, "6a2305a2b6675a97ff792709be1ca857");
 
   /* TI-83 */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_TI83, "test.83g", 1695, "bfb6048395a425c69743900785987c42");
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_TI83, "test.83p", 2500, "6e81d530ee9a79d4f4f505729ad74bb5");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_TI83, "test.83g", 1695, "bfb6048395a425c69743900785987c42");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_TI83, "test.83p", 2500, "6e81d530ee9a79d4f4f505729ad74bb5");
 
   /* TIC-80 */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_TIC80, "test.tic", 67682, "79b96f4ffcedb3ce8210a83b22cd2c69");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_TIC80, "test.tic", 67682, "79b96f4ffcedb3ce8210a83b22cd2c69");
 
   /* Uzebox */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_UZEBOX, "test.uze", 53654, "a9aab505e92edc034d3c732869159789");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_UZEBOX, "test.uze", 53654, "a9aab505e92edc034d3c732869159789");
 
   /* Vectrex */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_SG1000, "test.vec", 4096, "572686c3a073162e4ec6eff86e6f6e3a");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_SG1000, "test.vec", 4096, "572686c3a073162e4ec6eff86e6f6e3a");
 
   /* VirtualBoy */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_SG1000, "test.vb", 524288, "68f0f13b598e0b66461bc578375c3888");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_SG1000, "test.vb", 524288, "68f0f13b598e0b66461bc578375c3888");
 
   /* Watara Supervision */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_SUPERVISION, "test.sv", 32768, "6a2305a2b6675a97ff792709be1ca857");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_SUPERVISION, "test.sv", 32768, "6a2305a2b6675a97ff792709be1ca857");
 
   /* WASM-4 */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_WASM4, "test.wasm", 33454, "bce38bb5f05622fc7e0e56757059d180");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_WASM4, "test.wasm", 33454, "bce38bb5f05622fc7e0e56757059d180");
 
   /* WonderSwan */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_WONDERSWAN, "test.ws", 524288, "68f0f13b598e0b66461bc578375c3888");
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_WONDERSWAN, "test.wsc", 4194304, "a247ec8a8c42e18fcb80702dfadac14b");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_WONDERSWAN, "test.ws", 524288, "68f0f13b598e0b66461bc578375c3888");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_WONDERSWAN, "test.wsc", 4194304, "a247ec8a8c42e18fcb80702dfadac14b");
 
   TEST_SUITE_END();
 }

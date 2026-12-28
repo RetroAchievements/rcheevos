@@ -29,7 +29,7 @@ typedef rc_client_async_handle_t* (RC_CCONV *rc_client_external_begin_login_func
 typedef const rc_client_user_t* (RC_CCONV *rc_client_external_get_user_info_func_t)(void);
 
 typedef rc_client_async_handle_t* (RC_CCONV *rc_client_external_begin_identify_and_load_game_func_t)(
-  rc_client_t* client, uint32_t console_id, const char* file_path,
+  rc_client_t* client, uint32_t system_id, const char* file_path,
   const uint8_t* data, size_t data_size, rc_client_callback_t callback, void* callback_userdata);
 typedef rc_client_async_handle_t* (RC_CCONV *rc_client_external_begin_load_game_func_t)(rc_client_t* client,
   const char* hash, rc_client_callback_t callback, void* callback_userdata);

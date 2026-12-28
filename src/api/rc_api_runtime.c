@@ -327,7 +327,7 @@ int rc_api_process_fetch_game_data_server_response(rc_api_fetch_game_data_respon
     return RC_MISSING_VALUE;
   if (!rc_json_get_required_string(&response->title, &response->response, &patchdata_fields[1], "Title"))
     return RC_MISSING_VALUE;
-  if (!rc_json_get_required_unum(&response->console_id, &response->response, &patchdata_fields[2], "ConsoleID"))
+  if (!rc_json_get_required_unum(&response->system_id, &response->response, &patchdata_fields[2], "ConsoleID"))
     return RC_MISSING_VALUE;
 
   /* ImageIcon will be '/Images/0123456.png' - only return the '0123456' */
@@ -551,7 +551,7 @@ int rc_api_process_fetch_game_sets_server_response(rc_api_fetch_game_sets_respon
     return RC_MISSING_VALUE;
   if (!rc_json_get_required_string(&response->title, &response->response, &fields[1], "Title"))
     return RC_MISSING_VALUE;
-  if (!rc_json_get_required_unum(&response->console_id, &response->response, &fields[2], "ConsoleId"))
+  if (!rc_json_get_required_unum(&response->system_id, &response->response, &fields[2], "ConsoleId"))
     return RC_MISSING_VALUE;
 
   rc_json_get_required_string(&response->image_url, &response->response, &fields[3], "ImageIconUrl");

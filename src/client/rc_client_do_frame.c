@@ -873,7 +873,7 @@ static void rc_client_invalidate_memref_leaderboards(rc_client_game_info_t* game
 
 void rc_client_validate_addresses(rc_client_game_info_t* game, rc_client_t* client)
 {
-  const rc_memory_regions_t* regions = rc_console_memory_regions(game->public_.console_id);
+  const rc_memory_regions_t* regions = rc_system_memory_regions(game->public_.system_id);
   const uint32_t max_address = (regions && regions->num_regions > 0) ?
     regions->region[regions->num_regions - 1].end_address : 0xFFFFFFFF;
   uint8_t buffer[8];

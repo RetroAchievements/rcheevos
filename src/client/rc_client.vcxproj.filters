@@ -112,9 +112,6 @@
     <ClCompile Include="..\runtime\rc_condset.c">
       <Filter>Source Files\runtime</Filter>
     </ClCompile>
-    <ClCompile Include="..\runtime\rc_consoleinfo.c">
-      <Filter>Source Files\runtime</Filter>
-    </ClCompile>
     <ClCompile Include="..\runtime\rc_format.c">
       <Filter>Source Files\runtime</Filter>
     </ClCompile>
@@ -159,6 +156,12 @@
     </ClCompile>
     <ClCompile Include="rc_client_info.c">
       <Filter>Source Files\client</Filter>
+    </ClCompile>
+    <ClCompile Include="..\runtime\rc_system_names.c">
+      <Filter>Source Files\runtime</Filter>
+    </ClCompile>
+    <ClCompile Include="..\runtime\rc_system_memory.c">
+      <Filter>Source Files\runtime</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -219,7 +222,7 @@
     <ClInclude Include="..\..\include\rc_hash.h">
       <Filter>Source Files\hash\public</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\rc_consoles.h">
+    <ClInclude Include="..\..\include\rc_systems.h">
       <Filter>Source Files\runtime\public</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\rc_runtime.h">

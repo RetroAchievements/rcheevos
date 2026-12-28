@@ -36,7 +36,7 @@ typedef struct rc_client_raintegration_t
   rc_client_raintegration_get_string_func_t get_host_url;
   rc_client_raintegration_init_client_func_t init_client;
   rc_client_raintegration_init_client_func_t init_client_offline;
-  rc_client_raintegration_set_int_func_t set_console_id;
+  rc_client_raintegration_set_int_func_t set_system_id;
   rc_client_raintegration_action_func_t shutdown;
 
   rc_client_raintegration_hwnd_action_func_t update_main_window_handle;
