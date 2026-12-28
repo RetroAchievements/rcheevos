@@ -139,6 +139,7 @@ static uint32_t rc_client_subset_toggle_hardcore_achievements(rc_client_subset_i
             memset(&client_event, 0, sizeof(client_event));
             client_event.type = RC_CLIENT_EVENT_ACHIEVEMENT_CHALLENGE_INDICATOR_HIDE;
             client_event.achievement = &achievement->public_;
+            RC_CLIENT_LOG_VERBOSE_FORMATTED(client, "Achievement %u challenge indicator hidden: %s", achievement->public_.id, achievement->public_.title);
             client->callbacks.event_handler(&client_event, client);
           }
 

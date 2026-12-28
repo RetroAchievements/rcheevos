@@ -1141,6 +1141,12 @@ static void rc_client_raise_progress_tracker_events(rc_client_t* client, rc_clie
   game->progress_tracker.action = RC_CLIENT_PROGRESS_TRACKER_ACTION_NONE;
 
   client_event.achievement = &game->progress_tracker.achievement->public_;
+
+  if (client_event.type != RC_CLIENT_EVENT_ACHIEVEMENT_PROGRESS_INDICATOR_HIDE) {
+    RC_CLIENT_LOG_VERBOSE_FORMATTED(client, "Achievement %u progress indicator updated to %s: %s",
+      client_event.achievement->id, client_event.achievement->measured_progress, client_event.achievement->title);
+  }
+
   client->callbacks.event_handler(&client_event, client);
 }
 
@@ -1172,10 +1178,12 @@ static void rc_client_raise_achievement_events(rc_client_t* client, rc_client_su
     client_event.achievement = &achievement->public_;
 
     if (achievement->pending_events & RC_CLIENT_ACHIEVEMENT_PENDING_EVENT_CHALLENGE_INDICATOR_HIDE) {
+      RC_CLIENT_LOG_VERBOSE_FORMATTED(client, "Achievement %u challenge indicator hidden: %s", achievement->public_.id, achievement->public_.title);
       client_event.type = RC_CLIENT_EVENT_ACHIEVEMENT_CHALLENGE_INDICATOR_HIDE;
       client->callbacks.event_handler(&client_event, client);
     }
     else if (achievement->pending_events & RC_CLIENT_ACHIEVEMENT_PENDING_EVENT_CHALLENGE_INDICATOR_SHOW) {
+      RC_CLIENT_LOG_VERBOSE_FORMATTED(client, "Achievement %u challenge indicator shown: %s", achievement->public_.id, achievement->public_.title);
       client_event.type = RC_CLIENT_EVENT_ACHIEVEMENT_CHALLENGE_INDICATOR_SHOW;
       client->callbacks.event_handler(&client_event, client);
     }
@@ -1878,6 +1886,25 @@ static void rc_client_subset_after_deserialize_progress(rc_client_game_info_t* g
   }
 }
 
+static int rc_client_is_challenge_indicator_hide_pending(const rc_client_game_info_t* game)
+{
+  const rc_client_subset_info_t* subset = game->subsets;
+  for (; subset; subset = subset->next) {
+    const rc_client_achievement_info_t* achievement = subset->achievements;
+    const rc_client_achievement_info_t* stop = achievement + subset->public_.num_achievements;
+
+    if (!(subset->pending_events & RC_CLIENT_SUBSET_PENDING_EVENT_ACHIEVEMENT))
+      continue;
+
+    for (; achievement < stop; ++achievement) {
+      if (achievement->pending_events & RC_CLIENT_ACHIEVEMENT_PENDING_EVENT_CHALLENGE_INDICATOR_HIDE)
+        return 1;
+    }
+  }
+
+  return 0;
+}
+
 int rc_client_deserialize_progress(rc_client_t* client, const uint8_t* serialized)
 {
   return rc_client_deserialize_progress_sized(client, serialized, 0xFFFFFFFF);
@@ -1886,6 +1913,7 @@ int rc_client_deserialize_progress(rc_client_t* client, const uint8_t* serialize
 int rc_client_deserialize_progress_sized(rc_client_t* client, const uint8_t* serialized, size_t serialized_size)
 {
   rc_client_subset_info_t* subset;
+  int challenge_hidden;
   int result;
 
   if (!client)
@@ -1919,7 +1947,15 @@ int rc_client_deserialize_progress_sized(rc_client_t* client, const uint8_t* ser
   for (subset = client->game->subsets; subset; subset = subset->next)
     rc_client_subset_after_deserialize_progress(client->game, subset);
 
+  challenge_hidden = rc_client_is_challenge_indicator_hide_pending(client->game);
+
   rc_mutex_unlock(&client->state.mutex);
+
+  /* this may be called every frame while rewinding, so only log it when it
+   * explains why a challenge indicator is about to be hidden */
+  if (challenge_hidden) {
+    RC_CLIENT_LOG_VERBOSE(client, "Deserializing progress");
+  }
 
   rc_client_raise_pending_events(client, client->game);
 
