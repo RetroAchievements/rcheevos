@@ -24,6 +24,39 @@ static void _assert_achievement_state(rc_client_t* client, uint32_t id, int expe
 }
 #define assert_achievement_state(client, id, expected_state) ASSERT_HELPER(_assert_achievement_state(client, id, expected_state), "assert_achievement_state")
 
+static char g_log[1024];
+
+static void capture_log_message(const char* message, const rc_client_t* client)
+{
+  const size_t used = strlen(g_log);
+  const size_t length = strlen(message);
+
+  (void)client;
+
+  if (used + length + 2 > sizeof(g_log))
+    ASSERT_FAIL("log buffer full");
+
+  memcpy(&g_log[used], message, length);
+  memcpy(&g_log[used + length], "\n", 2);
+}
+
+static void capture_log(rc_client_t* client, int level)
+{
+  g_log[0] = '\0';
+  rc_client_enable_logging(client, level, capture_log_message);
+}
+
+/* compares everything that was logged since the last call. each message is followed by a newline */
+static void _assert_log(const char* expected)
+{
+  char actual[sizeof(g_log)];
+  memcpy(actual, g_log, sizeof(actual));
+  g_log[0] = '\0';
+
+  ASSERT_STR_EQUALS(actual, expected);
+}
+#define assert_log(expected) ASSERT_HELPER(_assert_log(expected), "assert_log")
+
 /* ----- do frame ----- */
 
 static void test_do_frame_bounds_check_system(void)
@@ -3754,6 +3787,399 @@ static void test_processing_required_after_mastery_no_leaderboards(void)
   rc_client_destroy(g_client);
 }
 
+/* ----- logging ----- */
+
+static const char* unlock_7_casual = "{\"Success\":true,\"Unlocks\":[{\"ID\":7,\"When\":1234567890}],\"HardcoreUnlocks\":[]}";
+
+static void test_log_challenge_indicator_failed(void)
+{
+  uint8_t memory[64];
+  memset(memory, 0, sizeof(memory));
+
+  g_client = mock_client_game_loaded(patchdata_exhaustive, no_unlocks);
+  mock_memory(memory, sizeof(memory));
+  capture_log(g_client, RC_CLIENT_LOG_LEVEL_VERBOSE);
+
+  rc_client_do_frame(g_client);
+  assert_log("");
+
+  memory[1] = 1; /* show indicator */
+  rc_client_do_frame(g_client);
+  assert_log("Achievement 7 challenge indicator shown: Achievement 7\n");
+
+  /* no event, no message */
+  rc_client_do_frame(g_client);
+  assert_log("");
+
+  memory[1] = 0; /* hide indicator */
+  rc_client_do_frame(g_client);
+  assert_log("Achievement 7 challenge indicator hidden: Achievement 7\n");
+
+  rc_client_do_frame(g_client);
+  assert_log("");
+
+  rc_client_destroy(g_client);
+}
+
+static void test_log_challenge_indicator_unlocked(void)
+{
+  uint8_t memory[64];
+  memset(memory, 0, sizeof(memory));
+
+  g_client = mock_client_game_loaded(patchdata_exhaustive, no_unlocks);
+  mock_memory(memory, sizeof(memory));
+  mock_api_response("r=awardachievement&u=Username&t=ApiToken&a=7&h=1&m=0123456789ABCDEF&v=c39308ba325ba4a72919b081fb18fdd4",
+      "{\"Success\":true,\"Score\":5432,\"AchievementID\":7,\"AchievementsRemaining\":11}");
+  capture_log(g_client, RC_CLIENT_LOG_LEVEL_VERBOSE);
+
+  rc_client_do_frame(g_client);
+
+  memory[1] = 1; /* show indicator */
+  rc_client_do_frame(g_client);
+  assert_log("Achievement 7 challenge indicator shown: Achievement 7\n");
+
+  memory[7] = 7; /* trigger achievement. the mocked server responds immediately */
+  rc_client_do_frame(g_client);
+  assert_log("Awarding achievement 7: Achievement 7\n"
+             "Achievement 7 awarded, new score: 5432\n"
+             "Achievement 7 challenge indicator hidden: Achievement 7\n");
+
+  rc_client_destroy(g_client);
+}
+
+static void test_log_challenge_indicator_reset(void)
+{
+  uint8_t memory[64];
+  memset(memory, 0, sizeof(memory));
+
+  g_client = mock_client_game_loaded(patchdata_exhaustive, no_unlocks);
+  mock_memory(memory, sizeof(memory));
+  capture_log(g_client, RC_CLIENT_LOG_LEVEL_VERBOSE);
+
+  rc_client_do_frame(g_client);
+
+  memory[1] = 1; /* show indicator */
+  rc_client_do_frame(g_client);
+  assert_log("Achievement 7 challenge indicator shown: Achievement 7\n");
+
+  rc_client_reset(g_client);
+  assert_log("Resetting runtime\n"
+             "Achievement 7 challenge indicator hidden: Achievement 7\n");
+
+  rc_client_destroy(g_client);
+}
+
+static void test_log_challenge_indicator_unload_game(void)
+{
+  uint8_t memory[64];
+  memset(memory, 0, sizeof(memory));
+
+  g_client = mock_client_game_loaded(patchdata_exhaustive, no_unlocks);
+  mock_memory(memory, sizeof(memory));
+  capture_log(g_client, RC_CLIENT_LOG_LEVEL_VERBOSE);
+
+  rc_client_do_frame(g_client);
+
+  memory[1] = 1; /* show indicator */
+  rc_client_do_frame(g_client);
+  assert_log("Achievement 7 challenge indicator shown: Achievement 7\n");
+
+  rc_client_unload_game(g_client);
+  assert_log("Achievement 7 challenge indicator hidden: Achievement 7\n"
+             "Unloading game 1234\n");
+
+  rc_client_destroy(g_client);
+}
+
+static void test_log_challenge_indicator_disable_hardcore(void)
+{
+  uint8_t memory[64];
+  memset(memory, 0, sizeof(memory));
+
+  /* achievement 7 is only active in hardcore */
+  g_client = mock_client_game_loaded(patchdata_exhaustive, unlock_7_casual);
+  mock_memory(memory, sizeof(memory));
+  capture_log(g_client, RC_CLIENT_LOG_LEVEL_VERBOSE);
+
+  rc_client_do_frame(g_client);
+
+  memory[1] = 1; /* show indicator */
+  rc_client_do_frame(g_client);
+  assert_log("Achievement 7 challenge indicator shown: Achievement 7\n");
+
+  reset_mock_events();
+  rc_client_set_hardcore_enabled(g_client, 0);
+  ASSERT_NUM_EQUALS(get_pending_event_count(), 1);
+  ASSERT_PTR_NOT_NULL(find_event(RC_CLIENT_EVENT_ACHIEVEMENT_CHALLENGE_INDICATOR_HIDE, 7));
+  assert_log("Hardcore disabled\n"
+             "Achievement 7 challenge indicator hidden: Achievement 7\n");
+
+  rc_client_destroy(g_client);
+}
+
+static void test_log_challenge_indicator_deserialize_progress(void)
+{
+  rc_client_achievement_info_t* achievement;
+  uint8_t* serialized_active;
+  uint8_t* serialized_primed;
+  size_t serialize_size;
+  uint8_t memory[64];
+  memset(memory, 0, sizeof(memory));
+
+  g_client = mock_client_game_loaded(patchdata_exhaustive, no_unlocks);
+  mock_memory(memory, sizeof(memory));
+  capture_log(g_client, RC_CLIENT_LOG_LEVEL_VERBOSE);
+
+  rc_client_do_frame(g_client);
+
+  serialize_size = rc_client_progress_size(g_client);
+  serialized_active = (uint8_t*)malloc(serialize_size);
+  serialized_primed = (uint8_t*)malloc(serialize_size);
+  ASSERT_PTR_NOT_NULL(serialized_active);
+  ASSERT_PTR_NOT_NULL(serialized_primed);
+  ASSERT_NUM_EQUALS(rc_client_serialize_progress_sized(g_client, serialized_active, serialize_size), RC_OK);
+
+  /* no challenge indicator before or after */
+  ASSERT_NUM_EQUALS(rc_client_deserialize_progress_sized(g_client, serialized_active, serialize_size), RC_OK);
+  assert_log("");
+
+  memory[1] = 1; /* show indicator */
+  rc_client_do_frame(g_client);
+  assert_log("Achievement 7 challenge indicator shown: Achievement 7\n");
+  ASSERT_NUM_EQUALS(rc_client_serialize_progress_sized(g_client, serialized_primed, serialize_size), RC_OK);
+
+  /* challenge indicator stays visible */
+  ASSERT_NUM_EQUALS(rc_client_deserialize_progress_sized(g_client, serialized_primed, serialize_size), RC_OK);
+  assert_log("");
+
+  /* challenge indicator is hidden */
+  ASSERT_NUM_EQUALS(rc_client_deserialize_progress_sized(g_client, serialized_active, serialize_size), RC_OK);
+  assert_log("Deserializing progress\n"
+             "Achievement 7 challenge indicator hidden: Achievement 7\n");
+
+  /* challenge indicator is shown */
+  ASSERT_NUM_EQUALS(rc_client_deserialize_progress_sized(g_client, serialized_primed, serialize_size), RC_OK);
+  assert_log("Achievement 7 challenge indicator shown: Achievement 7\n");
+
+  /* no state provided. challenge indicator is hidden */
+  ASSERT_NUM_EQUALS(rc_client_deserialize_progress_sized(g_client, NULL, 0), RC_OK);
+  assert_log("Deserializing progress\n"
+             "Achievement 7 challenge indicator hidden: Achievement 7\n");
+
+  /* a flag left over from events that were never raised doesn't hide anything */
+  achievement = (rc_client_achievement_info_t*)rc_client_get_achievement_info(g_client, 7);
+  achievement->pending_events = RC_CLIENT_ACHIEVEMENT_PENDING_EVENT_CHALLENGE_INDICATOR_HIDE;
+  reset_mock_events();
+  ASSERT_NUM_EQUALS(rc_client_deserialize_progress_sized(g_client, serialized_active, serialize_size), RC_OK);
+  ASSERT_NUM_EQUALS(get_pending_event_count(), 0);
+  assert_log("");
+
+  free(serialized_primed);
+  free(serialized_active);
+  rc_client_destroy(g_client);
+}
+
+static void test_log_challenge_indicator_deserialize_progress_subset(void)
+{
+  rc_client_achievement_info_t* achievement;
+
+  g_client = mock_client_game_loaded(patchdata_subset, no_unlocks);
+  capture_log(g_client, RC_CLIENT_LOG_LEVEL_VERBOSE);
+
+  /* nothing in the second subset can be primed by its conditions. do so manually */
+  achievement = (rc_client_achievement_info_t*)rc_client_get_achievement_info(g_client, 5501);
+  ASSERT_PTR_NOT_NULL(achievement);
+  achievement->trigger->state = RC_TRIGGER_STATE_PRIMED;
+
+  ASSERT_NUM_EQUALS(rc_client_deserialize_progress_sized(g_client, NULL, 0), RC_OK);
+  assert_log("Deserializing progress\n"
+             "Achievement 5501 challenge indicator hidden: Achievement 5501\n");
+
+  rc_client_destroy(g_client);
+}
+
+static void test_log_progress_indicator(void)
+{
+  uint8_t memory[64];
+  memset(memory, 0, sizeof(memory));
+
+  g_client = mock_client_game_loaded(patchdata_exhaustive, no_unlocks);
+  mock_memory(memory, sizeof(memory));
+  capture_log(g_client, RC_CLIENT_LOG_LEVEL_VERBOSE);
+
+  rc_client_do_frame(g_client);
+  assert_log("");
+
+  memory[0x06] = 2; /* 2/6 */
+  reset_mock_events();
+  rc_client_do_frame(g_client);
+  ASSERT_PTR_NOT_NULL(find_event(RC_CLIENT_EVENT_ACHIEVEMENT_PROGRESS_INDICATOR_SHOW, 6));
+  assert_log("Achievement 6 progress indicator updated to 2/6: Achievement 6\n");
+
+  /* no event, no message */
+  rc_client_do_frame(g_client);
+  assert_log("");
+
+  memory[0x10] = 0x4E; memory[0x11] = 0xC3; /* 49998/100000 */
+  reset_mock_events();
+  rc_client_do_frame(g_client);
+  ASSERT_PTR_NOT_NULL(find_event(RC_CLIENT_EVENT_ACHIEVEMENT_PROGRESS_INDICATOR_UPDATE, 70));
+  assert_log("Achievement 70 progress indicator updated to 49,998/100,000: Achievement 70\n");
+
+  /* hiding the indicator is not logged */
+  g_now += 2 * 1000;
+  reset_mock_events();
+  rc_client_do_frame(g_client);
+  ASSERT_PTR_NOT_NULL(find_event(RC_CLIENT_EVENT_ACHIEVEMENT_PROGRESS_INDICATOR_HIDE, 0));
+  assert_log("");
+
+  /* still not logged when hidden by a reset */
+  memory[0x06] = 5; /* 5/6 */
+  rc_client_do_frame(g_client);
+  assert_log("Achievement 6 progress indicator updated to 5/6: Achievement 6\n");
+
+  reset_mock_events();
+  rc_client_reset(g_client);
+  ASSERT_PTR_NOT_NULL(find_event(RC_CLIENT_EVENT_ACHIEVEMENT_PROGRESS_INDICATOR_HIDE, 0));
+  assert_log("Resetting runtime\n");
+
+  rc_client_destroy(g_client);
+}
+
+static void test_log_progress_indicator_percent(void)
+{
+  uint8_t memory[64];
+  memset(memory, 0, sizeof(memory));
+
+  g_client = mock_client_game_loaded(patchdata_big_ids, no_unlocks);
+  mock_memory(memory, sizeof(memory));
+  capture_log(g_client, RC_CLIENT_LOG_LEVEL_VERBOSE);
+
+  rc_client_do_frame(g_client);
+  assert_log("");
+
+  memory[0x10] = 0x4E; memory[0x11] = 0xC3; /* 49998/100000 */
+  rc_client_do_frame(g_client);
+  assert_log("Achievement 71 progress indicator updated to 49%: Achievement 71\n");
+
+  memory[0x10] = 0x4F; /* 49999/100000 - percentage doesn't change */
+  rc_client_do_frame(g_client);
+  assert_log("");
+
+  memory[0x10] = 0x50; /* 50000/100000 */
+  rc_client_do_frame(g_client);
+  assert_log("Achievement 71 progress indicator updated to 50%: Achievement 71\n");
+
+  rc_client_destroy(g_client);
+}
+
+static void capture_log_event(const rc_client_event_t* event, rc_client_t* client)
+{
+  switch (event->type) {
+    case RC_CLIENT_EVENT_ACHIEVEMENT_CHALLENGE_INDICATOR_SHOW:
+      capture_log_message("[challenge show event]", client);
+      break;
+    case RC_CLIENT_EVENT_ACHIEVEMENT_CHALLENGE_INDICATOR_HIDE:
+      capture_log_message("[challenge hide event]", client);
+      break;
+    case RC_CLIENT_EVENT_ACHIEVEMENT_PROGRESS_INDICATOR_SHOW:
+      capture_log_message("[progress show event]", client);
+      break;
+    case RC_CLIENT_EVENT_ACHIEVEMENT_PROGRESS_INDICATOR_UPDATE:
+      capture_log_message("[progress update event]", client);
+      break;
+    default:
+      capture_log_message("[other event]", client);
+      break;
+  }
+}
+
+static void test_log_indicators_before_event(void)
+{
+  uint8_t memory[64];
+  memset(memory, 0, sizeof(memory));
+
+  g_client = mock_client_game_loaded(patchdata_exhaustive, unlock_7_casual);
+  mock_memory(memory, sizeof(memory));
+  rc_client_set_event_handler(g_client, capture_log_event);
+  capture_log(g_client, RC_CLIENT_LOG_LEVEL_VERBOSE);
+
+  rc_client_do_frame(g_client);
+  assert_log("");
+
+  memory[0x01] = 1; /* show challenge indicator */
+  memory[0x06] = 2; /* 2/6 */
+  rc_client_do_frame(g_client);
+  assert_log("Achievement 7 challenge indicator shown: Achievement 7\n"
+             "[challenge show event]\n"
+             "Achievement 6 progress indicator updated to 2/6: Achievement 6\n"
+             "[progress show event]\n");
+
+  memory[0x01] = 0; /* hide challenge indicator */
+  memory[0x06] = 3; /* 3/6 */
+  rc_client_do_frame(g_client);
+  assert_log("Achievement 7 challenge indicator hidden: Achievement 7\n"
+             "[challenge hide event]\n"
+             "Achievement 6 progress indicator updated to 3/6: Achievement 6\n"
+             "[progress update event]\n");
+
+  memory[0x01] = 1; /* show challenge indicator */
+  rc_client_do_frame(g_client);
+  assert_log("Achievement 7 challenge indicator shown: Achievement 7\n"
+             "[challenge show event]\n");
+
+  rc_client_set_hardcore_enabled(g_client, 0);
+  assert_log("Hardcore disabled\n"
+             "Achievement 7 challenge indicator hidden: Achievement 7\n"
+             "[challenge hide event]\n");
+
+  rc_client_destroy(g_client);
+}
+
+static void test_log_indicators_level_info(void)
+{
+  uint8_t* serialized;
+  size_t serialize_size;
+  uint8_t memory[64];
+  memset(memory, 0, sizeof(memory));
+
+  g_client = mock_client_game_loaded(patchdata_exhaustive, unlock_7_casual);
+  mock_memory(memory, sizeof(memory));
+  capture_log(g_client, RC_CLIENT_LOG_LEVEL_INFO);
+
+  rc_client_do_frame(g_client);
+
+  serialize_size = rc_client_progress_size(g_client);
+  serialized = (uint8_t*)malloc(serialize_size);
+  ASSERT_PTR_NOT_NULL(serialized);
+  ASSERT_NUM_EQUALS(rc_client_serialize_progress_sized(g_client, serialized, serialize_size), RC_OK);
+
+  /* show both indicators */
+  memory[0x01] = 1;
+  memory[0x06] = 2;
+  reset_mock_events();
+  rc_client_do_frame(g_client);
+  ASSERT_PTR_NOT_NULL(find_event(RC_CLIENT_EVENT_ACHIEVEMENT_CHALLENGE_INDICATOR_SHOW, 7));
+  ASSERT_PTR_NOT_NULL(find_event(RC_CLIENT_EVENT_ACHIEVEMENT_PROGRESS_INDICATOR_SHOW, 6));
+  assert_log("");
+
+  /* hide challenge indicator by loading a state */
+  reset_mock_events();
+  ASSERT_NUM_EQUALS(rc_client_deserialize_progress_sized(g_client, serialized, serialize_size), RC_OK);
+  ASSERT_PTR_NOT_NULL(find_event(RC_CLIENT_EVENT_ACHIEVEMENT_CHALLENGE_INDICATOR_HIDE, 7));
+  assert_log("");
+
+  /* hide challenge indicator by disabling hardcore */
+  rc_client_do_frame(g_client);
+  reset_mock_events();
+  rc_client_set_hardcore_enabled(g_client, 0);
+  ASSERT_PTR_NOT_NULL(find_event(RC_CLIENT_EVENT_ACHIEVEMENT_CHALLENGE_INDICATOR_HIDE, 7));
+  assert_log("Hardcore disabled\n");
+
+  free(serialized);
+  rc_client_destroy(g_client);
+}
+
 /* ----- harness ----- */
 
 void test_client_do_frame(void) {
@@ -3832,6 +4258,19 @@ void test_client_do_frame(void) {
   TEST(test_processing_required_leaderboard_only);
   TEST(test_processing_required_after_mastery);
   TEST(test_processing_required_after_mastery_no_leaderboards);
+
+  /* logging */
+  TEST(test_log_challenge_indicator_failed);
+  TEST(test_log_challenge_indicator_unlocked);
+  TEST(test_log_challenge_indicator_reset);
+  TEST(test_log_challenge_indicator_unload_game);
+  TEST(test_log_challenge_indicator_disable_hardcore);
+  TEST(test_log_challenge_indicator_deserialize_progress);
+  TEST(test_log_challenge_indicator_deserialize_progress_subset);
+  TEST(test_log_progress_indicator);
+  TEST(test_log_progress_indicator_percent);
+  TEST(test_log_indicators_before_event);
+  TEST(test_log_indicators_level_info);
 
   TEST_SUITE_END();
 }
