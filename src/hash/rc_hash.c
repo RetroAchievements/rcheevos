@@ -1,3 +1,7 @@
+#if !defined(_WIN32)
+ #define _DEFAULT_SOURCE /* this must be defined before ANY system headers to get DT_DIR defined */
+#endif
+
 #include "rc_hash.h"
 
 #include "rc_hash_internal.h"
@@ -5,9 +9,12 @@
 #include "../util/rc_compat.h"
 
 #if defined(_WIN32)
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#include <share.h>
+ #define WIN32_LEAN_AND_MEAN
+ #include <windows.h>
+ #include <share.h>
+#else
+ #include <dirent.h>
+ #include <sys/stat.h>
 #endif
 
 #include <ctype.h>
@@ -218,6 +225,8 @@ typedef struct rc_dir_iterator {
   HANDLE handle;
   int first;
 #else
+  char* base_dir;
+  size_t base_dir_len;
   DIR* dir;
   struct dirent* entry;
 #endif
@@ -248,6 +257,9 @@ static void* filereader_dir_open(const char* path_utf8)
     free(dir_handle);
     return NULL;
   }
+
+  dir_handle->base_dir = strdup(path_utf8);
+  dir_handle->base_dir_len = strlen(path_utf8);
 #endif
 
   return dir_handle;
@@ -268,6 +280,9 @@ static int filereader_dir_next(void* dir_handle, char path_utf8[], size_t path_u
   if ((dir->entry = readdir(dir->dir)) == NULL)
     return 0;
 
+  if (strcmp(dir->entry->d_name, ".") == 0 || strcmp(dir->entry->d_name, "..") == 0)
+    return filereader_dir_next(dir_handle, path_utf8, path_utf8_size);
+
   snprintf(path_utf8, path_utf8_size, "%s", dir->entry->d_name);
   return 1;
 #endif
@@ -279,7 +294,27 @@ static int filereader_is_entry_dir(void* dir_handle)
 #if defined(_WIN32)
   return dir->entry.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY;
 #else
-  return dir->entry->d_type == DT_DIR;
+  size_t path_size;
+  char* path;
+  struct stat st;
+  int result;
+
+#if defined(_DIRENT_HAVE_D_TYPE)
+  if (dir->entry->d_type != DT_UNKNOWN)
+    return (dir->entry->d_type == DT_DIR);
+#endif
+
+  path_size = dir->base_dir_len + 1 + strlen(dir->entry->d_name) + 1;
+  path = malloc(path_size);
+  if (!path)
+    return 0;
+
+  snprintf(path, path_size, "%s/%s", dir->base_dir, dir->entry->d_name);
+  result = stat(path, &st) == 0 && S_ISDIR(st.st_mode);
+
+  free(path);
+
+  return result;
 #endif
 }
 
@@ -292,6 +327,8 @@ static void filereader_dir_close(void* dir_handle)
 #else
   if (dir->dir != NULL)
     closedir(dir->dir);
+  if (dir->base_dir != NULL)
+    free(dir->base_dir);
 #endif
 
   free(dir);
@@ -1064,6 +1101,10 @@ static void rc_hash_reset_iterator(rc_hash_iterator_t* iterator) {
     iterator->callbacks.filereader.seek = filereader_seek;
     iterator->callbacks.filereader.tell = filereader_tell;
     iterator->callbacks.filereader.read = filereader_read;
+    iterator->callbacks.filereader.dir_open = filereader_dir_open;
+    iterator->callbacks.filereader.dir_next = filereader_dir_next;
+    iterator->callbacks.filereader.is_entry_dir = filereader_is_entry_dir;
+    iterator->callbacks.filereader.dir_close = filereader_dir_close;
   }
 
 #ifndef RC_HASH_NO_DISC

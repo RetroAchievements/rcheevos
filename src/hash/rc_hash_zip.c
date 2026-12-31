@@ -1,8 +1,14 @@
+#if !defined(_WIN32)
+#define _DEFAULT_SOURCE /* this must be defined before ANY system headers to get PATH_MAX defined */
+#endif
+
 #include "rc_hash_internal.h"
 
 #ifndef RC_HASH_NO_ZIP
 
 #include "../util/rc_compat.h"
+
+#include <limits.h>
 
 struct rc_hash_zip_idx
 {
@@ -392,11 +398,19 @@ static int rc_hash_get_extracted_files(const rc_hash_iterator_t* iterator, rc_ha
 
 /* ===================================================== */
 
+#ifndef PATH_MAX
+ #ifdef MAX_PATH
+  #define PATH_MAX MAX_PATH /* Windows */
+ #else
+  #define PATH_MAX 4096 /* recommended fallback if not defined */
+ #endif
+#endif
+
 static int rc_hash_arcade_extracted(char hash[33], const rc_hash_iterator_t* iterator)
 {
   struct rc_hash_extracted_file files[32];
   int num_files = rc_hash_get_extracted_files(iterator, files, sizeof(files)/sizeof(files[0]));
-  char path[MAX_PATH];
+  char path[PATH_MAX];
   md5_state_t md5;
   int i;
 
