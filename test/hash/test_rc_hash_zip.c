@@ -57,10 +57,10 @@ static void mock_zip_add_file(mock_zip_file_t* zip, const char* filename, uint32
   *out++ = (crc32 >> 24) & 0xFF;
 
   /* compressed size */
-  *out++ = size & 0xFF;
-  *out++ = (size >> 8) & 0xFF;
-  *out++ = (size >> 16) & 0xFF;
-  *out++ = (size >> 24) & 0xFF;
+  *out++ = 3;
+  *out++ = 0;
+  *out++ = 0;
+  *out++ = 0;
 
   /* uncompressed size */
   *out++ = size & 0xFF;
@@ -351,6 +351,62 @@ static size_t mock_zip_finalize(mock_zip_file_t* zip, const char* comment)
 
 /* ========================================================================= */
 
+static void test_hash_arcade()
+{
+  char hash_file[33], hash_iterator[33], hash_dir[33];
+  mock_zip_file_t zip;
+  uint8_t zip_contents[768];
+  size_t zip_size;
+  uint8_t* file1_contents;
+  uint8_t* file2_contents;
+  const uint32_t file1_size = 4096, file2_size = 16384;
+  const uint32_t file1_crc = 0xa65ed8d5, file2_crc = 0x172cf525;
+  const char* expected_md5 = "f5f7166feefa6293e0089ef535f9dd86";
+  int result_file, result_iterator, result_dir;
+
+  file1_contents = generate_generic_file(file1_size);
+  file2_contents = generate_generic_file(file2_size);
+  mock_file(0, "game/file1.bin", file1_contents, file1_size);
+  mock_file(1, "game/FILE2.bin", file2_contents, file2_size);
+
+  memset(&zip, 0, sizeof(zip));
+  zip.ptr = zip.buffer = zip_contents;
+  mock_zip_add_file(&zip, "file1.bin", file1_crc, file1_size);
+  mock_zip_add_file(&zip, "FILE2.bin", file2_crc, file2_size);
+  zip_size = mock_zip_finalize(&zip, "");
+  ASSERT_NUM_LESS_EQUALS(zip_size, sizeof(zip_contents));
+
+  mock_file(2, "game.zip", zip_contents, zip_size);
+
+  /* test file hash */
+  result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_ARCADE, "game.zip");
+
+  /* test file identification from iterator */
+  struct rc_hash_iterator iterator;
+  rc_hash_initialize_iterator(&iterator, "game.zip", NULL, 0);
+  result_iterator = rc_hash_iterate(hash_iterator, &iterator);
+  rc_hash_destroy_iterator(&iterator);
+
+  /* test directory hash */
+  result_dir = rc_hash_generate_from_file(hash_dir, RC_SYSTEM_ARCADE, "game");
+
+  /* validation */
+  ASSERT_NUM_EQUALS(result_file, 1);
+  ASSERT_STR_EQUALS(hash_file, expected_md5);
+
+  ASSERT_NUM_EQUALS(result_iterator, 1);
+  ASSERT_STR_EQUALS(hash_iterator, expected_md5);
+
+  ASSERT_NUM_EQUALS(result_dir, 1);
+  ASSERT_STR_EQUALS(hash_dir, expected_md5);
+
+  /* cleanup */
+  free(file1_contents);
+  free(file2_contents);
+}
+
+/* ========================================================================= */
+
 static void test_hash_arduboy_fx()
 {
   char hash_file[33], hash_buffer[33], hash_iterator[33];
@@ -554,10 +610,8 @@ static const char zeebo_peteca_mif[] = "MIF 279159";
 static void test_hash_zeebo_zip(const char* folder)
 {
   char hash_file[33], hash_iterator[33];
-#ifndef RC_HASH_NO_ROM
   char hash_arcade[33];
   int result_arcade;
-#endif
   char mif_name[64], mod_name[64], sig_name[64], bar_name[64];
   mock_zip_file_t zip;
   uint8_t zip_contents[1024];
@@ -587,9 +641,7 @@ static void test_hash_zeebo_zip(const char* folder)
   /* test file identification from iterator - arcade is tried first */
   struct rc_hash_iterator iterator;
   rc_hash_initialize_iterator(&iterator, "game.zip", NULL, 0);
-#ifndef RC_HASH_NO_ROM
   result_arcade = rc_hash_iterate(hash_arcade, &iterator);
-#endif
   result_iterator = rc_hash_iterate(hash_iterator, &iterator);
   rc_hash_destroy_iterator(&iterator);
 
@@ -597,10 +649,8 @@ static void test_hash_zeebo_zip(const char* folder)
   ASSERT_NUM_EQUALS(result_file, 1);
   ASSERT_STR_EQUALS(hash_file, ZEEBO_PETECA_MD5);
 
-#ifndef RC_HASH_NO_ROM
-  ASSERT_NUM_EQUALS(result_arcade, 1);
-  ASSERT_STR_EQUALS(hash_arcade, "c8d46d341bea4fd5bff866a65ff8aea9");
-#endif
+  ASSERT_NUM_EQUALS(result_arcade, 1); /* a folder in the arcade zip does affect the hash */
+  ASSERT_STR_EQUALS(hash_arcade, *folder ? "3df7c0210dea2296b2a7be6d47c58827" : "4161fecc2f37ea9010a0ad3952735104");
 
   ASSERT_NUM_EQUALS(result_iterator, 1);
   ASSERT_STR_EQUALS(hash_iterator, ZEEBO_PETECA_MD5);
@@ -782,6 +832,9 @@ static void test_hash_zeebo_buffer()
 
 void test_hash_zip(void) {
   TEST_SUITE_BEGIN();
+
+  /* Arcade */
+  TEST(test_hash_arcade);
 
   /* Arduboy FX */
   TEST(test_hash_arduboy_fx);

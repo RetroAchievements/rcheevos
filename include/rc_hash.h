@@ -42,6 +42,18 @@ RC_BEGIN_C_DECLS
   /* closes the file */
   typedef void (RC_CCONV *rc_hash_filereader_close_file_handler)(void* file_handle);
 
+  /* opens a directory */
+  typedef void* (RC_CCONV* rc_hash_filereader_dir_open_handler)(const char* path_utf8);
+
+  /* get the next entry from a directory */
+  typedef int (RC_CCONV* rc_hash_filereader_dir_next_handler)(void* dir_handle, char* path_utf8, size_t path_utf8_size);
+
+  /* gets whether or not the current directory entry is a subdirectory */
+  typedef int (RC_CCONV* rc_hash_filereader_is_entry_dir_handler)(void* dir_handle);
+
+  /* closes the directory */
+  typedef void (RC_CCONV* rc_hash_filereader_dir_close_handler)(void* dir_handle);
+
   typedef struct rc_hash_filereader
   {
     rc_hash_filereader_open_file_handler      open;
@@ -49,6 +61,11 @@ RC_BEGIN_C_DECLS
     rc_hash_filereader_tell_handler           tell;
     rc_hash_filereader_read_handler           read;
     rc_hash_filereader_close_file_handler     close;
+
+    rc_hash_filereader_dir_open_handler       dir_open;
+    rc_hash_filereader_dir_next_handler       dir_next;
+    rc_hash_filereader_is_entry_dir_handler   is_entry_dir;
+    rc_hash_filereader_dir_close_handler      dir_close;
   } rc_hash_filereader_t;
 
   /* [deprecated] set callbacks in rc_hash_iterator_t */

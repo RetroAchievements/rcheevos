@@ -1,3 +1,7 @@
+#if !defined(_WIN32)
+ #define _DEFAULT_SOURCE /* this must be defined before ANY system headers to get DT_DIR defined */
+#endif
+
 #include "rc_hash.h"
 
 #include "rc_hash_internal.h"
@@ -5,9 +9,12 @@
 #include "../util/rc_compat.h"
 
 #if defined(_WIN32)
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#include <share.h>
+ #define WIN32_LEAN_AND_MEAN
+ #include <windows.h>
+ #include <share.h>
+#else
+ #include <dirent.h>
+ #include <sys/stat.h>
 #endif
 
 #include <ctype.h>
@@ -212,6 +219,121 @@ static void filereader_close(void* file_handle)
   fclose((FILE*)file_handle);
 }
 
+typedef struct rc_dir_iterator {
+#if defined(_WIN32)
+  WIN32_FIND_DATA entry;
+  HANDLE handle;
+  int first;
+#else
+  char* base_dir;
+  size_t base_dir_len;
+  DIR* dir;
+  struct dirent* entry;
+#endif
+} rc_dir_iterator_t;
+
+static void* filereader_dir_open(const char* path_utf8)
+{
+#if defined(_WIN32)
+  char path[MAX_PATH];
+#endif
+
+  rc_dir_iterator_t* dir_handle = (rc_dir_iterator_t*)calloc(1, sizeof(rc_dir_iterator_t));
+  if (!dir_handle)
+    return NULL;
+
+#if defined(_WIN32)
+  snprintf(path, sizeof(path), "%s\\*", path_utf8);
+
+  if ((dir_handle->handle = FindFirstFileA(path, &dir_handle->entry)) == INVALID_HANDLE_VALUE) {
+     free(dir_handle);
+     return NULL;
+  }
+
+  dir_handle->first = 1;
+#else
+  dir_handle->dir = opendir(path_utf8);
+  if (!dir_handle->dir) {
+    free(dir_handle);
+    return NULL;
+  }
+
+  dir_handle->base_dir = strdup(path_utf8);
+  dir_handle->base_dir_len = strlen(path_utf8);
+#endif
+
+  return dir_handle;
+}
+
+static int filereader_dir_next(void* dir_handle, char path_utf8[], size_t path_utf8_size)
+{
+  rc_dir_iterator_t* dir = (rc_dir_iterator_t*)dir_handle;
+#if defined(_WIN32)
+  if (dir->first)
+    dir->first = 0;
+  else if (!FindNextFileA(dir->handle, &dir->entry))
+    return 0;
+
+  snprintf(path_utf8, path_utf8_size, "%s", dir->entry.cFileName);
+  return 1;
+#else
+  if ((dir->entry = readdir(dir->dir)) == NULL)
+    return 0;
+
+  if (strcmp(dir->entry->d_name, ".") == 0 || strcmp(dir->entry->d_name, "..") == 0)
+    return filereader_dir_next(dir_handle, path_utf8, path_utf8_size);
+
+  snprintf(path_utf8, path_utf8_size, "%s", dir->entry->d_name);
+  return 1;
+#endif
+}
+
+static int filereader_is_entry_dir(void* dir_handle)
+{
+  const rc_dir_iterator_t* dir = (const rc_dir_iterator_t*)dir_handle;
+#if defined(_WIN32)
+  return dir->entry.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY;
+#else
+  size_t path_size;
+  char* path;
+  struct stat st;
+  int result;
+
+#if defined(_DIRENT_HAVE_D_TYPE)
+  if (dir->entry->d_type != DT_UNKNOWN)
+    return (dir->entry->d_type == DT_DIR);
+#endif
+
+  path_size = dir->base_dir_len + 1 + strlen(dir->entry->d_name) + 1;
+  path = malloc(path_size);
+  if (!path)
+    return 0;
+
+  snprintf(path, path_size, "%s/%s", dir->base_dir, dir->entry->d_name);
+  result = stat(path, &st) == 0 && S_ISDIR(st.st_mode);
+
+  free(path);
+
+  return result;
+#endif
+}
+
+static void filereader_dir_close(void* dir_handle)
+{
+  rc_dir_iterator_t* dir = (rc_dir_iterator_t*)dir_handle;
+#if defined(_WIN32)
+  if (dir->handle != INVALID_HANDLE_VALUE)
+    FindClose(dir->handle);
+#else
+  if (dir->dir != NULL)
+    closedir(dir->dir);
+  if (dir->base_dir != NULL)
+    free(dir->base_dir);
+#endif
+
+  free(dir);
+}
+
 /* for unit tests - normally would call rc_hash_init_custom_filereader(NULL) */
 void rc_hash_reset_filereader(void)
 {
@@ -226,6 +348,10 @@ void rc_hash_init_custom_filereader(struct rc_hash_filereader* reader)
   g_filereader_funcs.tell = filereader_tell;
   g_filereader_funcs.read = filereader_read;
   g_filereader_funcs.close = filereader_close;
+  g_filereader_funcs.dir_open = filereader_dir_open;
+  g_filereader_funcs.dir_next = filereader_dir_next;
+  g_filereader_funcs.is_entry_dir = filereader_is_entry_dir;
+  g_filereader_funcs.dir_close = filereader_dir_close;
 
   /* hook up any provided custom handlers */
   if (reader) {
@@ -243,6 +369,18 @@ void rc_hash_init_custom_filereader(struct rc_hash_filereader* reader)
 
     if (reader->close)
       g_filereader_funcs.close = reader->close;
+
+    if (reader->dir_open)
+      g_filereader_funcs.dir_open = reader->dir_open;
+
+    if (reader->dir_next)
+      g_filereader_funcs.dir_next = reader->dir_next;
+
+    if (reader->is_entry_dir)
+      g_filereader_funcs.is_entry_dir = reader->is_entry_dir;
+
+    if (reader->dir_close)
+      g_filereader_funcs.dir_close = reader->dir_close;
   }
 
   g_filereader = &g_filereader_funcs;
@@ -302,6 +440,44 @@ int64_t rc_file_size(const rc_hash_iterator_t* iterator, const char* path)
   }
 
   return size;
+}
+
+void* rc_dir_open(const rc_hash_iterator_t* iterator, const char* path)
+{
+  void* handle = NULL;
+
+  if (!iterator->callbacks.filereader.dir_open) {
+    rc_hash_iterator_error(iterator, "No callback registered for opening directories");
+  }
+  else {
+    handle = iterator->callbacks.filereader.dir_open(path);
+    if (handle)
+      rc_hash_iterator_verbose_formatted(iterator, "Opened directory %s", path);
+  }
+
+  return handle;
+}
+
+int rc_dir_next(const rc_hash_iterator_t* iterator, void* dir_handle, char filename[], int filename_size)
+{
+  if (iterator->callbacks.filereader.dir_next)
+    return iterator->callbacks.filereader.dir_next(dir_handle, filename, (size_t)filename_size);
+
+  return 0;
+}
+
+int rc_dir_is_entry_dir(const rc_hash_iterator_t* iterator, void* dir_handle)
+{
+  if (iterator->callbacks.filereader.is_entry_dir)
+    return iterator->callbacks.filereader.is_entry_dir(dir_handle);
+
+  return 0;
+}
+
+void rc_dir_close(const rc_hash_iterator_t* iterator, void* dir_handle)
+{
+  if (iterator->callbacks.filereader.dir_close)
+    iterator->callbacks.filereader.dir_close(dir_handle);
 }
 
 /* ===================================================== */
@@ -510,7 +686,7 @@ static const char* rc_hash_algorithm_name(int algorithm_id)
 {
   switch (algorithm_id) {
     case RC_HASH_ALG_FULL_FILE: return "full file";
-    case RC_HASH_ALG_ROM_ARCADE: return "Arcade";
+    case RC_HASH_ALG_ZIP_ARCADE: return "Arcade";
     case RC_HASH_ALG_ROM_ARDUBOY: return "Arduboy";
     case RC_HASH_ALG_ZIP_ARDUBOYFX: return "Arduboy FX";
     case RC_HASH_ALG_ROM_DS: return "DS";
@@ -798,9 +974,6 @@ static int rc_hash_from_file(char hash[33], int algorithm_id, const rc_hash_iter
       return rc_hash_whole_file(hash, iterator);
 
 #ifndef RC_HASH_NO_ROM
-    case RC_HASH_ALG_ROM_ARCADE:
-      return rc_hash_arcade(hash, iterator);
-
     case RC_HASH_ALG_ROM_DS:
       return rc_hash_nintendo_ds(hash, iterator);
 
@@ -871,6 +1044,9 @@ static int rc_hash_from_file(char hash[33], int algorithm_id, const rc_hash_iter
 #endif
 
 #ifndef RC_HASH_NO_ZIP
+    case RC_HASH_ALG_ZIP_ARCADE:
+      return rc_hash_arcade(hash, iterator);
+
     case RC_HASH_ALG_ZIP_ARDUBOYFX:
       return rc_hash_arduboyfx(hash, iterator);
 
@@ -925,6 +1101,10 @@ static void rc_hash_reset_iterator(rc_hash_iterator_t* iterator) {
     iterator->callbacks.filereader.seek = filereader_seek;
     iterator->callbacks.filereader.tell = filereader_tell;
     iterator->callbacks.filereader.read = filereader_read;
+    iterator->callbacks.filereader.dir_open = filereader_dir_open;
+    iterator->callbacks.filereader.dir_next = filereader_dir_next;
+    iterator->callbacks.filereader.is_entry_dir = filereader_is_entry_dir;
+    iterator->callbacks.filereader.dir_close = filereader_dir_close;
   }
 
 #ifndef RC_HASH_NO_DISC
@@ -1030,9 +1210,11 @@ static void rc_hash_initialize_iterator_m3u(rc_hash_iterator_t* iterator, int da
 static void rc_hash_initialize_iterator_zip(rc_hash_iterator_t* iterator, int data) {
   (void)data;
 
-  iterator->algorithms[0] = RC_HASH_ALG_ROM_ARCADE;
 #ifndef RC_HASH_NO_ZIP
+  iterator->algorithms[0] = RC_HASH_ALG_ZIP_ARCADE;
   iterator->algorithms[1] = RC_HASH_ALG_ZIP_ZEEBO;
+#else
+  (void)iterator;
 #endif
 }
 
@@ -1040,7 +1222,6 @@ static const rc_hash_iterator_ext_handler_entry_t rc_hash_iterator_ext_handlers[
   { "2d", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* Sharp X1 floppy */
   { "3ds", rc_hash_initialize_iterator_single, RC_HASH_ALG_ENC_3DS }, /* 3DS decrypted ROM */
   { "3dsx", rc_hash_initialize_iterator_single, RC_HASH_ALG_ENC_3DS }, /* 3DS Homebrew */
-  { "7z", rc_hash_initialize_iterator_single, RC_HASH_ALG_ROM_ARCADE }, /* Arcade ROM set */
   { "83g", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* TI-83 package http://tibasicdev.wikidot.com/file-extensions */
   { "83p", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* TI-83 program */
   { "a26", rc_hash_initialize_iterator_single, RC_HASH_ALG_FULL_FILE }, /* Atari 2600 ROM */
@@ -1243,7 +1424,7 @@ int rc_hash_get_algorithm(const rc_hash_iterator_t* iterator, uint32_t system_id
       if (iterator->buffer && iterator->buffer_size > 4 && memcmp(iterator->buffer, "NEO\1", 4) == 0)
         return RC_HASH_ALG_ROM_NEOGEO;
 
-      return RC_HASH_ALG_ROM_ARCADE;
+      return RC_HASH_ALG_ZIP_ARCADE;
 
     case RC_SYSTEM_ARDUBOY:
       if (iterator->path && rc_path_compare_extension(iterator->path, "arduboy"))

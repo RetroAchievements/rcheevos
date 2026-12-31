@@ -83,6 +83,75 @@ static void _mock_file_close(void* file_handle)
     (void)file_handle;
 }
 
+struct rc_mock_dir_iterator {
+  size_t path_len;
+  size_t index;
+  int first;
+};
+
+static void* _mock_dir_open(const char* path)
+{
+  struct rc_mock_dir_iterator* dir = (struct rc_mock_dir_iterator*)calloc(1, sizeof(struct rc_mock_dir_iterator));
+  if (!dir)
+    return NULL;
+
+  dir->path_len = strlen(path);
+
+  for (dir->index = 0; dir->index < sizeof(mock_file_instance) / sizeof(mock_file_instance[0]); ++dir->index) {
+    if (!mock_file_instance[dir->index].path[0])
+      break;
+
+    if (strncmp(mock_file_instance[dir->index].path, path, dir->path_len) == 0) {
+      const char c = mock_file_instance[dir->index].path[dir->path_len];
+      if (c == '/' || c == '\\') {
+        dir->first = 1;
+        return dir;
+      }
+    }
+  }
+
+  free(dir);
+  return NULL;
+}
+
+static int _mock_dir_next(void* dir_handle, char path_utf8[], size_t path_utf8_size)
+{
+  struct rc_mock_dir_iterator* dir = (struct rc_mock_dir_iterator*)dir_handle;
+  if (dir->first) {
+    dir->first = 0;
+  }
+  else {
+    const char* path = mock_file_instance[dir->index].path;
+    for (++dir->index; dir->index < sizeof(mock_file_instance) / sizeof(mock_file_instance[0]); ++dir->index) {
+      if (!mock_file_instance[dir->index].path[0])
+        return 0;
+
+      if (strncmp(mock_file_instance[dir->index].path, path, dir->path_len) == 0) {
+        const char c = mock_file_instance[dir->index].path[dir->path_len];
+        if (c == '/' || c == '\\')
+          break;
+      }
+    }
+  }
+
+  if (dir->index == sizeof(mock_file_instance) / sizeof(mock_file_instance[0]))
+    return 0;
+
+  snprintf(path_utf8, path_utf8_size, "%s", &mock_file_instance[dir->index].path[dir->path_len + 1]);
+  return 1;
+}
+
+static int _mock_is_entry_dir(void* dir_handle)
+{
+  struct rc_mock_dir_iterator* dir = (struct rc_mock_dir_iterator*)dir_handle;
+  return mock_file_instance[dir->index].size == 0;
+}
+
+static void _mock_dir_close(void* dir_handle)
+{
+  free(dir_handle);
+}
+
 static void reset_mock_files()
 {
   size_t i;
@@ -101,6 +170,11 @@ void get_mock_filereader(struct rc_hash_filereader* reader)
   reader->tell = _mock_file_tell;
   reader->read = _mock_file_read;
   reader->close = _mock_file_close;
+
+  reader->dir_open = _mock_dir_open;
+  reader->dir_next = _mock_dir_next;
+  reader->is_entry_dir = _mock_is_entry_dir;
+  reader->dir_close = _mock_dir_close;
 
   reset_mock_files();
 }
