@@ -55,7 +55,7 @@ typedef struct rc_libretro_core_memory_info_t
 typedef void (RC_CCONV *rc_libretro_get_core_memory_info_func)(uint32_t id, rc_libretro_core_memory_info_t* info);
 
 RC_EXPORT int RC_CCONV rc_libretro_memory_init(rc_libretro_memory_regions_t* regions, const struct retro_memory_map* mmap,
-                            rc_libretro_get_core_memory_info_func get_core_memory_info, uint32_t console_id);
+                            rc_libretro_get_core_memory_info_func get_core_memory_info, uint32_t system_id);
 RC_EXPORT void RC_CCONV rc_libretro_memory_destroy(rc_libretro_memory_regions_t* regions);
 
 RC_EXPORT uint8_t* RC_CCONV rc_libretro_memory_find(const rc_libretro_memory_regions_t* regions, uint32_t address);

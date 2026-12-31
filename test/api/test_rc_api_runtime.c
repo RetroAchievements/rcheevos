@@ -182,7 +182,7 @@ static void test_process_fetch_game_data_response_empty() {
   ASSERT_PTR_NULL(fetch_game_data_response.response.error_message);
   ASSERT_NUM_EQUALS(fetch_game_data_response.id, 177);
   ASSERT_STR_EQUALS(fetch_game_data_response.title, "My Game");
-  ASSERT_NUM_EQUALS(fetch_game_data_response.console_id, 23);
+  ASSERT_NUM_EQUALS(fetch_game_data_response.system_id, 23);
   ASSERT_STR_EQUALS(fetch_game_data_response.image_name, "012345");
   ASSERT_STR_EQUALS(fetch_game_data_response.rich_presence_script, "");
   ASSERT_NUM_EQUALS(fetch_game_data_response.num_achievements, 0);
@@ -202,7 +202,7 @@ static void test_process_fetch_game_data_response_invalid_credentials() {
   ASSERT_STR_EQUALS(fetch_game_data_response.response.error_message, "Credentials invalid (0)");
   ASSERT_NUM_EQUALS(fetch_game_data_response.id, 0);
   ASSERT_PTR_NULL(fetch_game_data_response.title);
-  ASSERT_NUM_EQUALS(fetch_game_data_response.console_id, 0);
+  ASSERT_NUM_EQUALS(fetch_game_data_response.system_id, 0);
   ASSERT_PTR_NULL(fetch_game_data_response.image_name);
   ASSERT_PTR_NULL(fetch_game_data_response.rich_presence_script);
   ASSERT_NUM_EQUALS(fetch_game_data_response.num_achievements, 0);
@@ -222,7 +222,7 @@ static void test_process_fetch_game_data_response_not_found() {
   ASSERT_STR_EQUALS(fetch_game_data_response.response.error_message, "Unknown game");
   ASSERT_NUM_EQUALS(fetch_game_data_response.id, 0);
   ASSERT_PTR_NULL(fetch_game_data_response.title);
-  ASSERT_NUM_EQUALS(fetch_game_data_response.console_id, 0);
+  ASSERT_NUM_EQUALS(fetch_game_data_response.system_id, 0);
   ASSERT_PTR_NULL(fetch_game_data_response.image_name);
   ASSERT_PTR_NULL(fetch_game_data_response.rich_presence_script);
   ASSERT_NUM_EQUALS(fetch_game_data_response.num_achievements, 0);
@@ -259,7 +259,7 @@ static void test_process_fetch_game_data_response_achievements() {
   ASSERT_PTR_NULL(fetch_game_data_response.response.error_message);
   ASSERT_NUM_EQUALS(fetch_game_data_response.id, 20);
   ASSERT_STR_EQUALS(fetch_game_data_response.title, "Another Amazing Game");
-  ASSERT_NUM_EQUALS(fetch_game_data_response.console_id, 19);
+  ASSERT_NUM_EQUALS(fetch_game_data_response.system_id, 19);
   ASSERT_STR_EQUALS(fetch_game_data_response.image_name, "112233");
   ASSERT_STR_EQUALS(fetch_game_data_response.rich_presence_script, "");
   ASSERT_NUM_EQUALS(fetch_game_data_response.num_achievements, 4);
@@ -482,7 +482,7 @@ static void test_process_fetch_game_data_response_achievement_null_author()
   ASSERT_PTR_NULL(fetch_game_data_response.response.error_message);
   ASSERT_NUM_EQUALS(fetch_game_data_response.id, 20);
   ASSERT_STR_EQUALS(fetch_game_data_response.title, "Another Amazing Game");
-  ASSERT_NUM_EQUALS(fetch_game_data_response.console_id, 19);
+  ASSERT_NUM_EQUALS(fetch_game_data_response.system_id, 19);
   ASSERT_STR_EQUALS(fetch_game_data_response.image_name, "112233");
   ASSERT_STR_EQUALS(fetch_game_data_response.rich_presence_script, "");
   ASSERT_NUM_EQUALS(fetch_game_data_response.num_achievements, 4);
@@ -584,7 +584,7 @@ static void test_process_fetch_game_data_response_leaderboards() {
   ASSERT_NUM_EQUALS(fetch_game_data_response.response.succeeded, 1);
   ASSERT_PTR_NULL(fetch_game_data_response.response.error_message);
   ASSERT_STR_EQUALS(fetch_game_data_response.title, "Another Amazing Game");
-  ASSERT_NUM_EQUALS(fetch_game_data_response.console_id, 19);
+  ASSERT_NUM_EQUALS(fetch_game_data_response.system_id, 19);
   ASSERT_STR_EQUALS(fetch_game_data_response.image_name, "112233");
   ASSERT_STR_EQUALS(fetch_game_data_response.rich_presence_script, "");
   ASSERT_NUM_EQUALS(fetch_game_data_response.num_achievements, 0);
@@ -637,7 +637,7 @@ static void test_process_fetch_game_data_response_rich_presence() {
   ASSERT_NUM_EQUALS(fetch_game_data_response.response.succeeded, 1);
   ASSERT_PTR_NULL(fetch_game_data_response.response.error_message);
   ASSERT_STR_EQUALS(fetch_game_data_response.title, "Some Other Game");
-  ASSERT_NUM_EQUALS(fetch_game_data_response.console_id, 2);
+  ASSERT_NUM_EQUALS(fetch_game_data_response.system_id, 2);
   ASSERT_STR_EQUALS(fetch_game_data_response.image_name, "000001");
   ASSERT_STR_EQUALS(fetch_game_data_response.image_url, "http://host/Images/000001.png");
   ASSERT_STR_EQUALS(fetch_game_data_response.rich_presence_script, "Display:\r\nTest\r\n");
@@ -661,7 +661,7 @@ static void test_process_fetch_game_data_response_rich_presence_null() {
   ASSERT_NUM_EQUALS(fetch_game_data_response.response.succeeded, 1);
   ASSERT_PTR_NULL(fetch_game_data_response.response.error_message);
   ASSERT_STR_EQUALS(fetch_game_data_response.title, "Some Other Game");
-  ASSERT_NUM_EQUALS(fetch_game_data_response.console_id, 2);
+  ASSERT_NUM_EQUALS(fetch_game_data_response.system_id, 2);
   ASSERT_STR_EQUALS(fetch_game_data_response.image_name, "000001");
   ASSERT_STR_EQUALS(fetch_game_data_response.image_url, "https://media.retroachievements.org/Images/000001.png");
   ASSERT_STR_EQUALS(fetch_game_data_response.rich_presence_script, "");
@@ -685,7 +685,7 @@ static void test_process_fetch_game_data_response_rich_presence_tab() {
   ASSERT_NUM_EQUALS(fetch_game_data_response.response.succeeded, 1);
   ASSERT_PTR_NULL(fetch_game_data_response.response.error_message);
   ASSERT_STR_EQUALS(fetch_game_data_response.title, "Some Other Game");
-  ASSERT_NUM_EQUALS(fetch_game_data_response.console_id, 2);
+  ASSERT_NUM_EQUALS(fetch_game_data_response.system_id, 2);
   ASSERT_STR_EQUALS(fetch_game_data_response.image_name, "000001");
   ASSERT_STR_EQUALS(fetch_game_data_response.image_url, "https://media.retroachievements.org/Images/000001.png");
   ASSERT_STR_EQUALS(fetch_game_data_response.rich_presence_script, "Display:\r\nTest\tTab\r\n");
@@ -784,7 +784,7 @@ static void test_process_fetch_game_sets_response_empty() {
   ASSERT_PTR_NULL(fetch_game_sets_response.response.error_message);
   ASSERT_NUM_EQUALS(fetch_game_sets_response.id, 177);
   ASSERT_STR_EQUALS(fetch_game_sets_response.title, "My Game");
-  ASSERT_NUM_EQUALS(fetch_game_sets_response.console_id, 23);
+  ASSERT_NUM_EQUALS(fetch_game_sets_response.system_id, 23);
   ASSERT_STR_EQUALS(fetch_game_sets_response.image_name, "012345");
   ASSERT_STR_EQUALS(fetch_game_sets_response.image_url, "http://server/Images/012345.png");
   ASSERT_STR_EQUALS(fetch_game_sets_response.rich_presence_script, "");
@@ -817,7 +817,7 @@ static void test_process_fetch_game_sets_response_invalid_credentials() {
   ASSERT_STR_EQUALS(fetch_game_sets_response.response.error_message, "Credentials invalid (0)");
   ASSERT_NUM_EQUALS(fetch_game_sets_response.id, 0);
   ASSERT_PTR_NULL(fetch_game_sets_response.title);
-  ASSERT_NUM_EQUALS(fetch_game_sets_response.console_id, 0);
+  ASSERT_NUM_EQUALS(fetch_game_sets_response.system_id, 0);
   ASSERT_PTR_NULL(fetch_game_sets_response.image_name);
   ASSERT_PTR_NULL(fetch_game_sets_response.rich_presence_script);
   ASSERT_NUM_EQUALS(fetch_game_sets_response.num_sets, 0);
@@ -838,7 +838,7 @@ static void test_process_fetch_game_sets_response_not_found() {
   ASSERT_STR_EQUALS(fetch_game_sets_response.response.error_message, "Unknown game");
   ASSERT_NUM_EQUALS(fetch_game_sets_response.id, 0);
   ASSERT_PTR_NULL(fetch_game_sets_response.title);
-  ASSERT_NUM_EQUALS(fetch_game_sets_response.console_id, 0);
+  ASSERT_NUM_EQUALS(fetch_game_sets_response.system_id, 0);
   ASSERT_PTR_NULL(fetch_game_sets_response.image_name);
   ASSERT_PTR_NULL(fetch_game_sets_response.rich_presence_script);
   ASSERT_NUM_EQUALS(fetch_game_sets_response.num_sets, 0);
@@ -890,7 +890,7 @@ static void test_process_fetch_game_sets_response_achievements() {
   ASSERT_PTR_NULL(fetch_game_sets_response.response.error_message);
   ASSERT_NUM_EQUALS(fetch_game_sets_response.id, 20);
   ASSERT_STR_EQUALS(fetch_game_sets_response.title, "Another Amazing Game");
-  ASSERT_NUM_EQUALS(fetch_game_sets_response.console_id, 19);
+  ASSERT_NUM_EQUALS(fetch_game_sets_response.system_id, 19);
   ASSERT_STR_EQUALS(fetch_game_sets_response.image_name, "112233");
   ASSERT_STR_EQUALS(fetch_game_sets_response.image_url, "http://server/Images/112233.png");
   ASSERT_STR_EQUALS(fetch_game_sets_response.rich_presence_script, "");
@@ -1047,7 +1047,7 @@ static void test_process_fetch_game_sets_response_leaderboards() {
   ASSERT_PTR_NULL(fetch_game_sets_response.response.error_message);
   ASSERT_NUM_EQUALS(fetch_game_sets_response.id, 20);
   ASSERT_STR_EQUALS(fetch_game_sets_response.title, "Another Amazing Game");
-  ASSERT_NUM_EQUALS(fetch_game_sets_response.console_id, 19);
+  ASSERT_NUM_EQUALS(fetch_game_sets_response.system_id, 19);
   ASSERT_STR_EQUALS(fetch_game_sets_response.image_name, "112233");
   ASSERT_STR_EQUALS(fetch_game_sets_response.image_url, "http://server/Images/112233.png");
   ASSERT_STR_EQUALS(fetch_game_sets_response.rich_presence_script, "");
@@ -1117,7 +1117,7 @@ static void test_process_fetch_game_sets_response_rich_presence() {
   ASSERT_PTR_NULL(fetch_game_sets_response.response.error_message);
   ASSERT_NUM_EQUALS(fetch_game_sets_response.id, 99);
   ASSERT_STR_EQUALS(fetch_game_sets_response.title, "Some Other Game");
-  ASSERT_NUM_EQUALS(fetch_game_sets_response.console_id, 2);
+  ASSERT_NUM_EQUALS(fetch_game_sets_response.system_id, 2);
   ASSERT_STR_EQUALS(fetch_game_sets_response.image_name, "000001");
   ASSERT_STR_EQUALS(fetch_game_sets_response.image_url, "http://server/Images/000001.png");
   ASSERT_STR_EQUALS(fetch_game_sets_response.rich_presence_script, "Display:\r\nTest\r\n");
@@ -1158,7 +1158,7 @@ static void test_process_fetch_game_sets_response_rich_presence_null() {
   ASSERT_PTR_NULL(fetch_game_sets_response.response.error_message);
   ASSERT_NUM_EQUALS(fetch_game_sets_response.id, 99);
   ASSERT_STR_EQUALS(fetch_game_sets_response.title, "Some Other Game");
-  ASSERT_NUM_EQUALS(fetch_game_sets_response.console_id, 2);
+  ASSERT_NUM_EQUALS(fetch_game_sets_response.system_id, 2);
   ASSERT_STR_EQUALS(fetch_game_sets_response.image_name, "000001");
   ASSERT_STR_EQUALS(fetch_game_sets_response.image_url, "http://server/Images/000001.png");
   ASSERT_STR_EQUALS(fetch_game_sets_response.rich_presence_script, "");
@@ -1229,7 +1229,7 @@ static void test_process_fetch_game_sets_response_challenge_subset() {
   ASSERT_PTR_NULL(fetch_game_sets_response.response.error_message);
   ASSERT_NUM_EQUALS(fetch_game_sets_response.id, 20);
   ASSERT_STR_EQUALS(fetch_game_sets_response.title, "Another Amazing Game");
-  ASSERT_NUM_EQUALS(fetch_game_sets_response.console_id, 19);
+  ASSERT_NUM_EQUALS(fetch_game_sets_response.system_id, 19);
   ASSERT_STR_EQUALS(fetch_game_sets_response.image_name, "112233");
   ASSERT_STR_EQUALS(fetch_game_sets_response.image_url, "http://server/Images/112233.png");
   ASSERT_STR_EQUALS(fetch_game_sets_response.rich_presence_script, "");
@@ -1401,7 +1401,7 @@ static void test_process_fetch_game_sets_response_specialty_subset() {
   ASSERT_PTR_NULL(fetch_game_sets_response.response.error_message);
   ASSERT_NUM_EQUALS(fetch_game_sets_response.id, 20);
   ASSERT_STR_EQUALS(fetch_game_sets_response.title, "Another Amazing Game");
-  ASSERT_NUM_EQUALS(fetch_game_sets_response.console_id, 19);
+  ASSERT_NUM_EQUALS(fetch_game_sets_response.system_id, 19);
   ASSERT_STR_EQUALS(fetch_game_sets_response.image_name, "112233");
   ASSERT_STR_EQUALS(fetch_game_sets_response.image_url, "http://server/Images/112233.png");
   ASSERT_STR_EQUALS(fetch_game_sets_response.rich_presence_script, "");
@@ -1596,7 +1596,7 @@ static void test_process_fetch_game_sets_response_exclusive_subset() {
   ASSERT_PTR_NULL(fetch_game_sets_response.response.error_message);
   ASSERT_NUM_EQUALS(fetch_game_sets_response.id, 20);
   ASSERT_STR_EQUALS(fetch_game_sets_response.title, "Another Amazing Game");
-  ASSERT_NUM_EQUALS(fetch_game_sets_response.console_id, 19);
+  ASSERT_NUM_EQUALS(fetch_game_sets_response.system_id, 19);
   ASSERT_STR_EQUALS(fetch_game_sets_response.image_name, "112233");
   ASSERT_STR_EQUALS(fetch_game_sets_response.image_url, "http://server/Images/112233.png");
   ASSERT_STR_EQUALS(fetch_game_sets_response.rich_presence_script, "");

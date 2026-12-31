@@ -75,11 +75,12 @@
     <ClCompile Include="..\runtime\rc_alloc.c" />
     <ClCompile Include="..\runtime\rc_condition.c" />
     <ClCompile Include="..\runtime\rc_condset.c" />
-    <ClCompile Include="..\runtime\rc_consoleinfo.c" />
     <ClCompile Include="..\runtime\rc_format.c" />
     <ClCompile Include="..\runtime\rc_lboard.c" />
     <ClCompile Include="..\runtime\rc_memref.c" />
     <ClCompile Include="..\runtime\rc_operand.c" />
+    <ClCompile Include="..\runtime\rc_system_memory.c" />
+    <ClCompile Include="..\runtime\rc_system_names.c" />
     <ClCompile Include="..\runtime\rc_typed_value.c" />
     <ClCompile Include="..\runtime\rc_validate.c" />
     <ClCompile Include="..\runtime\rc_richpresence.c" />
@@ -111,11 +112,11 @@
     <ClInclude Include="..\..\include\rc_client.h" />
     <ClInclude Include="..\..\include\rc_client_callbacks.h" />
     <ClInclude Include="..\..\include\rc_client_raintegration.h" />
-    <ClInclude Include="..\..\include\rc_consoles.h" />
     <ClInclude Include="..\..\include\rc_error.h" />
     <ClInclude Include="..\..\include\rc_export.h" />
     <ClInclude Include="..\..\include\rc_hash.h" />
     <ClInclude Include="..\..\include\rc_runtime.h" />
+    <ClInclude Include="..\..\include\rc_systems.h" />
     <ClInclude Include="..\..\include\rc_util.h" />
     <ClInclude Include="..\api\rc_api_common.h" />
     <ClInclude Include="..\hash\aes.h" />

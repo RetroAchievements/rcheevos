@@ -379,7 +379,7 @@ static void test_hash_arcade()
   mock_file(2, "game.zip", zip_contents, zip_size);
 
   /* test file hash */
-  result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_ARCADE, "game.zip");
+  result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_ARCADE, "game.zip");
 
   /* test file identification from iterator */
   struct rc_hash_iterator iterator;
@@ -388,7 +388,7 @@ static void test_hash_arcade()
   rc_hash_destroy_iterator(&iterator);
 
   /* test directory hash */
-  result_dir = rc_hash_generate_from_file(hash_dir, RC_CONSOLE_ARCADE, "game");
+  result_dir = rc_hash_generate_from_file(hash_dir, RC_SYSTEM_ARCADE, "game");
 
   /* validation */
   ASSERT_NUM_EQUALS(result_file, 1);
@@ -429,7 +429,7 @@ static void test_hash_arduboy_fx()
   mock_file(0, "game.arduboy", zip_contents, zip_size);
 
   /* test file hash */
-  result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_ARDUBOY, "game.arduboy");
+  result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_ARDUBOY, "game.arduboy");
 
   /* test file identification from iterator */
   struct rc_hash_iterator iterator;
@@ -475,7 +475,7 @@ static void test_hash_msdos_dosz()
   mock_file(0, "game.dosz", zip_contents, zip_size);
 
   /* test file hash */
-  result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_MS_DOS, "game.dosz");
+  result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_MS_DOS, "game.dosz");
 
   /* test file identification from iterator */
   struct rc_hash_iterator iterator;
@@ -510,7 +510,7 @@ static void test_hash_msdos_dosz_zip64()
   mock_file(0, "game.dosz", zip_contents, zip_size);
 
   /* test file hash */
-  result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_MS_DOS, "game.dosz");
+  result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_MS_DOS, "game.dosz");
 
   /* validation */
   ASSERT_NUM_EQUALS(result_file, 1);
@@ -540,7 +540,7 @@ static void test_hash_msdos_dosz_with_dosc()
   mock_file(1, "game.dosc", zip_contents, zip_size);
 
   /* test file hash */
-  result_dosc = rc_hash_generate_from_file(hash_dosc, RC_CONSOLE_MS_DOS, "game.dosz");
+  result_dosc = rc_hash_generate_from_file(hash_dosc, RC_SYSTEM_MS_DOS, "game.dosz");
 
   /* validation */
   ASSERT_NUM_EQUALS(result_dosc, 1);
@@ -578,15 +578,15 @@ static void test_hash_msdos_dosz_with_parent()
   mock_file(1, "child.dosz", dosc_contents, dosc_size);
 
   /* test file hash */
-  result_dosz = rc_hash_generate_from_file(hash_dosz, RC_CONSOLE_MS_DOS, "child.dosz");
+  result_dosz = rc_hash_generate_from_file(hash_dosz, RC_SYSTEM_MS_DOS, "child.dosz");
 
   /* test file hash with base.dosc also existing */
   mock_file(2, "base.dosc", dosz_contents, dosz_size);
-  result_dosc = rc_hash_generate_from_file(hash_dosc, RC_CONSOLE_MS_DOS, "child.dosz");
+  result_dosc = rc_hash_generate_from_file(hash_dosc, RC_SYSTEM_MS_DOS, "child.dosz");
 
   /* test file hash with child.dosc also existing */
   mock_file(3, "child.dosc", dosz_contents, dosz_size);
-  result_dosc2 = rc_hash_generate_from_file(hash_dosc2, RC_CONSOLE_MS_DOS, "child.dosz");
+  result_dosc2 = rc_hash_generate_from_file(hash_dosc2, RC_SYSTEM_MS_DOS, "child.dosz");
 
   /* validation */
   ASSERT_NUM_EQUALS(result_dosz, 1);
@@ -636,7 +636,7 @@ static void test_hash_zeebo_zip(const char* folder)
   mock_file(0, "game.zip", zip_contents, zip_size);
 
   /* test file hash */
-  result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_ZEEBO, "game.zip");
+  result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_ZEEBO, "game.zip");
 
   /* test file identification from iterator - arcade is tried first */
   struct rc_hash_iterator iterator;
@@ -675,8 +675,8 @@ static void test_hash_zeebo_zip_matches_directory_records()
   mock_file(0, "game.zip", zip_contents, zip_size);
   mock_file(1, "game.dosz", zip_contents, zip_size);
 
-  result_zeebo = rc_hash_generate_from_file(hash_zeebo, RC_CONSOLE_ZEEBO, "game.zip");
-  result_dosz = rc_hash_generate_from_file(hash_dosz, RC_CONSOLE_MS_DOS, "game.dosz");
+  result_zeebo = rc_hash_generate_from_file(hash_zeebo, RC_SYSTEM_ZEEBO, "game.zip");
+  result_dosz = rc_hash_generate_from_file(hash_dosz, RC_SYSTEM_MS_DOS, "game.dosz");
 
   /* ...hashes like any other zip hashed from its directory, which hashes every file */
   ASSERT_NUM_EQUALS(result_zeebo, 1);
@@ -708,7 +708,7 @@ static void test_hash_zeebo_zip_multiple_modules()
 
   mock_file(0, "game.zip", zip_contents, zip_size);
 
-  result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_ZEEBO, "game.zip");
+  result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_ZEEBO, "game.zip");
 
   /* validation - only the game's module and manifest are hashed */
   ASSERT_NUM_EQUALS(result_file, 1);
@@ -731,7 +731,7 @@ static void test_hash_zeebo_zip_without_manifest()
 
   mock_file(0, "game.zip", zip_contents, zip_size);
 
-  ASSERT_NUM_EQUALS(rc_hash_generate_from_file(hash_file, RC_CONSOLE_ZEEBO, "game.zip"), 0);
+  ASSERT_NUM_EQUALS(rc_hash_generate_from_file(hash_file, RC_SYSTEM_ZEEBO, "game.zip"), 0);
 }
 
 static void test_hash_zeebo_zip_without_module()
@@ -751,7 +751,7 @@ static void test_hash_zeebo_zip_without_module()
   mock_file(0, "game.zip", zip_contents, zip_size);
 
   /* a module outside of mod/<id>/ has no manifest to go with it */
-  ASSERT_NUM_EQUALS(rc_hash_generate_from_file(hash_file, RC_CONSOLE_ZEEBO, "game.zip"), 0);
+  ASSERT_NUM_EQUALS(rc_hash_generate_from_file(hash_file, RC_SYSTEM_ZEEBO, "game.zip"), 0);
 }
 
 static void test_hash_zeebo_extracted(const char* mod_path, const char* mif_path)
@@ -764,7 +764,7 @@ static void test_hash_zeebo_extracted(const char* mod_path, const char* mif_path
   mock_file_text(1, mif_path, zeebo_peteca_mif);
 
   /* test file hash */
-  result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_ZEEBO, mod_path);
+  result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_ZEEBO, mod_path);
 
   /* test file identification from iterator */
   struct rc_hash_iterator iterator;
@@ -786,7 +786,7 @@ static void test_hash_zeebo_extracted_without_manifest()
 
   mock_file_text(0, "Peteca/mod/279159/peteca.mod", zeebo_peteca_mod);
 
-  ASSERT_NUM_EQUALS(rc_hash_generate_from_file(hash_file, RC_CONSOLE_ZEEBO, "Peteca/mod/279159/peteca.mod"), 0);
+  ASSERT_NUM_EQUALS(rc_hash_generate_from_file(hash_file, RC_SYSTEM_ZEEBO, "Peteca/mod/279159/peteca.mod"), 0);
 }
 
 static void test_hash_zeebo_extracted_outside_layout()
@@ -797,7 +797,7 @@ static void test_hash_zeebo_extracted_outside_layout()
   mock_file_text(0, "Peteca/peteca.mod", zeebo_peteca_mod);
   mock_file_text(1, "Peteca/mif/279159.mif", zeebo_peteca_mif);
 
-  ASSERT_NUM_EQUALS(rc_hash_generate_from_file(hash_file, RC_CONSOLE_ZEEBO, "Peteca/peteca.mod"), 0);
+  ASSERT_NUM_EQUALS(rc_hash_generate_from_file(hash_file, RC_SYSTEM_ZEEBO, "Peteca/peteca.mod"), 0);
 }
 
 static void test_hash_zeebo_extracted_long_path()
@@ -812,11 +812,11 @@ static void test_hash_zeebo_extracted_long_path()
   mock_file_text(1, "Peteca/mif/279159.mif", zeebo_peteca_mif);
   mock_file_text(2, too_long, zeebo_peteca_mod);
 
-  ASSERT_NUM_EQUALS(rc_hash_generate_from_file(hash_file, RC_CONSOLE_ZEEBO, longest), 1);
+  ASSERT_NUM_EQUALS(rc_hash_generate_from_file(hash_file, RC_SYSTEM_ZEEBO, longest), 1);
   ASSERT_STR_EQUALS(hash_file, "71f890379e592837a962ff577ae0de2b");
 
   /* one more character doesn't fit in a directory record */
-  ASSERT_NUM_EQUALS(rc_hash_generate_from_file(hash_file, RC_CONSOLE_ZEEBO, too_long), 0);
+  ASSERT_NUM_EQUALS(rc_hash_generate_from_file(hash_file, RC_SYSTEM_ZEEBO, too_long), 0);
 }
 
 static void test_hash_zeebo_buffer()
@@ -824,7 +824,7 @@ static void test_hash_zeebo_buffer()
   char hash_buffer[33];
 
   /* a module alone doesn't identify a game */
-  ASSERT_NUM_EQUALS(rc_hash_generate_from_buffer(hash_buffer, RC_CONSOLE_ZEEBO,
+  ASSERT_NUM_EQUALS(rc_hash_generate_from_buffer(hash_buffer, RC_SYSTEM_ZEEBO,
     (const uint8_t*)zeebo_peteca_mod, sizeof(zeebo_peteca_mod) - 1), 0);
 }
 

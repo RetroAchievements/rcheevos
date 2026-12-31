@@ -214,12 +214,12 @@ typedef void(RC_CCONV* rc_client_fetch_all_user_progress_callback_t)(int result,
                                                                      rc_client_t* client, void* callback_userdata);
 
 /**
- * Starts an asynchronous request for all progress for the given console.
- * This query returns the total number of achievements for all games tracked by this console, as well as
+ * Starts an asynchronous request for all progress for the given system.
+ * This query returns the total number of achievements for all games tracked by this system, as well as
  * the user's achievement unlock count for both casual and hardcore modes.
  */
 RC_EXPORT rc_client_async_handle_t* RC_CCONV
-rc_client_begin_fetch_all_user_progress(rc_client_t* client, uint32_t console_id,
+rc_client_begin_fetch_all_user_progress(rc_client_t* client, uint32_t system_id,
                                         rc_client_fetch_all_user_progress_callback_t callback, void* callback_userdata);
 
 /**
@@ -236,7 +236,7 @@ RC_EXPORT void RC_CCONV rc_client_destroy_all_user_progress(rc_client_all_user_p
  * Start loading an unidentified game.
  */
 RC_EXPORT rc_client_async_handle_t* RC_CCONV rc_client_begin_identify_and_load_game(rc_client_t* client,
-    uint32_t console_id, const char* file_path,
+    uint32_t system_id, const char* file_path,
     const uint8_t* data, size_t data_size,
     rc_client_callback_t callback, void* callback_userdata);
 
@@ -279,7 +279,7 @@ RC_EXPORT void RC_CCONV rc_client_unload_game(rc_client_t* client);
 
 typedef struct rc_client_game_t {
   uint32_t id;
-  uint32_t console_id;
+  uint32_t system_id;
   const char* title;
   const char* hash;
   const char* badge_name;
@@ -373,12 +373,12 @@ typedef void(RC_CCONV* rc_client_fetch_hash_library_callback_t)(int result, cons
                                                                 void* callback_userdata);
 
 /**
- * Starts an asynchronous request for all hashes for the given console.
+ * Starts an asynchronous request for all hashes for the given system.
  * This request returns a mapping from hashes to the game's unique identifier. A single game may have multiple
  * hashes in the case of multi-disc games, or variants that are still compatible with the same achievement set.
  */
 RC_EXPORT rc_client_async_handle_t* RC_CCONV rc_client_begin_fetch_hash_library(
-  rc_client_t* client, uint32_t console_id, rc_client_fetch_hash_library_callback_t callback, void* callback_userdata);
+  rc_client_t* client, uint32_t system_id, rc_client_fetch_hash_library_callback_t callback, void* callback_userdata);
 
 /**
  * Destroys a previously-allocated result from the rc_client_destroy_hash_library() callback.
@@ -463,13 +463,13 @@ typedef void(RC_CCONV* rc_client_fetch_game_list_callback_t)(int result, const c
                                                              void* callback_userdata);
 
 /**
- * Starts an asynchronous request for all games for the given console.
- * This request returns the game metadata and supported/unsupported hashes for each game on the console,
+ * Starts an asynchronous request for all games for the given system.
+ * This request returns the game metadata and supported/unsupported hashes for each game on the system,
  * described by the rc_client_game_list_entry_t struct. After use, the list should be freed by calling
  * the rc_client_destroy_game_list() function.
  */
 RC_EXPORT rc_client_async_handle_t* RC_CCONV rc_client_begin_fetch_game_list(
-  rc_client_t* client, uint32_t console_id, rc_client_fetch_game_list_callback_t callback, void* callback_userdata);
+  rc_client_t* client, uint32_t system_id, rc_client_fetch_game_list_callback_t callback, void* callback_userdata);
 
 /**
  * Destroys a previously-allocated result from the rc_client_begin_fetch_game_list() callback.

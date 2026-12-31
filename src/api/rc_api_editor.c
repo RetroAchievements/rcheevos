@@ -629,7 +629,7 @@ int rc_api_init_add_game_hash_request_hosted(rc_api_request_t* request,
 
   rc_api_url_build_dorequest_url(request, host);
 
-  if (api_params->console_id == 0)
+  if (api_params->system_id == 0)
     return RC_INVALID_STATE;
   if (!api_params->hash || !*api_params->hash)
     return RC_INVALID_STATE;
@@ -640,7 +640,7 @@ int rc_api_init_add_game_hash_request_hosted(rc_api_request_t* request,
   if (!rc_api_url_build_dorequest(&builder, "submitgametitle", api_params->username, api_params->api_token))
     return builder.result;
 
-  rc_url_builder_append_unum_param(&builder, "c", api_params->console_id);
+  rc_url_builder_append_unum_param(&builder, "c", api_params->system_id);
   rc_url_builder_append_str_param(&builder, "m", api_params->hash);
   if (api_params->title)
     rc_url_builder_append_str_param(&builder, "i", api_params->title);

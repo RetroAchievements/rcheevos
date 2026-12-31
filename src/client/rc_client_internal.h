@@ -40,7 +40,7 @@ typedef void (RC_CCONV *rc_client_post_process_game_sets_response_t)(const struc
 typedef int (RC_CCONV *rc_client_can_submit_achievement_unlock_t)(uint32_t achievement_id, struct rc_client_t* client);
 typedef int (RC_CCONV *rc_client_can_submit_leaderboard_entry_t)(uint32_t leaderboard_id, struct rc_client_t* client);
 typedef int (RC_CCONV *rc_client_rich_presence_override_t)(struct rc_client_t* client, char buffer[], size_t buffersize);
-typedef uint32_t (RC_CCONV* rc_client_identify_hash_func_t)(uint32_t console_id, const char* hash,
+typedef uint32_t (RC_CCONV* rc_client_identify_hash_func_t)(uint32_t system_id, const char* hash,
                   struct rc_client_t* client, void* callback_userdata);
 
 typedef struct rc_client_callbacks_t {

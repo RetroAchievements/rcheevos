@@ -10,17 +10,17 @@
 #include <stdlib.h>
 
 /* in test_hash.c */
-void test_hash_full_file(uint32_t console_id, const char* filename, size_t size, const char* expected_md5);
-void test_hash_m3u(uint32_t console_id, const char* filename, size_t size, const char* expected_md5);
+void test_hash_full_file(uint32_t system_id, const char* filename, size_t size, const char* expected_md5);
+void test_hash_m3u(uint32_t system_id, const char* filename, size_t size, const char* expected_md5);
 
 /* ========================================================================= */
 
-static void test_hash_unknown_format(uint32_t console_id, const char* path)
+static void test_hash_unknown_format(uint32_t system_id, const char* path)
 {
   char hash_file[33] = "", hash_iterator[33] = "";
 
   /* test file hash (won't match) */
-  int result_file = rc_hash_generate_from_file(hash_file, console_id, path);
+  int result_file = rc_hash_generate_from_file(hash_file, system_id, path);
 
   /* test file identification from iterator (won't match) */
   int result_iterator;
@@ -50,7 +50,7 @@ static void test_hash_3do_bin()
   mock_file(0, "game.bin", image, image_size);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_3DO, "game.bin");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_3DO, "game.bin");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -83,7 +83,7 @@ static void test_hash_3do_cue()
   mock_file(1, "game.cue", (uint8_t*)"game.bin", 8);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_3DO, "game.cue");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_3DO, "game.cue");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -114,7 +114,7 @@ static void test_hash_3do_iso()
   mock_file(0, "game.iso", image, image_size);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_3DO, "game.iso");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_3DO, "game.iso");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -148,7 +148,7 @@ static void test_hash_3do_invalid_header()
   mock_file(0, "game.bin", image, image_size);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_3DO, "game.bin");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_3DO, "game.bin");
 
   /* cleanup */
   free(image);
@@ -172,7 +172,7 @@ static void test_hash_3do_launchme_case_insensitive()
   mock_file(0, "game.bin", image, image_size);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_3DO, "game.bin");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_3DO, "game.bin");
 
   /* cleanup */
   free(image);
@@ -193,7 +193,7 @@ static void test_hash_3do_no_launchme()
   mock_file(0, "game.bin", image, image_size);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_3DO, "game.bin");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_3DO, "game.bin");
 
   /* cleanup */
   free(image);
@@ -213,7 +213,7 @@ static void test_hash_3do_long_directory()
   mock_file(0, "game.bin", image, image_size);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_3DO, "game.bin");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_3DO, "game.bin");
 
   /* cleanup */
   free(image);
@@ -250,7 +250,7 @@ static void test_hash_atari_jaguar_cd()
   rc_hash_init_default_cdreader(); /* want to test actual FIRST_OF_SECOND_SESSION calculation */
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_ATARI_JAGUAR_CD, "game.cue");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_ATARI_JAGUAR_CD, "game.cue");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -297,7 +297,7 @@ static void test_hash_atari_jaguar_cd_byteswapped()
   rc_hash_init_default_cdreader(); /* want to test actual FIRST_OF_SECOND_SESSION calculation */
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_ATARI_JAGUAR_CD, "game.cue");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_ATARI_JAGUAR_CD, "game.cue");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -344,7 +344,7 @@ static void test_hash_atari_jaguar_cd_track3()
   rc_hash_init_default_cdreader(); /* want to test actual FIRST_OF_SECOND_SESSION calculation */
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_ATARI_JAGUAR_CD, "game.cue");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_ATARI_JAGUAR_CD, "game.cue");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -392,7 +392,7 @@ static void test_hash_atari_jaguar_cd_no_header()
   rc_hash_init_default_cdreader(); /* want to test actual FIRST_OF_SECOND_SESSION calculation */
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_ATARI_JAGUAR_CD, "game.cue");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_ATARI_JAGUAR_CD, "game.cue");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -433,7 +433,7 @@ static void test_hash_atari_jaguar_cd_no_sessions()
   rc_hash_init_default_cdreader(); /* want to test actual FIRST_OF_SECOND_SESSION calculation */
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_ATARI_JAGUAR_CD, "game.cue");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_ATARI_JAGUAR_CD, "game.cue");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -493,7 +493,7 @@ static void test_hash_atari_jaguar_cd_homebrew()
   _rc_hash_jaguar_cd_homebrew_hash = "4e4114b2675eff21bb77dd41e141ddd6"; /* mock the hash of the homebrew bootloader */
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_ATARI_JAGUAR_CD, "game.cue");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_ATARI_JAGUAR_CD, "game.cue");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -532,7 +532,7 @@ static void test_hash_dreamcast_single_bin()
   mock_cd_num_tracks(3);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_DREAMCAST, "game.gdi");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_DREAMCAST, "game.gdi");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -568,7 +568,7 @@ static void test_hash_dreamcast_split_bin()
   mock_cd_num_tracks(26);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_DREAMCAST, "game.gdi");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_DREAMCAST, "game.gdi");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -626,7 +626,7 @@ static void test_hash_dreamcast_cue()
   rc_hash_init_default_cdreader(); /* want to test actual first_track_sector calculation */
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_DREAMCAST, "game.cue");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_DREAMCAST, "game.cue");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -665,7 +665,7 @@ static void test_hash_dreamcast_cue_buffered()
   rc_hash_init_default_cdreader(); /* want to test actual first_track_sector calculation */
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_DREAMCAST, "game.cue");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_DREAMCAST, "game.cue");
 
   /* test file identification from iterator with buffered cue file */
   int result_iterator;
@@ -709,7 +709,7 @@ static void test_hash_fm_towns_iso()
   mock_file(0, "game.iso", image, image_size);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_FM_TOWNS, "game.iso");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_FM_TOWNS, "game.iso");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -745,7 +745,7 @@ static void test_hash_fm_towns_ipl4()
   mock_file(0, "game.iso", image, image_size);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_FM_TOWNS, "game.iso");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_FM_TOWNS, "game.iso");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -778,7 +778,7 @@ static void test_hash_gamecube()
   mock_file(0, "test.iso", image, image_size);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_GAMECUBE, "test.iso");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_GAMECUBE, "test.iso");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -820,7 +820,7 @@ static void test_hash_neogeocd()
   mock_file(1, "game.cue", (uint8_t*)"game.bin", 8);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_NEO_GEO_CD, "game.cue");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_NEO_GEO_CD, "game.cue");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -862,7 +862,7 @@ static void test_hash_neogeocd_multiple_prg()
   mock_file(1, "game.cue", (uint8_t*)"game.bin", 8);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_NEO_GEO_CD, "game.cue");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_NEO_GEO_CD, "game.cue");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -902,7 +902,7 @@ static void test_hash_neogeocd_lowercase_ipl_contents()
   mock_file(1, "game.cue", (uint8_t*)"game.bin", 8);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_NEO_GEO_CD, "game.cue");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_NEO_GEO_CD, "game.cue");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -937,7 +937,7 @@ static void test_hash_pce_cd()
   mock_file(1, "game.cue", (uint8_t*)"game.bin", 8);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_PC_ENGINE_CD, "game.cue");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_PC_ENGINE_CD, "game.cue");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -969,7 +969,7 @@ static void test_hash_pce_cd_invalid_header()
   /* make the header not match */
   image[2048 + 0x24] = 0x34;
 
-  test_hash_unknown_format(RC_CONSOLE_PC_ENGINE_CD, "game.cue");
+  test_hash_unknown_format(RC_SYSTEM_PC_ENGINE_CD, "game.cue");
 
   free(image);
 }
@@ -987,7 +987,7 @@ static void test_hash_pcfx()
   mock_file(1, "game.cue", (uint8_t*)"game.bin", 8);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_PCFX, "game.cue");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_PCFX, "game.cue");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -1019,7 +1019,7 @@ static void test_hash_pcfx_invalid_header()
   /* make the header not match */
   image[12] = 0x34;
 
-  test_hash_unknown_format(RC_CONSOLE_PCFX, "game.cue");
+  test_hash_unknown_format(RC_SYSTEM_PCFX, "game.cue");
 
   free(image);
 }
@@ -1037,7 +1037,7 @@ static void test_hash_pcfx_pce_cd()
   mock_file(2, "game2.bin", image, image_size); /* PC-Engine CD check only applies to track 2 */
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_PCFX, "game.cue");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_PCFX, "game.cue");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -1070,7 +1070,7 @@ static void test_hash_psx_cd()
   mock_file(1, "game.cue", (uint8_t*)"game.bin", 8);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_PLAYSTATION, "game.cue");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_PLAYSTATION, "game.cue");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -1114,7 +1114,7 @@ static void test_hash_psx_cd_no_system_cnf()
   mock_file(1, "game.cue", (uint8_t*)"game.bin", 8);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_PLAYSTATION, "game.cue");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_PLAYSTATION, "game.cue");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -1147,7 +1147,7 @@ static void test_hash_psx_cd_exe_in_subfolder()
   mock_file(1, "game.cue", (uint8_t*)"game.bin", 8);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_PLAYSTATION, "game.cue");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_PLAYSTATION, "game.cue");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -1180,7 +1180,7 @@ static void test_hash_psx_cd_extra_slash()
   mock_file(1, "game.cue", (uint8_t*)"game.bin", 8);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_PLAYSTATION, "game.cue");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_PLAYSTATION, "game.cue");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -1211,7 +1211,7 @@ static void test_hash_ps2_iso()
   mock_file(0, "game.iso", image, image_size);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_PLAYSTATION_2, "game.iso");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_PLAYSTATION_2, "game.iso");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -1243,7 +1243,7 @@ static void test_hash_ps2_psx()
   mock_file(1, "game.cue", (uint8_t*)"game.bin", 8);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_PLAYSTATION_2, "game.cue");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_PLAYSTATION_2, "game.cue");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -1281,7 +1281,7 @@ static void test_hash_psp()
   mock_file(0, "game.iso", image, image_size);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_PSP, "game.iso");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_PSP, "game.iso");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -1322,7 +1322,7 @@ static void test_hash_psp_video()
   mock_file(0, "game.iso", image, image_size);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_PSP, "game.iso");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_PSP, "game.iso");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -1352,7 +1352,7 @@ static void test_hash_psp_homebrew()
   mock_file(0, "eboot.pbp", image, image_size);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_PSP, "eboot.pbp");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_PSP, "eboot.pbp");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -1390,7 +1390,7 @@ static void test_hash_ps3()
   mock_file(0, "game.iso", image, image_size);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_PLAYSTATION_3, "game.iso");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_PLAYSTATION_3, "game.iso");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -1426,7 +1426,7 @@ static void test_hash_ps3_no_param_sfo()
 
   mock_file(0, "game.iso", image, image_size);
 
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_PLAYSTATION_3, "game.iso");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_PLAYSTATION_3, "game.iso");
 
   int result_iterator;
   struct rc_hash_iterator iterator;
@@ -1454,7 +1454,7 @@ static void test_hash_ps3_no_eboot()
 
   mock_file(0, "game.iso", image, image_size);
 
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_PLAYSTATION_3, "game.iso");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_PLAYSTATION_3, "game.iso");
 
   int result_iterator;
   struct rc_hash_iterator iterator;
@@ -1487,7 +1487,7 @@ static void test_hash_ps3_m3u()
   mock_file(1, "game.m3u", (uint8_t*)"game.iso", 8);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_PLAYSTATION_3, "game.m3u");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_PLAYSTATION_3, "game.m3u");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -1520,7 +1520,7 @@ static void test_hash_ps3_extracted_disc()
   mock_file(0, "PS3_GAME/PARAM.SFO", param_sfo, param_sfo_size);
   mock_file(1, "PS3_GAME/USRDIR/EBOOT.BIN", eboot_bin, eboot_bin_size);
 
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_PLAYSTATION_3, "PS3_GAME/USRDIR/EBOOT.BIN");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_PLAYSTATION_3, "PS3_GAME/USRDIR/EBOOT.BIN");
 
   free(eboot_bin);
   free(param_sfo);
@@ -1541,7 +1541,7 @@ static void test_hash_ps3_installed_pkg()
   mock_file(0, "PARAM.SFO", param_sfo, param_sfo_size);
   mock_file(1, "USRDIR/EBOOT.BIN", eboot_bin, eboot_bin_size);
 
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_PLAYSTATION_3, "USRDIR/EBOOT.BIN");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_PLAYSTATION_3, "USRDIR/EBOOT.BIN");
 
   free(eboot_bin);
   free(param_sfo);
@@ -1562,7 +1562,7 @@ static void test_hash_ps3_flat_elf()
   mock_file(0, "PARAM.SFO", param_sfo, param_sfo_size);
   mock_file(1, "EBOOT.BIN", eboot_bin, eboot_bin_size);
 
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_PLAYSTATION_3, "EBOOT.BIN");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_PLAYSTATION_3, "EBOOT.BIN");
 
   free(eboot_bin);
   free(param_sfo);
@@ -1585,7 +1585,7 @@ static void test_hash_sega_cd()
   mock_file(1, "game.cue", (uint8_t*)"game.bin", 8);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_SEGA_CD, "game.cue");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_SEGA_CD, "game.cue");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -1619,7 +1619,7 @@ static void test_hash_sega_cd_buffered()
   mock_file(0, "game.iso", image, image_size);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_SEGA_CD, "game.iso");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_SEGA_CD, "game.iso");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -1648,7 +1648,7 @@ static void test_hash_sega_cd_invalid_header()
   mock_file(0, "game.bin", image, image_size);
   mock_file(1, "game.cue", (uint8_t*)"game.bin", 8);
 
-  test_hash_unknown_format(RC_CONSOLE_SEGA_CD, "game.cue");
+  test_hash_unknown_format(RC_SYSTEM_SEGA_CD, "game.cue");
 
   free(image);
 }
@@ -1667,7 +1667,7 @@ static void test_hash_saturn()
   mock_file(1, "game.cue", (uint8_t*)"game.bin", 8);
 
   /* test file hash */
-  int result_file = rc_hash_generate_from_file(hash_file, RC_CONSOLE_SATURN, "game.cue");
+  int result_file = rc_hash_generate_from_file(hash_file, RC_SYSTEM_SATURN, "game.cue");
 
   /* test file identification from iterator */
   int result_iterator;
@@ -1696,7 +1696,7 @@ static void test_hash_saturn_invalid_header()
   mock_file(0, "game.bin", image, image_size);
   mock_file(1, "game.cue", (uint8_t*)"game.bin", 8);
 
-  test_hash_unknown_format(RC_CONSOLE_SATURN, "game.cue");
+  test_hash_unknown_format(RC_SYSTEM_SATURN, "game.cue");
 
   free(image);
 }
@@ -1719,13 +1719,13 @@ void test_hash_disc(void) {
   TEST(test_hash_3do_long_directory);
 
   /* Amstrad CPC */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_AMSTRAD_PC, "test.dsk", 194816, "9d616e4ad3f16966f61422c57e22aadd");
-  TEST_PARAMS4(test_hash_m3u, RC_CONSOLE_AMSTRAD_PC, "test.dsk", 194816, "9d616e4ad3f16966f61422c57e22aadd");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_AMSTRAD_PC, "test.dsk", 194816, "9d616e4ad3f16966f61422c57e22aadd");
+  TEST_PARAMS4(test_hash_m3u, RC_SYSTEM_AMSTRAD_PC, "test.dsk", 194816, "9d616e4ad3f16966f61422c57e22aadd");
 
   /* Apple II */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_APPLE_II, "test.nib", 232960, "96e8d33bdc385fd494327d6e6791cbe4");
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_APPLE_II, "test.dsk", 143360, "88be638f4d78b4072109e55f13e8a0ac");
-  TEST_PARAMS4(test_hash_m3u, RC_CONSOLE_APPLE_II, "test.dsk", 143360, "88be638f4d78b4072109e55f13e8a0ac");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_APPLE_II, "test.nib", 232960, "96e8d33bdc385fd494327d6e6791cbe4");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_APPLE_II, "test.dsk", 143360, "88be638f4d78b4072109e55f13e8a0ac");
+  TEST_PARAMS4(test_hash_m3u, RC_SYSTEM_APPLE_II, "test.dsk", 143360, "88be638f4d78b4072109e55f13e8a0ac");
 
   /* Atari Jaguar CD */
   TEST(test_hash_atari_jaguar_cd);
@@ -1736,9 +1736,9 @@ void test_hash_disc(void) {
   TEST(test_hash_atari_jaguar_cd_homebrew);
 
   /* Commodore 64 */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_COMMODORE_64, "test.nib", 327936, "e7767d32b23e3fa62c5a250a08caeba3");
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_COMMODORE_64, "test.d64", 174848, "ecd5a8ef4e77f2e9469d9b6e891394f0");
-  TEST_PARAMS4(test_hash_m3u, RC_CONSOLE_COMMODORE_64, "test.d64", 174848, "ecd5a8ef4e77f2e9469d9b6e891394f0");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_COMMODORE_64, "test.nib", 327936, "e7767d32b23e3fa62c5a250a08caeba3");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_COMMODORE_64, "test.d64", 174848, "ecd5a8ef4e77f2e9469d9b6e891394f0");
+  TEST_PARAMS4(test_hash_m3u, RC_SYSTEM_COMMODORE_64, "test.d64", 174848, "ecd5a8ef4e77f2e9469d9b6e891394f0");
 
   /* Dreamcast */
   TEST(test_hash_dreamcast_single_bin);
@@ -1747,8 +1747,8 @@ void test_hash_disc(void) {
   TEST(test_hash_dreamcast_cue_buffered);
 
   /* FM Towns */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_FM_TOWNS, "test.hdm", 1261568, "f6b5f0cb9725e30a1ed76607f21f6197");
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_FM_TOWNS, "test.d88", 1281968, "74e898cf6fb7bdf81c59c5311665861c");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_FM_TOWNS, "test.hdm", 1261568, "f6b5f0cb9725e30a1ed76607f21f6197");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_FM_TOWNS, "test.d88", 1281968, "74e898cf6fb7bdf81c59c5311665861c");
   TEST(test_hash_fm_towns_iso);
   TEST(test_hash_fm_towns_ipl4);
 
@@ -1756,8 +1756,8 @@ void test_hash_disc(void) {
   TEST(test_hash_gamecube);
 
   /* MSX */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_MSX, "test.dsk", 737280, "0e73fe94e5f2e2d8216926eae512b7a6");
-  TEST_PARAMS4(test_hash_m3u, RC_CONSOLE_MSX, "test.dsk", 737280, "0e73fe94e5f2e2d8216926eae512b7a6");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_MSX, "test.dsk", 737280, "0e73fe94e5f2e2d8216926eae512b7a6");
+  TEST_PARAMS4(test_hash_m3u, RC_SYSTEM_MSX, "test.dsk", 737280, "0e73fe94e5f2e2d8216926eae512b7a6");
 
   /* Neo Geo CD */
   TEST(test_hash_neogeocd);
@@ -1765,8 +1765,8 @@ void test_hash_disc(void) {
   TEST(test_hash_neogeocd_lowercase_ipl_contents);
 
   /* PC-8800 */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_PC8800, "test.d88", 348288, "8cca4121bf87200f45e91b905a9f5afd");
-  TEST_PARAMS4(test_hash_m3u, RC_CONSOLE_PC8800, "test.d88", 348288, "8cca4121bf87200f45e91b905a9f5afd");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_PC8800, "test.d88", 348288, "8cca4121bf87200f45e91b905a9f5afd");
+  TEST_PARAMS4(test_hash_m3u, RC_SYSTEM_PC8800, "test.d88", 348288, "8cca4121bf87200f45e91b905a9f5afd");
 
   /* PC Engine CD */
   TEST(test_hash_pce_cd);
@@ -1811,8 +1811,8 @@ void test_hash_disc(void) {
   TEST(test_hash_saturn_invalid_header);
 
   /* ZX Spectrum */
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_ZX_SPECTRUM, "test.tap", 1596, "714a9f455e616813dd5421c5b347e5e5");
-  TEST_PARAMS4(test_hash_full_file, RC_CONSOLE_ZX_SPECTRUM, "test.tzx", 14971, "93723e6d1100f9d1d448a27cf6618c47");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_ZX_SPECTRUM, "test.tap", 1596, "714a9f455e616813dd5421c5b347e5e5");
+  TEST_PARAMS4(test_hash_full_file, RC_SYSTEM_ZX_SPECTRUM, "test.tzx", 14971, "93723e6d1100f9d1d448a27cf6618c47");
 
   TEST_SUITE_END();
 }

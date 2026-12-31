@@ -320,7 +320,7 @@ static void test_init_fetch_games_list_request() {
   rc_api_request_t request;
 
   memset(&fetch_games_list_request, 0, sizeof(fetch_games_list_request));
-  fetch_games_list_request.console_id = 12;
+  fetch_games_list_request.system_id = 12;
 
   ASSERT_NUM_EQUALS(rc_api_init_fetch_games_list_request(&request, &fetch_games_list_request), RC_OK);
   ASSERT_STR_EQUALS(request.url, DOREQUEST_URL);
@@ -553,7 +553,7 @@ static void test_init_fetch_hash_library_request() {
   rc_api_request_t request;
 
   memset(&fetch_hash_library_request, 0, sizeof(fetch_hash_library_request));
-  fetch_hash_library_request.console_id = 1;
+  fetch_hash_library_request.system_id = 1;
 
   ASSERT_NUM_EQUALS(rc_api_init_fetch_hash_library_request(&request, &fetch_hash_library_request), RC_OK);
   ASSERT_STR_EQUALS(request.url, DOREQUEST_URL);
@@ -601,7 +601,7 @@ static void test_process_fetch_hash_library_response() {
 static void test_process_fetch_hash_library_empty_response() {
   rc_api_fetch_hash_library_response_t fetch_hash_library_response;
   rc_api_server_response_t fetch_hash_library_server_response;
-  const char* server_response = "{\"Success\":true,\"MD5List\":[]}"; /* RAWeb returns a list instead of a map for invalid console */
+  const char* server_response = "{\"Success\":true,\"MD5List\":[]}"; /* RAWeb returns a list instead of a map for invalid system */
 
   memset(&fetch_hash_library_server_response, 0, sizeof(fetch_hash_library_server_response));
   fetch_hash_library_server_response.body = server_response;
