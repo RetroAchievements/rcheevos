@@ -1213,6 +1213,8 @@ static void rc_hash_initialize_iterator_zip(rc_hash_iterator_t* iterator, int da
 #ifndef RC_HASH_NO_ZIP
   iterator->algorithms[0] = RC_HASH_ALG_ZIP_ARCADE;
   iterator->algorithms[1] = RC_HASH_ALG_ZIP_ZEEBO;
+#else
+  (void)iterator;
 #endif
 }
 
