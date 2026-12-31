@@ -383,22 +383,31 @@ static int rc_hash_get_extracted_files(const rc_hash_iterator_t* iterator, rc_ha
   files = (rc_hash_extracted_file_t*)malloc(capacity * sizeof(rc_hash_extracted_file_t));
   if (files) {
     while (rc_dir_next(iterator, dir_handle, files[index].filename, sizeof(files[index].filename))) {
+      /* NOTE: this logic assumes that there are no subdirectories. If subdirectories exist, they
+       *       will be ignored. ZIP files do support subdirectories, so there could be a discrepancy 
+       *       in the resulting hash. If subdirectory support is required, filename may have to be
+       *       allocated, which may be necessary anyway if a filename longer than 63 characters is found. */
       if (rc_dir_is_entry_dir(iterator, dir_handle))
         continue;
 
       index++;
       if (index == capacity) {
+        rc_hash_extracted_file_t* new_files;
+
         char buffer[64];
         if (!rc_dir_next(iterator, dir_handle, buffer, sizeof(buffer)))
           break;
 
         capacity += 16;
-        files = (rc_hash_extracted_file_t*)realloc(files, capacity * sizeof(rc_hash_extracted_file_t));
-        if (!files) {
+        new_files = (rc_hash_extracted_file_t*)realloc(files, capacity * sizeof(rc_hash_extracted_file_t));
+        if (!new_files) {
+          free(files);
+          files = NULL;
           index = 0;
           break;
         }
 
+        files = new_files;
         memcpy(files[index].filename, buffer, sizeof(files[index].filename));
         index++;
       }
