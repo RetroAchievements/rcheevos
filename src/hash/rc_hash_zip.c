@@ -368,31 +368,43 @@ static void rc_hash_append_extracted_file(md5_state_t* md5, const rc_hash_extrac
   md5_append(md5, record, sizeof(record));
 }
 
-static int rc_hash_get_extracted_files(const rc_hash_iterator_t* iterator, rc_hash_extracted_file_t* files, int num_files)
+static int rc_hash_get_extracted_files(const rc_hash_iterator_t* iterator, rc_hash_extracted_file_t** files_out)
 {
   void* dir_handle = rc_dir_open(iterator, iterator->path);
+  rc_hash_extracted_file_t* files;
+  int capacity = 16;
   int index = 0;
 
   if (!dir_handle)
     return 0;
 
-  while (rc_dir_next(iterator, dir_handle, files[index].filename, sizeof(files[index].filename))) {
-    if (rc_dir_is_entry_dir(iterator, dir_handle))
-      continue;
+  files = (rc_hash_extracted_file_t*)malloc(capacity * sizeof(rc_hash_extracted_file_t));
+  if (files) {
+    while (rc_dir_next(iterator, dir_handle, files[index].filename, sizeof(files[index].filename))) {
+      if (rc_dir_is_entry_dir(iterator, dir_handle))
+        continue;
 
-    index++;
-    if (index == num_files) {
-      char buffer[64];
-      if (rc_dir_next(iterator, dir_handle, buffer, sizeof(buffer))) {
-        /* more files than can be captured in the provided list, return failure */
-        index = 0;
+      index++;
+      if (index == capacity) {
+        char buffer[64];
+        if (!rc_dir_next(iterator, dir_handle, buffer, sizeof(buffer)))
+          break;
+
+        capacity += 16;
+        files = (rc_hash_extracted_file_t*)realloc(files, capacity * sizeof(rc_hash_extracted_file_t));
+        if (!files) {
+          index = 0;
+          break;
+        }
+
+        memcpy(files[index].filename, buffer, sizeof(files[index].filename));
+        index++;
       }
-
-      break;
     }
   }
 
   rc_dir_close(iterator, dir_handle);
+  *files_out = files;
   return index;
 }
 
@@ -408,30 +420,37 @@ static int rc_hash_get_extracted_files(const rc_hash_iterator_t* iterator, rc_ha
 
 static int rc_hash_arcade_extracted(char hash[33], const rc_hash_iterator_t* iterator)
 {
-  struct rc_hash_extracted_file files[32];
-  int num_files = rc_hash_get_extracted_files(iterator, files, sizeof(files)/sizeof(files[0]));
+  struct rc_hash_extracted_file* files = NULL;
+  int num_files = rc_hash_get_extracted_files(iterator, &files);
   char path[PATH_MAX];
   md5_state_t md5;
+  int result = 1;
   int i;
-
-  if (num_files == 0)
-    return 0;
 
   for (i = 0; i < num_files; i++) {
     snprintf(path, sizeof(path), "%s/%s", iterator->path, files[i].filename);
-    if (!rc_hash_read_extracted_file(iterator, path, &files[i]))
-      return 0;
+    if (!rc_hash_read_extracted_file(iterator, path, &files[i])) {
+      result = 0;
+      break;
+    }
 
     rc_hash_normalize_filename(files[i].filename, strlen(files[i].filename));
   }
 
-  qsort(files, num_files, sizeof(struct rc_hash_extracted_file), rc_hash_extracted_file_sort);
+  if (result) {
+    qsort(files, num_files, sizeof(struct rc_hash_extracted_file), rc_hash_extracted_file_sort);
 
-  md5_init(&md5);
-  for (i = 0; i < num_files; i++)
-    rc_hash_append_extracted_file(&md5, &files[i]);
+    md5_init(&md5);
+    for (i = 0; i < num_files; i++)
+      rc_hash_append_extracted_file(&md5, &files[i]);
 
-  return rc_hash_finalize(iterator, &md5, hash);
+    result = rc_hash_finalize(iterator, &md5, hash);
+  }
+
+  if (files)
+    free(files);
+
+  return result;
 }
 
 static int rc_hash_arcade_zip(char hash[33], const rc_hash_iterator_t* iterator)
