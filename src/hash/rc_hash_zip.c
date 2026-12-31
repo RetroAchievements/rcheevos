@@ -25,22 +25,25 @@ static int rc_hash_zip_idx_sort(const void* a, const void* b)
   return memcmp(A->data, B->data, len);
 }
 
-static void rc_hash_normalize_filename(char* filename, size_t filename_len)
+static void rc_hash_normalize_filename(char* output, const char* filename, size_t filename_len)
 {
-  char* ptr = filename;
-  char* stop = filename + filename_len;
+  const char* ptr = filename;
+  const char* stop = filename + filename_len;
   while (ptr < stop) {
-    const char c = *ptr;
+    const char c = *ptr++;
     if (c >= 'A' && c <= 'Z') {
       /* all letters should be lowercase */
-      *ptr = c | 0x20;
+      *output = c | 0x20;
     }
     else if (c == '\\') {
       /* all path separators should be forward slashes */
-      *ptr = '/';
+      *output = '/';
+    }
+    else {
+      *output = c;
     }
 
-    ++ptr;
+    ++output;
   }
 }
 
@@ -260,8 +263,7 @@ static int rc_hash_zip_file(md5_state_t* md5, void* file_handle,
     rc_hash_iterator_verbose_formatted(iterator, "File in ZIP: %.*s (%u bytes, CRC32 = %08X)", filename_len, (const char*)name, (unsigned)decomp_size, crc32);
 
     /* Store a normalized copy of the file name in the hash data buffer */
-    memcpy(hashdata, name, filename_len);
-    rc_hash_normalize_filename((char*)hashdata, filename_len);
+    rc_hash_normalize_filename((char*)hashdata, (const char*)name, filename_len);
     hashdata += filename_len;
 
     /* Add zero terminator, CRC32 and decompressed size to the hash data buffer */
@@ -434,7 +436,7 @@ static int rc_hash_arcade_extracted(char hash[33], const rc_hash_iterator_t* ite
       break;
     }
 
-    rc_hash_normalize_filename(files[i].filename, strlen(files[i].filename));
+    rc_hash_normalize_filename(files[i].filename, files[i].filename, strlen(files[i].filename));
   }
 
   if (result) {
@@ -568,8 +570,7 @@ static int64_t rc_hash_zeebo_parse(rc_hash_extracted_file_t* file, const char* p
   path_len -= start;
 
   /* same conversions as the zip directory records */
-  memcpy(file->filename, &path[start], path_len);
-  rc_hash_normalize_filename(file->filename, path_len);
+  rc_hash_normalize_filename(file->filename, &path[start], path_len);
 
   /* mod/<id>/<name>.mod or mif/<id>.mif, as a zip directory record holds it */
   file->filename[path_len] = '\0';
