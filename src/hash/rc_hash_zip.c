@@ -382,7 +382,9 @@ static int rc_hash_get_extracted_files(const rc_hash_iterator_t* iterator, rc_ha
 
   files = (rc_hash_extracted_file_t*)malloc(capacity * sizeof(rc_hash_extracted_file_t));
   if (files) {
-    while (rc_dir_next(iterator, dir_handle, files[index].filename, sizeof(files[index].filename))) {
+    char buffer[sizeof(files[0].filename)];
+
+    while (rc_dir_next(iterator, dir_handle, buffer, sizeof(buffer))) {
       /* NOTE: this logic assumes that there are no subdirectories. If subdirectories exist, they
        *       will be ignored. ZIP files do support subdirectories, so there could be a discrepancy 
        *       in the resulting hash. If subdirectory support is required, filename may have to be
@@ -390,13 +392,8 @@ static int rc_hash_get_extracted_files(const rc_hash_iterator_t* iterator, rc_ha
       if (rc_dir_is_entry_dir(iterator, dir_handle))
         continue;
 
-      index++;
       if (index == capacity) {
         rc_hash_extracted_file_t* new_files;
-
-        char buffer[64];
-        if (!rc_dir_next(iterator, dir_handle, buffer, sizeof(buffer)))
-          break;
 
         capacity += 16;
         new_files = (rc_hash_extracted_file_t*)realloc(files, capacity * sizeof(rc_hash_extracted_file_t));
@@ -408,9 +405,10 @@ static int rc_hash_get_extracted_files(const rc_hash_iterator_t* iterator, rc_ha
         }
 
         files = new_files;
-        memcpy(files[index].filename, buffer, sizeof(files[index].filename));
-        index++;
       }
+
+      memcpy(files[index].filename, buffer, sizeof(files[index].filename));
+      index++;
     }
   }
 
