@@ -399,6 +399,10 @@ static void test_hash_arcade()
 
   ASSERT_NUM_EQUALS(result_dir, 1);
   ASSERT_STR_EQUALS(hash_dir, expected_md5);
+
+  /* cleanup */
+  free(file1_contents);
+  free(file2_contents);
 }
 
 /* ========================================================================= */

@@ -134,6 +134,9 @@ static int _mock_dir_next(void* dir_handle, char path_utf8[], size_t path_utf8_s
     }
   }
 
+  if (dir->index == sizeof(mock_file_instance) / sizeof(mock_file_instance[0]))
+    return 0;
+
   snprintf(path_utf8, path_utf8_size, "%s", &mock_file_instance[dir->index].path[dir->path_len + 1]);
   return 1;
 }
